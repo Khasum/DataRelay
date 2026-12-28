@@ -343,7 +343,10 @@ fn parse_mapobj_payload(
         });
     }
     let mut objects = Vec::with_capacity(count_usize);
-    for chunk in payload[MAPOBJ_PREFIX_BYTES..].chunks_exact(MAPOBJ_OBJECT_BYTES) {
+    for chunk in payload[MAPOBJ_PREFIX_BYTES..]
+        .as_chunks::<MAPOBJ_OBJECT_BYTES>()
+        .0
+    {
         objects.push(MapObjObject {
             id: u32::from_le_bytes(chunk[0..4].try_into().unwrap()),
             cfd: u32::from_le_bytes(chunk[4..8].try_into().unwrap()),
@@ -942,6 +945,15 @@ mod tests {
         };
         assert_eq!(envelope.sample_timestamp_ns, 1_700_000_000_000_000_000);
         assert_eq!(envelope.send_timestamp_ns(), 99);
+    }
+
+    #[test]
+    fn object_iteration_preserves_declared_count() {
+        let frame = fixture();
+        let header = decode_mapobj_header(&frame).unwrap();
+        let decoded = parse_mapobj_payload(&frame, header, MAPOBJ_DEFAULT_MAX_OBJECTS).unwrap();
+        assert_eq!(decoded.objects.len(), 1);
+        assert_eq!(decoded.objects[0].id, 12);
     }
 
     #[test]
