@@ -1,0 +1,30 @@
+{
+  "milestone": "M5 Studio",
+  "branch": "phase/m5-studio",
+  "base": "phase/m3-mapobj-adapter",
+  "baseline_commit": "d973046f6259547997f8b937f9c13920c653142b",
+  "status": "implementation recorded; PR remains OPEN and is not merged",
+  "scope": {
+    "desktop": "Tauri 2 + Vue 3 + TypeScript under studio/",
+    "config_model": "existing DataRelay schema_version 1 only",
+    "crud": ["read", "display", "edit", "add", "delete inputs", "add", "delete outputs", "protocol fields", "routes and queue"],
+    "validation": "frontend schema checks before save, Rust command delegates to datarelay-engine::validate_config and supports check-config",
+    "preview": ["PC/Orin localhost scope explanation", "IP and port", "queue strategy", "format documentation", "protocol struct preview"]
+  },
+  "commands": [
+    { "command": "git fetch origin phase/m3-mapobj-adapter", "result": "passed" },
+    { "command": "git switch -C phase/m5-studio d973046", "result": "passed; HEAD d973046 before implementation" },
+    { "command": "npm install --ignore-scripts", "result": "passed; package-lock.json generated; npm audit reported 9 vulnerabilities (6 moderate, 3 critical)" },
+    { "command": "npm test", "result": "passed; 1 file, 4 tests" },
+    { "command": "npm run typecheck", "result": "passed" },
+    { "command": "npm run build", "result": "passed; Vite production bundle generated" },
+    { "command": "npm run lint", "result": "passed after ignoring dist, adding TypeScript/Vue parser and browser globals; formatting rules remain warnings disabled" },
+    { "command": "cargo test --workspace", "result": "passed; 28 engine tests passed" },
+    { "command": "cargo check --manifest-path studio/src-tauri/Cargo.toml", "result": "not completed; crates.io fetch failed for serde_core with network oneshot canceled" }
+  ],
+  "platform_boundary": {
+    "tested": "Windows host frontend tests/typecheck/build/lint",
+    "not_tested": ["Tauri desktop runtime", "Windows MSI bundle", "Linux x86-64 runtime/bundle", "Orin/ARM"],
+    "reason": "Tauri cargo dependency fetch failed before compilation; no platform result is inferred"
+  }
+}
