@@ -457,7 +457,19 @@ impl MapObjTcpDecoder {
         self.pending.len()
     }
 
-    pub fn push(&mut self, bytes: &[u8]) -> TcpPushResult {
+    /// Legacy API retained for M2 callers. A fatal header still returns `Err`.
+    /// Call `push_report` when events produced before that header must be read.
+    pub fn push(&mut self, bytes: &[u8]) -> Result<Vec<TcpDecodeEvent>, HeaderDecodeError> {
+        let result = self.push_report(bytes);
+        match result.header_error {
+            Some(error) => Err(error),
+            None => Ok(result.events),
+        }
+    }
+
+    /// Explicit event/report API. It preserves all events produced while
+    /// consuming one input, including valid frames before a fatal header.
+    pub fn push_report(&mut self, bytes: &[u8]) -> TcpPushResult {
         if self.closed {
             return TcpPushResult {
                 header_error: self.terminal_header_error.clone(),
@@ -512,12 +524,12 @@ impl MapObjTcpDecoder {
         result
     }
 
+    pub fn push_events(&mut self, bytes: &[u8]) -> TcpPushResult {
+        self.push_report(bytes)
+    }
+
     pub fn push_checked(&mut self, bytes: &[u8]) -> Result<Vec<TcpDecodeEvent>, HeaderDecodeError> {
-        let result = self.push(bytes);
-        match result.header_error {
-            Some(error) => Err(error),
-            None => Ok(result.events),
-        }
+        self.push(bytes)
     }
 }
 
@@ -999,7 +1011,7 @@ mod tests {
         let mut invalid = fixture();
         invalid[0] ^= 0x01;
         let mut decoder = MapObjTcpDecoder::new(Arc::new(FixedClock(3)));
-        let result = decoder.push(&[invalid, fixture()].concat());
+        let result = decoder.push_report(&[invalid, fixture()].concat());
         assert!(matches!(
             result.header_error,
             Some(HeaderDecodeError::BadMagic { .. })
@@ -1013,6 +1025,19 @@ mod tests {
     }
 
     #[test]
+    fn legacy_push_signature_returns_result_and_header_err() {
+        let mut decoder = MapObjTcpDecoder::new(Arc::new(FixedClock(3)));
+        let accepted: Result<Vec<TcpDecodeEvent>, HeaderDecodeError> = decoder.push(&fixture());
+        assert!(
+            matches!(accepted, Ok(events) if matches!(events.as_slice(), [TcpDecodeEvent::Frame(_)]))
+        );
+        let mut bad = fixture();
+        bad[0] ^= 1;
+        let rejected: Result<Vec<TcpDecodeEvent>, HeaderDecodeError> = decoder.push(&bad);
+        assert!(matches!(rejected, Err(HeaderDecodeError::BadMagic { .. })));
+    }
+
+    #[test]
     fn segmented_valid_bad_header_then_following_frame_reports_prior_events_and_closes() {
         let mut bad = fixture();
         bad[0] ^= 1;
@@ -1021,7 +1046,7 @@ mod tests {
         let mut events = Vec::new();
         let mut fatal = false;
         for chunk in combined.chunks(17) {
-            let result = decoder.push(chunk);
+            let result = decoder.push_events(chunk);
             events.extend(result.events);
             fatal |= result.connection_closed;
         }
@@ -1032,7 +1057,7 @@ mod tests {
             Some(TcpDecodeEvent::HeaderInvalid(_))
         ));
         assert_eq!(events.len(), 2);
-        let after_close = decoder.push(&fixture());
+        let after_close = decoder.push_report(&fixture());
         assert!(after_close.connection_closed);
         assert!(after_close.events.is_empty());
     }
