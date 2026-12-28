@@ -1,3 +1,6 @@
+use crate::mapobj::{
+    convert_mapobj, MapObjConversionConfig, MapObjPacketizer, MapObjTcpDecoder, TcpDecodeEvent,
+};
 use bytes::BytesMut;
 use serde::{Deserialize, Serialize};
 use std::{
@@ -5,14 +8,18 @@ use std::{
     io::Write,
     net::SocketAddr,
     path::Path,
-    sync::Arc,
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Arc,
+    },
     time::Instant,
 };
 use thiserror::Error;
 use tokio::{
-    io::AsyncReadExt,
+    io::{AsyncReadExt, AsyncWriteExt},
     net::{TcpListener, TcpStream, UdpSocket},
     sync::{Mutex, Notify, Semaphore},
+    task::JoinHandle,
 };
 
 #[derive(Debug, Error)]
@@ -42,6 +49,19 @@ pub struct Config {
     pub inputs: Vec<Input>,
     pub outputs: Vec<Output>,
     pub routes: Vec<Route>,
+    #[serde(default)]
+    pub deployment: DeploymentConfig,
+}
+/// Deployment metadata is intentionally descriptive.  It makes the meaning
+/// of a loopback endpoint explicit when the same sanitized config is used on
+/// a PC and on an Orin host.
+#[derive(Debug, Clone, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
+pub struct DeploymentConfig {
+    #[serde(default)]
+    pub localhost_scope: Option<String>,
+    #[serde(default)]
+    pub platform: Option<String>,
 }
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -64,6 +84,7 @@ pub struct Input {
     pub id: String,
     pub mode: String,
     pub bind: String,
+    #[serde(default)]
     pub framing: Framing,
     pub protocol: String,
     #[serde(default = "enabled_by_default")]
@@ -72,8 +93,12 @@ pub struct Input {
     pub fragmentation: Option<String>,
     #[serde(default = "default_connection_policy")]
     pub connection_policy: String,
+    #[serde(default)]
+    pub adapter: Option<String>,
+    #[serde(default)]
+    pub localhost_scope: Option<String>,
 }
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Default)]
 #[serde(deny_unknown_fields)]
 pub struct Framing {
     pub fixed_bytes: usize,
@@ -87,6 +112,10 @@ pub struct Output {
     pub protocol: String,
     #[serde(default = "enabled_by_default")]
     pub enabled: bool,
+    #[serde(default)]
+    pub adapter: Option<String>,
+    #[serde(default)]
+    pub localhost_scope: Option<String>,
 }
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -186,6 +215,20 @@ pub fn validate_config(c: &Config) -> Result<(), EngineError> {
     if c.project_id.trim().is_empty() {
         errors.push("project_id: must not be empty".into());
     }
+    if let Some(scope) = c.deployment.localhost_scope.as_deref() {
+        if scope != "pc" && scope != "orin" && scope != "engine-host" {
+            errors.push(format!(
+                "deployment.localhost_scope: unsupported '{scope}', expected pc, orin, or engine-host"
+            ));
+        }
+    }
+    if let Some(platform) = c.deployment.platform.as_deref() {
+        if platform != "pc" && platform != "orin-arm64" && platform != "wsl2" {
+            errors.push(format!(
+                "deployment.platform: unsupported '{platform}', expected pc, orin-arm64, or wsl2"
+            ));
+        }
+    }
     let mut ids = HashSet::new();
     for (i, p) in c.protocols.iter().enumerate() {
         let pp = format!("protocols[{i}]");
@@ -239,12 +282,17 @@ pub fn validate_config(c: &Config) -> Result<(), EngineError> {
     let mut endpoints = HashMap::<String, usize>::new();
     for (i, input) in c.inputs.iter().enumerate() {
         let p = format!("inputs[{i}]");
+        let mapobj =
+            input.adapter.as_deref() == Some("mapobj") || input.mode == "mapobj_tcp_listen";
         if !ids.insert(format!("input:{}", input.id)) {
             errors.push(format!("{p}.id: duplicate '{}'", input.id));
         }
-        if input.mode != "tcp_listen" && input.mode != "udp_listen" {
+        if input.mode != "tcp_listen"
+            && input.mode != "udp_listen"
+            && input.mode != "mapobj_tcp_listen"
+        {
             errors.push(format!(
-                "{p}.mode: unsupported '{}', M2 supports tcp_listen and udp_listen",
+                "{p}.mode: unsupported '{}', expected tcp_listen, udp_listen, or mapobj_tcp_listen",
                 input.mode
             ));
         }
@@ -263,8 +311,18 @@ pub fn validate_config(c: &Config) -> Result<(), EngineError> {
                 input.connection_policy
             ));
         }
-        if input.framing.fixed_bytes == 0 {
+        if !mapobj && input.framing.fixed_bytes == 0 {
             errors.push(format!("{p}.framing.fixed_bytes: must be > 0"));
+        }
+        if mapobj && input.mode != "mapobj_tcp_listen" {
+            errors.push(format!(
+                "{p}.adapter: mapobj requires mode mapobj_tcp_listen"
+            ));
+        }
+        if let Some(adapter) = input.adapter.as_deref() {
+            if adapter != "mapobj" && adapter != "generic" {
+                errors.push(format!("{p}.adapter: unsupported '{adapter}'"));
+            }
         }
         check_socket(&format!("{p}.bind"), &input.bind, &mut errors);
         let endpoint_key = format!("{}:{}", input.mode, input.bind);
@@ -291,25 +349,39 @@ pub fn validate_config(c: &Config) -> Result<(), EngineError> {
                 input.framing.fixed_bytes
             ));
         }
-        if let Some(proto) = c.protocols.iter().find(|x| x.id == input.protocol) {
-            if input.framing.fixed_bytes != proto.bytes {
-                errors.push(format!(
-                    "{p}.framing.fixed_bytes: {} must equal protocol '{}' bytes {}",
-                    input.framing.fixed_bytes, proto.id, proto.bytes
-                ));
+        if !mapobj {
+            if let Some(proto) = c.protocols.iter().find(|x| x.id == input.protocol) {
+                if input.framing.fixed_bytes != proto.bytes {
+                    errors.push(format!(
+                        "{p}.framing.fixed_bytes: {} must equal protocol '{}' bytes {}",
+                        input.framing.fixed_bytes, proto.id, proto.bytes
+                    ));
+                }
             }
         }
     }
     for (i, output) in c.outputs.iter().enumerate() {
         let p = format!("outputs[{i}]");
+        let fvuss =
+            output.adapter.as_deref() == Some("mapobj-fvuss") || output.mode == "fvuss_udp_send";
         if !ids.insert(format!("output:{}", output.id)) {
             errors.push(format!("{p}.id: duplicate '{}'", output.id));
         }
-        if output.mode != "udp_send" {
+        if output.mode != "udp_send" && output.mode != "fvuss_udp_send" {
             errors.push(format!(
-                "{p}.mode: unsupported '{}', M2 supports udp_send",
+                "{p}.mode: unsupported '{}', expected udp_send or fvuss_udp_send",
                 output.mode
             ));
+        }
+        if fvuss && output.mode != "fvuss_udp_send" {
+            errors.push(format!(
+                "{p}.adapter: mapobj-fvuss requires mode fvuss_udp_send"
+            ));
+        }
+        if let Some(adapter) = output.adapter.as_deref() {
+            if adapter != "mapobj-fvuss" && adapter != "generic" {
+                errors.push(format!("{p}.adapter: unsupported '{adapter}'"));
+            }
         }
         check_socket(&format!("{p}.target"), &output.target, &mut errors);
         if !c.protocols.iter().any(|x| x.id == output.protocol) {
@@ -357,6 +429,29 @@ pub fn validate_config(c: &Config) -> Result<(), EngineError> {
             errors.push(format!("{p}.queue.max_bytes: must be > 0"));
         }
         if let (Some(input), Some(output)) = (input, output) {
+            let mapobj =
+                input.adapter.as_deref() == Some("mapobj") || input.mode == "mapobj_tcp_listen";
+            let fvuss = output.adapter.as_deref() == Some("mapobj-fvuss")
+                || output.mode == "fvuss_udp_send";
+            if mapobj || fvuss {
+                if !mapobj || !fvuss {
+                    errors.push(format!(
+                        "{p}: mapobj adapter routes require mapobj input and fvuss output"
+                    ));
+                }
+                if route.queue.mode != "latest-only" {
+                    errors.push(format!(
+                        "{p}.queue.mode: MapObj routes require latest-only complete-frame queue"
+                    ));
+                }
+                if route.map.is_empty() {
+                    continue;
+                }
+                errors.push(format!(
+                    "{p}.map: MapObj routes do not use generic field mappings"
+                ));
+                continue;
+            }
             if let (Some(ip), Some(op)) = (
                 c.protocols.iter().find(|x| x.id == input.protocol),
                 c.protocols.iter().find(|x| x.id == output.protocol),
@@ -644,6 +739,103 @@ struct RuntimeRoute {
     stats: Arc<Mutex<RouteStatsData>>,
     paused: bool,
 }
+
+struct MapObjFrameQueue {
+    config: Queue,
+    inner: Mutex<Option<mapobj::ConvertedMapObj>>,
+    notify: Notify,
+}
+
+impl MapObjFrameQueue {
+    fn new(config: Queue) -> Self {
+        Self {
+            config,
+            inner: Mutex::new(None),
+            notify: Notify::new(),
+        }
+    }
+
+    async fn push(&self, frame: mapobj::ConvertedMapObj) -> PushOutcome {
+        if frame.payload.len() > self.config.max_bytes {
+            return PushOutcome::Full;
+        }
+        let mut inner = self.inner.lock().await;
+        let replaced = inner.replace(frame).is_some();
+        drop(inner);
+        self.notify.notify_one();
+        if replaced {
+            PushOutcome::Replaced
+        } else {
+            PushOutcome::Accepted
+        }
+    }
+
+    async fn pop(&self) -> Option<mapobj::ConvertedMapObj> {
+        loop {
+            let mut inner = self.inner.lock().await;
+            if inner.is_some() {
+                return inner.take();
+            }
+            drop(inner);
+            self.notify.notified().await;
+        }
+    }
+
+    async fn depth(&self) -> usize {
+        usize::from(self.inner.lock().await.is_some())
+    }
+}
+
+struct MapObjRuntimeRoute {
+    route: Route,
+    input: Input,
+    output: Output,
+    queue: Arc<MapObjFrameQueue>,
+    packetizer: Arc<Mutex<MapObjPacketizer>>,
+    stats: Arc<Mutex<RouteStatsData>>,
+    paused: bool,
+}
+
+impl MapObjRuntimeRoute {
+    async fn set_status(&self, change: impl FnOnce(&mut RouteStatsData)) {
+        {
+            let mut stats = self.stats.lock().await;
+            change(&mut stats);
+        }
+        self.emit_status().await;
+    }
+
+    async fn emit_status(&self) {
+        let depth = self.queue.depth().await;
+        let stats = self.stats.lock().await;
+        let status = RouteStatus {
+            route_id: self.route.id.clone(),
+            state: stats.state.clone(),
+            input_id: self.input.id.clone(),
+            bind: self.input.bind.clone(),
+            output_id: self.output.id.clone(),
+            target: self.output.target.clone(),
+            received: stats.received,
+            accepted: stats.accepted,
+            rejected: stats.rejected,
+            sent: stats.sent,
+            frame_sent: stats.frame_sent,
+            packet_sent: stats.packet_sent,
+            dropped: stats.dropped,
+            queue_full: stats.queue_full,
+            frame_replaced: stats.frame_replaced,
+            parse_errors: stats.parse_errors,
+            send_failures: stats.send_failures,
+            queue_depth: depth,
+            last_error: stats.last_error.clone(),
+        };
+        println!(
+            "STATUS {}",
+            serde_json::to_string(&status).unwrap_or_else(|_| "{}".into())
+        );
+        flush_stdout();
+    }
+}
 impl RuntimeRoute {
     async fn set_status(&self, change: impl FnOnce(&mut RouteStatsData)) {
         {
@@ -689,6 +881,22 @@ fn loopback_scope(value: &str) -> &'static str {
         Ok(_) => "network-interface",
         Err(_) => "invalid",
     }
+}
+
+fn endpoint_scope(input: &Input, deployment: &DeploymentConfig) -> String {
+    input
+        .localhost_scope
+        .clone()
+        .or_else(|| deployment.localhost_scope.clone())
+        .unwrap_or_else(|| loopback_scope(&input.bind).to_string())
+}
+
+fn endpoint_scope_output(output: &Output, deployment: &DeploymentConfig) -> String {
+    output
+        .localhost_scope
+        .clone()
+        .or_else(|| deployment.localhost_scope.clone())
+        .unwrap_or_else(|| loopback_scope(&output.target).to_string())
 }
 
 fn flush_stdout() {
@@ -761,40 +969,22 @@ async fn dispatch_frame(routes: &[Arc<RuntimeRoute>], protocols: &[Protocol], fr
     }
 }
 
-async fn route_sender(runtime: Arc<RuntimeRoute>) {
+async fn route_sender(
+    runtime: Arc<RuntimeRoute>,
+    socket: UdpSocket,
+    target: SocketAddr,
+    shutdown: Arc<Notify>,
+) {
     if runtime.paused {
         runtime.emit_status().await;
         return;
     }
-    let socket = match UdpSocket::bind("0.0.0.0:0").await {
-        Ok(s) => s,
-        Err(e) => {
-            runtime
-                .set_status(|s| {
-                    s.state = "error".into();
-                    s.send_failures += 1;
-                    s.last_error = Some(format!("output bind failed: {e}"))
-                })
-                .await;
-            return;
-        }
-    };
-    let target: SocketAddr = match runtime.output.target.parse() {
-        Ok(t) => t,
-        Err(e) => {
-            runtime
-                .set_status(|s| {
-                    s.state = "error".into();
-                    s.send_failures += 1;
-                    s.last_error = Some(format!("output target parse failed: {e}"))
-                })
-                .await;
-            return;
-        }
-    };
     runtime.emit_status().await;
     loop {
-        let frame = runtime.queue.pop().await;
+        let frame = tokio::select! {
+            frame = runtime.queue.pop() => frame,
+            _ = shutdown.notified() => break,
+        };
         match socket.send_to(&frame, target).await {
             Ok(_) => {
                 runtime
@@ -818,17 +1008,157 @@ async fn route_sender(runtime: Arc<RuntimeRoute>) {
     }
 }
 
+async fn dispatch_mapobj_event(routes: &[Arc<MapObjRuntimeRoute>], event: TcpDecodeEvent) {
+    for runtime in routes {
+        runtime
+            .set_status(|s| s.received = s.received.saturating_add(1))
+            .await;
+        if runtime.paused {
+            runtime
+                .set_status(|s| {
+                    s.dropped = s.dropped.saturating_add(1);
+                    s.last_error = Some("route paused".into());
+                })
+                .await;
+            continue;
+        }
+        let envelope = match event.clone() {
+            TcpDecodeEvent::Frame(envelope) => envelope,
+            TcpDecodeEvent::SemanticInvalid(error) => {
+                runtime
+                    .set_status(|s| {
+                        s.rejected = s.rejected.saturating_add(1);
+                        s.parse_errors = s.parse_errors.saturating_add(1);
+                        s.dropped = s.dropped.saturating_add(1);
+                        s.last_error = Some(error.to_string());
+                    })
+                    .await;
+                continue;
+            }
+        };
+        let converted = match convert_mapobj(envelope, MapObjConversionConfig::default()) {
+            Ok(frame) => frame,
+            Err(error) => {
+                runtime
+                    .set_status(|s| {
+                        s.rejected = s.rejected.saturating_add(1);
+                        s.parse_errors = s.parse_errors.saturating_add(1);
+                        s.dropped = s.dropped.saturating_add(1);
+                        s.last_error = Some(error.to_string());
+                    })
+                    .await;
+                continue;
+            }
+        };
+        match runtime.queue.push(converted).await {
+            PushOutcome::Accepted => {
+                runtime
+                    .set_status(|s| s.accepted = s.accepted.saturating_add(1))
+                    .await;
+                println!(
+                    "FRAME_ACCEPTED route={} input={} output={}",
+                    runtime.route.id, runtime.input.id, runtime.output.id
+                );
+                flush_stdout();
+            }
+            PushOutcome::Replaced => {
+                runtime
+                    .set_status(|s| {
+                        s.accepted = s.accepted.saturating_add(1);
+                        s.frame_replaced = s.frame_replaced.saturating_add(1);
+                        s.dropped = s.dropped.saturating_add(1);
+                    })
+                    .await;
+            }
+            PushOutcome::Full => {
+                runtime
+                    .set_status(|s| {
+                        s.queue_full = s.queue_full.saturating_add(1);
+                        s.dropped = s.dropped.saturating_add(1);
+                        s.last_error = Some("bounded MapObj frame queue full".into());
+                    })
+                    .await;
+            }
+        }
+    }
+}
+
+async fn mapobj_sender(
+    runtime: Arc<MapObjRuntimeRoute>,
+    socket: UdpSocket,
+    target: SocketAddr,
+    shutdown: Arc<Notify>,
+) {
+    if runtime.paused {
+        runtime.emit_status().await;
+        return;
+    }
+    runtime.emit_status().await;
+    loop {
+        let frame = tokio::select! {
+            frame = runtime.queue.pop() => frame,
+            _ = shutdown.notified() => break,
+        };
+        let Some(frame) = frame else { break };
+        let mut packetizer = runtime.packetizer.lock().await;
+        let counter_start = packetizer.next_counter();
+        let packets = packetizer.packetize(&frame);
+        let mut sent = 0usize;
+        let mut failed = None;
+        for packet in &packets {
+            match socket.send_to(&packet.bytes, target).await {
+                Ok(size) if size == packet.bytes.len() => {
+                    sent += 1;
+                    let mut stats = runtime.stats.lock().await;
+                    stats.packet_sent = stats.packet_sent.saturating_add(1);
+                }
+                Ok(size) => {
+                    failed = Some(format!("short UDP send {size}/{}", packet.bytes.len()));
+                    break;
+                }
+                Err(error) => {
+                    failed = Some(error.to_string());
+                    break;
+                }
+            }
+        }
+        if let Some(error) = failed {
+            packetizer.restore_after_sent(counter_start, sent);
+            runtime
+                .set_status(|s| {
+                    s.send_failures = s.send_failures.saturating_add(1);
+                    s.dropped = s.dropped.saturating_add(1);
+                    s.last_error = Some(format!(
+                        "MapObj UDP send failed after {sent} packets: {error}"
+                    ));
+                })
+                .await;
+        } else {
+            runtime
+                .set_status(|s| {
+                    s.sent = s.sent.saturating_add(1);
+                    s.frame_sent = s.frame_sent.saturating_add(1);
+                })
+                .await;
+        }
+    }
+}
+
 async fn handle_tcp_connection(
     mut stream: TcpStream,
     peer: SocketAddr,
     input: Input,
     routes: Vec<Arc<RuntimeRoute>>,
     protocols: Arc<Vec<Protocol>>,
+    shutdown: Arc<Notify>,
 ) {
     let mut pending = BytesMut::with_capacity(input.framing.fixed_bytes);
     let mut chunk = vec![0u8; input.framing.fixed_bytes.clamp(4096, 64 * 1024)];
     loop {
-        match stream.read(&mut chunk).await {
+        match tokio::select! {
+            result = stream.read(&mut chunk) => result,
+            _ = shutdown.notified() => break,
+        } {
             Ok(0) => break,
             Ok(size) => {
                 pending.extend_from_slice(&chunk[..size]);
@@ -854,11 +1184,17 @@ async fn tcp_input_loop(
     input: Input,
     routes: Vec<Arc<RuntimeRoute>>,
     protocols: Arc<Vec<Protocol>>,
+    shutdown: Arc<Notify>,
+    tasks: Arc<Mutex<Vec<JoinHandle<()>>>>,
 ) -> Result<(), EngineError> {
     let active_connection =
         (input.connection_policy == "single-active").then(|| Arc::new(Semaphore::new(1)));
     loop {
-        let (stream, peer) = listener.accept().await?;
+        let accepted = tokio::select! {
+            accepted = listener.accept() => accepted?,
+            _ = shutdown.notified() => return Ok(()),
+        };
+        let (stream, peer) = accepted;
         let permit = if let Some(limiter) = &active_connection {
             match limiter.clone().try_acquire_owned() {
                 Ok(permit) => Some(permit),
@@ -877,10 +1213,12 @@ async fn tcp_input_loop(
         let r = routes.clone();
         let i = input.clone();
         let p = protocols.clone();
-        tokio::spawn(async move {
-            handle_tcp_connection(stream, peer, i, r, p).await;
+        let stop = shutdown.clone();
+        let handle = tokio::spawn(async move {
+            handle_tcp_connection(stream, peer, i, r, p, stop).await;
             drop(permit);
         });
+        tasks.lock().await.push(handle);
     }
 }
 async fn udp_input_loop(
@@ -888,17 +1226,108 @@ async fn udp_input_loop(
     input: Input,
     routes: Vec<Arc<RuntimeRoute>>,
     protocols: Arc<Vec<Protocol>>,
+    shutdown: Arc<Notify>,
 ) -> Result<(), EngineError> {
     let mut buffer = vec![0u8; 64 * 1024];
     loop {
-        let (size, peer) = socket.recv_from(&mut buffer).await?;
+        let (size, peer) = tokio::select! {
+            received = socket.recv_from(&mut buffer) => received?,
+            _ = shutdown.notified() => break Ok(()),
+        };
         println!("DATAGRAM input={} peer={peer} bytes={size}", input.id);
         dispatch_frame(&routes, &protocols, &buffer[..size]).await;
+    }
+}
+async fn handle_mapobj_connection(
+    mut stream: TcpStream,
+    peer: SocketAddr,
+    input: Input,
+    routes: Vec<Arc<MapObjRuntimeRoute>>,
+    shutdown: Arc<Notify>,
+    active: Arc<AtomicBool>,
+) {
+    let clock: Arc<dyn mapobj::Clock> = Arc::new(mapobj::SystemClock);
+    let mut decoder = MapObjTcpDecoder::new(clock);
+    let mut chunk = vec![0u8; 128 * 1024];
+    loop {
+        let result = tokio::select! {
+            result = stream.read(&mut chunk) => result,
+            _ = shutdown.notified() => break,
+        };
+        match result {
+            Ok(0) => break,
+            Ok(size) => {
+                let report = decoder.push_events(&chunk[..size]);
+                for event in report.events {
+                    dispatch_mapobj_event(&routes, event).await;
+                }
+                if let Some(error) = report.header_error {
+                    println!(
+                        "MAPOBJ_HEADER_FATAL input={} peer={peer} error={error}",
+                        input.id
+                    );
+                    flush_stdout();
+                    break;
+                }
+            }
+            Err(error) => {
+                println!(
+                    "MAPOBJ_DISCONNECTED input={} peer={peer} error={error}",
+                    input.id
+                );
+                break;
+            }
+        }
+    }
+    let _ = stream.shutdown().await;
+    active.store(false, Ordering::Release);
+    println!(
+        "MAPOBJ_DISCONNECTED input={} peer={peer} pending_bytes={}",
+        input.id,
+        decoder.pending_len()
+    );
+    flush_stdout();
+}
+
+async fn mapobj_input_loop(
+    listener: TcpListener,
+    input: Input,
+    routes: Vec<Arc<MapObjRuntimeRoute>>,
+    shutdown: Arc<Notify>,
+    tasks: Arc<Mutex<Vec<JoinHandle<()>>>>,
+) -> Result<(), EngineError> {
+    let active = Arc::new(AtomicBool::new(false));
+    loop {
+        let accepted = tokio::select! {
+            accepted = listener.accept() => accepted?,
+            _ = shutdown.notified() => return Ok(()),
+        };
+        let (mut stream, peer) = accepted;
+        if active.swap(true, Ordering::AcqRel) {
+            println!(
+                "MAPOBJ_REJECTED input={} peer={peer} reason=single-active-connection",
+                input.id
+            );
+            let _ = stream.shutdown().await;
+            flush_stdout();
+            continue;
+        }
+        println!("MAPOBJ_CONNECTED input={} peer={peer}", input.id);
+        flush_stdout();
+        let i = input.clone();
+        let r = routes.clone();
+        let stop = shutdown.clone();
+        let flag = active.clone();
+        let handle = tokio::spawn(async move {
+            handle_mapobj_connection(stream, peer, i, r, stop, flag).await;
+        });
+        tasks.lock().await.push(handle);
     }
 }
 enum BoundInput {
     Tcp(Input, TcpListener),
     Udp(Input, UdpSocket),
+    MapObj(Input, TcpListener),
 }
 pub async fn run(config: Config) -> Result<(), EngineError> {
     run_with_paused(config, &HashSet::new()).await
@@ -909,8 +1338,12 @@ pub async fn run_with_paused(
 ) -> Result<(), EngineError> {
     validate_config(&config)?;
     let protocols = Arc::new(config.protocols.clone());
-    let mut runtimes = Vec::new();
+    let shutdown = Arc::new(Notify::new());
+    let tasks: Arc<Mutex<Vec<JoinHandle<()>>>> = Arc::new(Mutex::new(Vec::new()));
+    let mut runtimes: Vec<Arc<RuntimeRoute>> = Vec::new();
+    let mut mapobj_runtimes: Vec<Arc<MapObjRuntimeRoute>> = Vec::new();
     let mut subscriptions: HashMap<String, Vec<Arc<RuntimeRoute>>> = HashMap::new();
+    let mut mapobj_subscriptions: HashMap<String, Vec<Arc<MapObjRuntimeRoute>>> = HashMap::new();
     for route in &config.routes {
         let input = config
             .inputs
@@ -928,6 +1361,32 @@ pub async fn run_with_paused(
             || !input.enabled
             || !output.enabled
             || paused_routes.contains(&route.id);
+        let is_mapobj =
+            input.mode == "mapobj_tcp_listen" || input.adapter.as_deref() == Some("mapobj");
+        if is_mapobj {
+            let runtime = Arc::new(MapObjRuntimeRoute {
+                route: route.clone(),
+                input,
+                output,
+                queue: Arc::new(MapObjFrameQueue::new(route.queue.clone())),
+                packetizer: Arc::new(Mutex::new(MapObjPacketizer::new(route.id.clone()))),
+                stats: Arc::new(Mutex::new(RouteStatsData {
+                    state: if paused {
+                        "paused".into()
+                    } else {
+                        "running".into()
+                    },
+                    ..Default::default()
+                })),
+                paused,
+            });
+            mapobj_subscriptions
+                .entry(runtime.input.id.clone())
+                .or_default()
+                .push(runtime.clone());
+            mapobj_runtimes.push(runtime);
+            continue;
+        }
         let runtime = Arc::new(RuntimeRoute {
             route: route.clone(),
             input,
@@ -949,6 +1408,41 @@ pub async fn run_with_paused(
             .push(runtime.clone());
         runtimes.push(runtime);
     }
+
+    // Preflight every output socket before any READY line is emitted. A bind
+    // or target failure therefore leaves no advertised listener to clean up.
+    let mut generic_sockets = HashMap::<String, (UdpSocket, SocketAddr)>::new();
+    let mut mapobj_sockets = HashMap::<String, (UdpSocket, SocketAddr)>::new();
+    for runtime in &runtimes {
+        if runtime.paused {
+            continue;
+        }
+        let target: SocketAddr = runtime.output.target.parse().map_err(|e| {
+            EngineError::Config(format!("outputs[{}].target: {e}", runtime.output.id))
+        })?;
+        let socket = UdpSocket::bind("0.0.0.0:0").await.map_err(|e| {
+            EngineError::Config(format!(
+                "output {} UDP preflight bind failed: {e}",
+                runtime.output.id
+            ))
+        })?;
+        generic_sockets.insert(runtime.route.id.clone(), (socket, target));
+    }
+    for runtime in &mapobj_runtimes {
+        if runtime.paused {
+            continue;
+        }
+        let target: SocketAddr = runtime.output.target.parse().map_err(|e| {
+            EngineError::Config(format!("outputs[{}].target: {e}", runtime.output.id))
+        })?;
+        let socket = UdpSocket::bind("0.0.0.0:0").await.map_err(|e| {
+            EngineError::Config(format!(
+                "MapObj output {} UDP preflight bind failed: {e}",
+                runtime.output.id
+            ))
+        })?;
+        mapobj_sockets.insert(runtime.route.id.clone(), (socket, target));
+    }
     let mut bound_inputs = Vec::new();
     for input in &config.inputs {
         if !input.enabled {
@@ -957,7 +1451,7 @@ pub async fn run_with_paused(
                 input.id,
                 input.mode,
                 input.bind,
-                loopback_scope(&input.bind)
+                endpoint_scope(input, &config.deployment)
             );
             continue;
         }
@@ -970,13 +1464,32 @@ pub async fn run_with_paused(
                 input.clone(),
                 UdpSocket::bind(&input.bind).await?,
             )),
+            "mapobj_tcp_listen" => bound_inputs.push(BoundInput::MapObj(
+                input.clone(),
+                TcpListener::bind(&input.bind).await?,
+            )),
             _ => unreachable!(),
         }
     }
     for runtime in &runtimes {
-        println!("ROUTE_REGISTERED route_id={} input_id={} bind={} output_id={} target={} input_scope={} target_scope={} queue_mode={} max_frames={} max_bytes={} state={}",runtime.route.id,runtime.input.id,runtime.input.bind,runtime.output.id,runtime.output.target,loopback_scope(&runtime.input.bind),loopback_scope(&runtime.output.target),runtime.route.queue.mode,runtime.route.queue.max_frames,runtime.route.queue.max_bytes,if runtime.paused{"paused"}else{"running"});
+        println!("ROUTE_REGISTERED route_id={} input_id={} bind={} output_id={} target={} input_scope={} target_scope={} queue_mode={} max_frames={} max_bytes={} state={}",runtime.route.id,runtime.input.id,runtime.input.bind,runtime.output.id,runtime.output.target,endpoint_scope(&runtime.input, &config.deployment),endpoint_scope_output(&runtime.output, &config.deployment),runtime.route.queue.mode,runtime.route.queue.max_frames,runtime.route.queue.max_bytes,if runtime.paused{"paused"}else{"running"});
         let r = runtime.clone();
-        tokio::spawn(async move { route_sender(r).await });
+        if let Some((socket, target)) = generic_sockets.remove(&runtime.route.id) {
+            let stop = shutdown.clone();
+            tasks.lock().await.push(tokio::spawn(async move {
+                route_sender(r, socket, target, stop).await
+            }));
+        }
+    }
+    for runtime in &mapobj_runtimes {
+        println!("ROUTE_REGISTERED route_id={} input_id={} bind={} output_id={} target={} input_scope={} target_scope={} queue_mode={} max_frames={} max_bytes={} adapter=mapobj state={}",runtime.route.id,runtime.input.id,runtime.input.bind,runtime.output.id,runtime.output.target,endpoint_scope(&runtime.input, &config.deployment),endpoint_scope_output(&runtime.output, &config.deployment),runtime.route.queue.mode,runtime.route.queue.max_frames,runtime.route.queue.max_bytes,if runtime.paused{"paused"}else{"running"});
+        let r = runtime.clone();
+        if let Some((socket, target)) = mapobj_sockets.remove(&runtime.route.id) {
+            let stop = shutdown.clone();
+            tasks.lock().await.push(tokio::spawn(async move {
+                mapobj_sender(r, socket, target, stop).await
+            }));
+        }
     }
     for bound in bound_inputs {
         match bound {
@@ -986,16 +1499,20 @@ pub async fn run_with_paused(
                     "LISTENING input_id={} mode=tcp_listen bind={} scope={} subscribers={}",
                     input.id,
                     input.bind,
-                    loopback_scope(&input.bind),
+                    endpoint_scope(&input, &config.deployment),
                     routes.len()
                 );
                 flush_stdout();
                 let p = protocols.clone();
-                tokio::spawn(async move {
-                    if let Err(e) = tcp_input_loop(listener, input, routes, p).await {
+                let stop = shutdown.clone();
+                let task_registry = tasks.clone();
+                tasks.lock().await.push(tokio::spawn(async move {
+                    if let Err(e) =
+                        tcp_input_loop(listener, input, routes, p, stop, task_registry).await
+                    {
                         eprintln!("input tcp loop stopped: {e}");
                     }
-                });
+                }));
             }
             BoundInput::Udp(input, socket) => {
                 let routes = subscriptions.remove(&input.id).unwrap_or_default();
@@ -1003,21 +1520,45 @@ pub async fn run_with_paused(
                     "LISTENING input_id={} mode=udp_listen bind={} scope={} subscribers={}",
                     input.id,
                     input.bind,
-                    loopback_scope(&input.bind),
+                    endpoint_scope(&input, &config.deployment),
                     routes.len()
                 );
                 flush_stdout();
                 let p = protocols.clone();
-                tokio::spawn(async move {
-                    if let Err(e) = udp_input_loop(socket, input, routes, p).await {
+                let stop = shutdown.clone();
+                tasks.lock().await.push(tokio::spawn(async move {
+                    if let Err(e) = udp_input_loop(socket, input, routes, p, stop).await {
                         eprintln!("input udp loop stopped: {e}");
                     }
-                });
+                }));
+            }
+            BoundInput::MapObj(input, listener) => {
+                let routes = mapobj_subscriptions.remove(&input.id).unwrap_or_default();
+                println!(
+                    "LISTENING input_id={} mode=mapobj_tcp_listen bind={} scope={} subscribers={}",
+                    input.id,
+                    input.bind,
+                    endpoint_scope(&input, &config.deployment),
+                    routes.len()
+                );
+                flush_stdout();
+                let stop = shutdown.clone();
+                let task_registry = tasks.clone();
+                tasks.lock().await.push(tokio::spawn(async move {
+                    if let Err(e) =
+                        mapobj_input_loop(listener, input, routes, stop, task_registry).await
+                    {
+                        eprintln!("input MapObj loop stopped: {e}");
+                    }
+                }));
             }
         }
     }
     if let (Some(input), Some(output)) = (
-        config.inputs.iter().find(|x| x.mode == "tcp_listen"),
+        config
+            .inputs
+            .iter()
+            .find(|x| x.mode == "tcp_listen" || x.mode == "mapobj_tcp_listen"),
         config.outputs.first(),
     ) {
         println!(
@@ -1025,9 +1566,19 @@ pub async fn run_with_paused(
             input.bind, output.target, config.project_id, config.revision
         );
     }
+    println!("TASKS_INITIALIZED");
+    flush_stdout();
     println!("READY");
     flush_stdout();
     let _ = tokio::signal::ctrl_c().await;
+    shutdown.notify_waiters();
+    let handles = {
+        let mut registry = tasks.lock().await;
+        std::mem::take(&mut *registry)
+    };
+    for handle in handles {
+        let _ = tokio::time::timeout(std::time::Duration::from_secs(2), handle).await;
+    }
     Ok(())
 }
 
@@ -1036,6 +1587,25 @@ mod tests {
     use super::*;
     fn config() -> Config {
         serde_json::from_str(include_str!("../../config/thermal-demo.json")).unwrap()
+    }
+    #[test]
+    fn mapobj_deployment_schema_validates_and_exposes_scopes() {
+        let config: Config =
+            serde_json::from_str(include_str!("../../config/m4-three-link-sanitized.json"))
+                .unwrap();
+        validate_config(&config).unwrap();
+        assert_eq!(config.deployment.platform.as_deref(), Some("pc"));
+        assert_eq!(config.inputs[1].localhost_scope.as_deref(), Some("orin"));
+        assert_eq!(config.outputs[0].mode, "fvuss_udp_send");
+    }
+    #[test]
+    fn mapobj_route_rejects_fifo_queue() {
+        let mut config: Config =
+            serde_json::from_str(include_str!("../../config/m4-three-link-sanitized.json"))
+                .unwrap();
+        config.routes[0].queue.mode = "fifo".into();
+        let error = validate_config(&config).unwrap_err().to_string();
+        assert!(error.contains("MapObj routes require latest-only"));
     }
     #[test]
     fn golden_positive_and_negative() {
