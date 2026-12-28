@@ -1,6 +1,6 @@
 # M4 runtime deployment review
 
-Base commit `d973046`, implementation commit `7a6db707701e3f7583f3757ba480f8f4287a081d`. The acceptance now creates an independent config for each of the three actual route IDs and starts separate engine, sender, and receiver processes for each. Every route captures 36 FVUss datagrams and compares every byte after using the runtime send timestamp, recording sequence continuity, packet counters, SHA-256, process tree, stdout, stderr, exit code, and port state.
+Base commit `d973046`, implementation commit `7dbb0a26ba05c880d54e0729fc6563aa8a049566`. The acceptance now creates an independent config for each of the three actual route IDs and starts separate engine, sender, and receiver processes for each. Every route captures 36 FVUss datagrams and compares every byte after using the runtime send timestamp, recording sequence continuity, packet counters, SHA-256, process tree, stdout, stderr, exit code, and port state.
 
 Shutdown uses one wait path for ctrl-c, Unix SIGTERM, and deterministic timeout. It notifies the shared shutdown object, drains and joins every registered task, aborts only a task that exceeds the join timeout, and prints SHUTDOWN_COMPLETE joined=true. Acceptance proves graceful timeout exit code zero and immediate TCP port rebind. Scope validation rejects bogus localhost_scope values and route input/output scope mismatches, with Rust tests and a check-config negative case.
 
