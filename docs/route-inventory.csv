@@ -1,0 +1,4 @@
+﻿route_id,input_binding,output_target,transport,frame_bytes,usual_hz,peak_hz,burst,drop_policy,p99_target_ms,measurement_start_stop,source_or_status,sample_status,notes
+route-1,待现场确认,待现场确认,待现场确认,待测,待测,待测,待测,待现场协商,待测,待定义,未提供,合成 thermal-demo,不以最大值组合承诺
+route-2,待现场确认,待现场确认,待现场确认,待测,待测,待测,待测,待现场协商,待测,待定义,未提供,合成 thermal-demo,共享输入与独立输出关系待确认
+route-3,待现场确认,待现场确认,待现场确认,待测,待测,待测,待测,待现场协商,待测,待定义,未提供,合成 thermal-demo,万兆路径与大帧配对待验证

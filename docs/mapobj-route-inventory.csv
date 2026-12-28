@@ -1,0 +1,4 @@
+route_id,link_id,input_binding,output_target,transport,frame_or_datagram_bytes,queue_policy,status,source_basis
+mapobj-1,MAPOBJ_TCP_TO_SUPPLIER_UDP,0.0.0.0:19003,172.20.3.3:11018 (source bind 172.20.3.23:0),TCP->UDP,64+16+44*N; UDP 1428/192 per fragment,latest-only overwrite; partial frame abort,confirmed_from_source,config/mapobj_udp_bridge_config.txt; MapObjBridgeRuntime; MapObjDataReceiver; FvUssObjForwarder
+radar-1,RADAR_RAW_TCP_TO_RADARFRAME_TCP,0.0.0.0:7031,127.0.0.1:19002,TCP->TCP,raw 16/48+payload; output 64+16+32*N,drop-oldest queue 4; reconnect clears backlog,confirmed_from_source,config/radar_frame_bridge_config.txt; RadarDataReceiver; RadarDataProcessor; RadarframeForwarder
+pose-1,REFLOC_UDP_TO_POSE_TCP,0.0.0.0:11018,127.0.0.1:19001,UDP->TCP,144 in; 140 out,drop while disconnected; drop-oldest queue 100; reconnect clears,confirmed_from_source,config/pose_data_bridge_config.txt; refloc::decode_datagram; PoseFrameBuilder; PoseTcpClient
