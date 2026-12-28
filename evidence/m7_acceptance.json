@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "started": "2026-12-28T16:43:10.382891+00:00",
-  "finished": "2026-12-28T16:43:16.694867+00:00",
-  "commit": "4bc297b2393e6a781d11e2dc730736be0a37b337",
+  "started": "2026-12-28T16:59:10.535215+00:00",
+  "finished": "2026-12-28T16:59:16.139529+00:00",
+  "commit": "795b1039588e88315530a1519fd5b91151067d82",
   "host": {
     "system": "Windows",
     "release": "11",
@@ -19,7 +19,7 @@
         "--check"
       ],
       "returncode": 0,
-      "duration_seconds": 0.243,
+      "duration_seconds": 0.294,
       "stdout_tail": "",
       "stderr_tail": ""
     },
@@ -35,9 +35,9 @@
         "warnings"
       ],
       "returncode": 0,
-      "duration_seconds": 0.427,
+      "duration_seconds": 0.449,
       "stdout_tail": "",
-      "stderr_tail": "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s\n"
+      "stderr_tail": "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.24s\n"
     },
     {
       "label": "cargo_test_workspace",
@@ -47,9 +47,9 @@
         "--workspace"
       ],
       "returncode": 0,
-      "duration_seconds": 0.392,
-      "stdout_tail": "ts::backpressure_is_rejected_instead_of_dropping ... ok\ntest mapobj::tests::legacy_public_event_enum_remains_exhaustive_for_two_variants ... ok\ntest tests::localhost_scope_allows_wsl2_and_rejects_engine_host ... ok\ntest tests::fifo_remains_bounded_by_frames_and_bytes ... ok\ntest tests::latest_only_is_one_frame_with_variable_lengths_and_strict_bytes ... ok\ntest tests::latest_only_replaces_at_max_bytes_boundary ... ok\ntest tests::mapobj_deployment_schema_validates_and_exposes_scopes ... ok\ntest tests::invalid_config_path_error ... ok\ntest tests::mapobj_route_rejects_fifo_queue ... ok\ntest tests::mapobj_framing_must_be_header_derived_and_adapter_explicit ... ok\ntest tests::tcp_and_mapobj_same_bind_are_conflicting_endpoints ... ok\ntest tests::overflow_rejected ... ok\ntest tests::route_localhost_scopes_must_match ... ok\ntest tests::udp_fixed_bytes_respects_datagram_limit ... ok\ntest mapobj::tests::segmented_valid_bad_header_then_following_frame_reports_prior_events_and_closes ... ok\ntest tests::udp_fragmentation_is_explicitly_rejected ... ok\ntest mapobj::tests::failed_send_discards_unsent_counter_group ... ok\ntest mapobj::tests::rust_packetizer_matches_all_frozen_datagrams_byte_for_byte ... ok\ntest mapobj::tests::two_runtime_routes_keep_packet_counters_isolated ... ok\ntest mapobj::tests::latest_only_keeps_newest_unstarted_frame_after_send_failure ... ok\ntest mapobj::tests::packetizer_has_route_local_counters_and_golden_sizes ... ok\n\ntest result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
-      "stderr_tail": "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s\n     Running unittests src\\lib.rs (target\\debug\\deps\\datarelay_engine-e2c160b20f392cdc.exe)\n     Running unittests src\\main.rs (target\\debug\\deps\\datarelay_engine-2b75ce56e69864b3.exe)\n     Running unittests src\\bin\\relay-recv.rs (target\\debug\\deps\\relay_recv-980caac397bfcffe.exe)\n     Running unittests src\\bin\\relay-send.rs (target\\debug\\deps\\relay_send-c7a46e1da29d3e52.exe)\n   Doc-tests datarelay_engine\n"
+      "duration_seconds": 0.444,
+      "stdout_tail": "rejected ... ok\ntest tests::fifo_remains_bounded_by_frames_and_bytes ... ok\ntest mapobj::tests::segmented_valid_bad_header_then_following_frame_reports_prior_events_and_closes ... ok\ntest tests::invalid_config_path_error ... ok\ntest mapobj::tests::length_mismatch_is_a_bad_header ... ok\ntest tests::latest_only_is_one_frame_with_variable_lengths_and_strict_bytes ... ok\ntest tests::mapobj_deployment_schema_validates_and_exposes_scopes ... ok\ntest tests::latest_only_replaces_at_max_bytes_boundary ... ok\ntest tests::localhost_scope_allows_wsl2_and_rejects_engine_host ... ok\ntest mapobj::tests::object_iteration_preserves_declared_count ... ok\ntest tests::mapobj_framing_must_be_header_derived_and_adapter_explicit ... ok\ntest tests::mapobj_route_rejects_fifo_queue ... ok\ntest tests::overflow_rejected ... ok\ntest tests::route_localhost_scopes_must_match ... ok\ntest tests::tcp_and_mapobj_same_bind_are_conflicting_endpoints ... ok\ntest tests::udp_fixed_bytes_respects_datagram_limit ... ok\ntest tests::udp_fragmentation_is_explicitly_rejected ... ok\ntest mapobj::tests::failed_send_discards_unsent_counter_group ... ok\ntest mapobj::tests::two_runtime_routes_keep_packet_counters_isolated ... ok\ntest mapobj::tests::rust_packetizer_matches_all_frozen_datagrams_byte_for_byte ... ok\ntest mapobj::tests::latest_only_keeps_newest_unstarted_frame_after_send_failure ... ok\ntest mapobj::tests::packetizer_has_route_local_counters_and_golden_sizes ... ok\n\ntest result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+      "stderr_tail": "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s\n     Running unittests src\\lib.rs (target\\debug\\deps\\datarelay_engine-e2c160b20f392cdc.exe)\n     Running unittests src\\main.rs (target\\debug\\deps\\datarelay_engine-2b75ce56e69864b3.exe)\n     Running unittests src\\bin\\relay-recv.rs (target\\debug\\deps\\relay_recv-980caac397bfcffe.exe)\n     Running unittests src\\bin\\relay-send.rs (target\\debug\\deps\\relay_send-c7a46e1da29d3e52.exe)\n   Doc-tests datarelay_engine\n"
     },
     {
       "label": "cargo_build_workspace",
@@ -59,7 +59,7 @@
         "--workspace"
       ],
       "returncode": 0,
-      "duration_seconds": 0.133,
+      "duration_seconds": 0.137,
       "stdout_tail": "",
       "stderr_tail": "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s\n"
     },
@@ -72,8 +72,8 @@
         "studio"
       ],
       "returncode": 0,
-      "duration_seconds": 3.264,
-      "stdout_tail": "\nadded 1 package, and audited 2 packages in 3s\n\nfound 0 vulnerabilities\n",
+      "duration_seconds": 1.717,
+      "stdout_tail": "\nadded 1 package, and audited 2 packages in 1s\n\nfound 0 vulnerabilities\n",
       "stderr_tail": ""
     },
     {
@@ -85,8 +85,8 @@
         "studio"
       ],
       "returncode": 0,
-      "duration_seconds": 0.499,
-      "stdout_tail": "\n> datarelay-studio@0.1.0 test\n> node --test test/*.test.mjs\n\n\u2714 releaseLabel formats a validated release identifier (0.4429ms)\n\u2714 releaseLabel rejects invalid metadata (0.2608ms)\n\u2139 tests 2\n\u2139 suites 0\n\u2139 pass 2\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 76.9082\n",
+      "duration_seconds": 0.614,
+      "stdout_tail": "\n> datarelay-studio@0.1.0 test\n> node --test test/*.test.mjs\n\n\u2714 releaseLabel formats a validated release identifier (0.7992ms)\n\u2714 releaseLabel rejects invalid metadata (0.3748ms)\n\u2139 tests 2\n\u2139 suites 0\n\u2139 pass 2\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 97.9994\n",
       "stderr_tail": ""
     },
     {
@@ -99,7 +99,7 @@
         "studio"
       ],
       "returncode": 0,
-      "duration_seconds": 0.613,
+      "duration_seconds": 0.822,
       "stdout_tail": "\n> datarelay-studio@0.1.0 typecheck\n> tsc --noEmit\n\n",
       "stderr_tail": ""
     },
@@ -113,7 +113,7 @@
         "studio"
       ],
       "returncode": 0,
-      "duration_seconds": 0.629,
+      "duration_seconds": 0.856,
       "stdout_tail": "\n> datarelay-studio@0.1.0 build\n> tsc\n\n",
       "stderr_tail": ""
     },
@@ -124,8 +124,8 @@
         "scripts/m7_validate.py"
       ],
       "returncode": 0,
-      "duration_seconds": 0.113,
-      "stdout_tail": "M7_CONFIG_VALIDATED examples=2 unknown_field_rejected=true\n",
+      "duration_seconds": 0.271,
+      "stdout_tail": "M7_CONFIG_VALIDATED examples=2 schema_negative_cases=4 runtime_negative_cases=8\n",
       "stderr_tail": ""
     }
   ],
@@ -150,9 +150,22 @@
     "m5": "phase/m5-studio@d973046 (no field evidence present on M4 base)",
     "m6_branch": "phase/m6-performance:evidence/m6_acceptance.json"
   },
-  "config_sha256": {
-    "thermal_demo": "7afff747e687a6fe8f650d44b34b0ab38b57c185b2c8d6410ea47df5343219d4",
-    "m4_sanitized": "eaa4c3b7298dc3f62b9de197c78691701621099d4759d07c5b0efc4454a771cb",
-    "schema": "cc1671f142f23642f26ba01f755598f6e70049fa542b5515b861dbd79d051f8c"
-  }
+  "config_integrity": {
+    "thermal_demo": {
+      "sha256": "7afff747e687a6fe8f650d44b34b0ab38b57c185b2c8d6410ea47df5343219d4",
+      "git_blob_sha1": "088fa12fbaff5920ceb6c20de4e54586d5eee023",
+      "bytes": 1101
+    },
+    "m4_sanitized": {
+      "sha256": "eaa4c3b7298dc3f62b9de197c78691701621099d4759d07c5b0efc4454a771cb",
+      "git_blob_sha1": "62cc6b332ab2a3980ff5c00e551c5abb4271f6dd",
+      "bytes": 2101
+    },
+    "schema": {
+      "sha256": "378ef1184880d8884cb56218d551d3c1d6ed66e680daf443a4a54cde80617b71",
+      "git_blob_sha1": "c811dad5378e0825b3be02c23b7c76f381ae4470",
+      "bytes": 4751
+    }
+  },
+  "passed": true
 }
