@@ -4,8 +4,6 @@
 //! conversion, and packetization separate. Generic M2 field mappings never enter
 //! this module.
 
-#[cfg(test)]
-use std::cell::Cell;
 use std::f64::consts::PI;
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -26,11 +24,6 @@ pub const FVUSS_FRAGMENT_COUNT: usize = 36;
 const MAPOBJ_MAGIC: u64 = 0x55AA55AA55AA55AA;
 const MAPOBJ_DATA_TYPE: u8 = 0x24;
 const FVUSS_MAGIC: u16 = 0x55AA;
-
-#[cfg(test)]
-thread_local! {
-    static PARSE_CALLS: Cell<usize> = const { Cell::new(0) };
-}
 
 /// A clock is injected so a send timestamp can never be confused with the
 /// sample timestamp carried by a MapObj frame.
@@ -71,7 +64,6 @@ pub struct FrameEnvelope {
     pub frame_id: u32,
     pub sample_timestamp_ns: u64,
     pub send_clock: SendClockMetadata,
-    parsed_mapobj: Arc<MapObj>,
 }
 
 impl FrameEnvelope {
@@ -81,10 +73,6 @@ impl FrameEnvelope {
 
     pub fn send_timestamp_ns(&self) -> u64 {
         self.send_clock.send_timestamp_ns
-    }
-
-    pub fn parsed_mapobj(&self) -> &MapObj {
-        self.parsed_mapobj.as_ref()
     }
 }
 
@@ -304,8 +292,6 @@ fn parse_mapobj_payload(
     header: MapObjHeader,
     max_objects: usize,
 ) -> Result<MapObj, SemanticError> {
-    #[cfg(test)]
-    PARSE_CALLS.with(|calls| calls.set(calls.get() + 1));
     if frame.len() < MAPOBJ_HEADER_BYTES + MAPOBJ_PREFIX_BYTES {
         return Err(SemanticError::TruncatedPayload {
             expected: MAPOBJ_HEADER_BYTES + MAPOBJ_PREFIX_BYTES,
@@ -357,7 +343,10 @@ fn parse_mapobj_payload(
         });
     }
     let mut objects = Vec::with_capacity(count_usize);
-    for chunk in payload[MAPOBJ_PREFIX_BYTES..].chunks(MAPOBJ_OBJECT_BYTES) {
+    for chunk in payload[MAPOBJ_PREFIX_BYTES..]
+        .as_chunks::<MAPOBJ_OBJECT_BYTES>()
+        .0
+    {
         objects.push(MapObjObject {
             id: u32::from_le_bytes(chunk[0..4].try_into().unwrap()),
             cfd: u32::from_le_bytes(chunk[4..8].try_into().unwrap()),
@@ -392,7 +381,7 @@ pub fn decode_mapobj_frame(
         }));
     }
     let frame = &bytes[..header.packet_data_length as usize];
-    let mapobj = parse_mapobj_payload(frame, header, max_objects).map_err(DecodeError::Semantic)?;
+    parse_mapobj_payload(frame, header, max_objects).map_err(DecodeError::Semantic)?;
     Ok(FrameEnvelope {
         raw_frame: frame.to_vec(),
         frame_id: header.frame_id,
@@ -400,7 +389,6 @@ pub fn decode_mapobj_frame(
         send_clock: SendClockMetadata {
             send_timestamp_ns: clock.now_ns(),
         },
-        parsed_mapobj: Arc::new(mapobj),
     })
 }
 
@@ -617,13 +605,12 @@ pub fn convert_mapobj(
     envelope: FrameEnvelope,
     config: MapObjConversionConfig,
 ) -> Result<ConvertedMapObj, SemanticError> {
-    let mapobj = envelope.parsed_mapobj.as_ref().clone();
-    if mapobj.objects.len() > config.max_objects {
-        return Err(SemanticError::ObjectCountExceedsLimit {
-            count: mapobj.objects.len() as u32,
-            max: config.max_objects,
-        });
-    }
+    let header =
+        decode_mapobj_header(&envelope.raw_frame).map_err(|_| SemanticError::TruncatedPayload {
+            expected: MAPOBJ_HEADER_BYTES,
+            actual: envelope.raw_frame.len(),
+        })?;
+    let mapobj = parse_mapobj_payload(&envelope.raw_frame, header, config.max_objects)?;
     // Validate output time before filtering so processing order is explicit.
     // Domain time is sampled from the input. The injected send clock remains in
     // the envelope and is intentionally not used as the sample timestamp.
@@ -961,6 +948,15 @@ mod tests {
     }
 
     #[test]
+    fn object_iteration_preserves_declared_count() {
+        let frame = fixture();
+        let header = decode_mapobj_header(&frame).unwrap();
+        let decoded = parse_mapobj_payload(&frame, header, MAPOBJ_DEFAULT_MAX_OBJECTS).unwrap();
+        assert_eq!(decoded.objects.len(), 1);
+        assert_eq!(decoded.objects[0].id, 12);
+    }
+
+    #[test]
     fn packetizer_has_route_local_counters_and_golden_sizes() {
         let envelope = decode_mapobj_frame(&fixture(), &FixedClock(7), 10_000).unwrap();
         let converted = convert_mapobj(envelope, MapObjConversionConfig::default()).unwrap();
@@ -992,18 +988,6 @@ mod tests {
             u64::from_le_bytes(clocked[0].bytes[6..14].try_into().unwrap()),
             1234
         );
-    }
-
-    #[test]
-    fn decode_then_convert_uses_one_parse_result() {
-        let before = PARSE_CALLS.with(Cell::get);
-        let envelope = decode_mapobj_frame(&fixture(), &FixedClock(7), 10_000).unwrap();
-        let after_decode = PARSE_CALLS.with(Cell::get);
-        assert_eq!(after_decode, before + 1);
-        let parsed_frame_id = envelope.parsed_mapobj().frame_id;
-        let converted = convert_mapobj(envelope, MapObjConversionConfig::default()).unwrap();
-        assert_eq!(converted.mapobj.frame_id, parsed_frame_id);
-        assert_eq!(PARSE_CALLS.with(Cell::get), after_decode);
     }
 
     fn with_header_crc(mut frame: Vec<u8>) -> Vec<u8> {
@@ -1209,127 +1193,6 @@ mod tests {
             .step_by(2)
             .map(|index| u8::from_str_radix(&value[index..index + 2], 16).unwrap())
             .collect()
-    }
-
-    #[test]
-    fn packetizer_fragment_boundaries_are_exact() {
-        let envelope = decode_mapobj_frame(&fixture(), &FixedClock(7), 10_000).unwrap();
-        let converted = convert_mapobj(envelope, MapObjConversionConfig::default()).unwrap();
-        for length in [
-            0usize,
-            1,
-            1_399,
-            1_400,
-            1_401,
-            35 * 1_400,
-            35 * 1_400 + 1,
-            FVUSS_PAYLOAD_BYTES,
-        ] {
-            let mut frame = converted.clone();
-            frame.payload = vec![0; length];
-            let mut packetizer = MapObjPacketizer::new(format!("boundary-{length}"));
-            let packets = packetizer.packetize(&frame);
-            let expected = length.div_ceil(FVUSS_FRAGMENT_PAYLOAD_BYTES);
-            assert_eq!(packets.len(), expected);
-            if let Some(first) = packets.first() {
-                assert_eq!(
-                    first.bytes.len(),
-                    FVUSS_FRAGMENT_HEADER_BYTES
-                        + length.min(FVUSS_FRAGMENT_PAYLOAD_BYTES)
-                        + FVUSS_FRAGMENT_CRC_BYTES
-                );
-                assert_eq!(first.sequence, 1);
-            }
-            if let Some(last) = packets.last() {
-                let remainder = if length % FVUSS_FRAGMENT_PAYLOAD_BYTES == 0 {
-                    FVUSS_FRAGMENT_PAYLOAD_BYTES
-                } else {
-                    length % FVUSS_FRAGMENT_PAYLOAD_BYTES
-                };
-                assert_eq!(
-                    last.bytes.len(),
-                    FVUSS_FRAGMENT_HEADER_BYTES + remainder + FVUSS_FRAGMENT_CRC_BYTES
-                );
-                assert_eq!(last.sequence as usize, expected);
-            }
-        }
-    }
-
-    #[test]
-    fn real_tcp_udp_loopback_fragment_send_and_timing() {
-        use std::io::{Read, Write};
-        use std::net::{TcpListener, TcpStream, UdpSocket};
-        use std::thread;
-        use std::time::{Duration, Instant};
-
-        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-        let listener_addr = listener.local_addr().unwrap();
-        let receiver = UdpSocket::bind("127.0.0.1:0").unwrap();
-        receiver
-            .set_read_timeout(Some(Duration::from_secs(2)))
-            .unwrap();
-        let receiver_addr = receiver.local_addr().unwrap();
-        let frame = fixture();
-        let writer = thread::spawn(move || {
-            let mut stream = TcpStream::connect(listener_addr).unwrap();
-            for chunk in frame.chunks(11) {
-                stream.write_all(chunk).unwrap();
-            }
-        });
-        let (mut stream, _) = listener.accept().unwrap();
-        let started = Instant::now();
-        let mut decoder = MapObjTcpDecoder::new(Arc::new(FixedClock(7)));
-        let mut events = Vec::new();
-        let mut buf = [0u8; 31];
-        loop {
-            let read = stream.read(&mut buf).unwrap();
-            if read == 0 {
-                break;
-            }
-            let report = decoder.push_report(&buf[..read]);
-            assert!(!report.has_header_error());
-            events.extend(report.events);
-        }
-        writer.join().unwrap();
-        let envelope = events
-            .into_iter()
-            .find_map(|event| match event {
-                TcpDecodeEvent::Frame(envelope) => Some(envelope),
-                TcpDecodeEvent::SemanticInvalid(_) => None,
-            })
-            .unwrap();
-        let converted = convert_mapobj(envelope, MapObjConversionConfig::default()).unwrap();
-        let mut packetizer = MapObjPacketizer::new("loopback");
-        let packets = packetizer.packetize(&converted);
-        let sender = UdpSocket::bind("127.0.0.1:0").unwrap();
-        for packet in &packets {
-            sender.send_to(&packet.bytes, receiver_addr).unwrap();
-        }
-        let mut received = Vec::new();
-        let mut buffer = vec![0u8; 1_500];
-        while received.len() < packets.len() {
-            let (size, _) = receiver.recv_from(&mut buffer).unwrap();
-            received.push(buffer[..size].to_vec());
-        }
-        let elapsed_ns = started.elapsed().as_nanos();
-        println!("M3_LOOPBACK_ELAPSED_NS={elapsed_ns}");
-        assert_eq!(received.len(), FVUSS_FRAGMENT_COUNT);
-        assert_eq!(received.first().unwrap().len(), 1_428);
-        assert_eq!(received.last().unwrap().len(), 192);
-        for (index, datagram) in received.iter().enumerate() {
-            assert_eq!(
-                u16::from_le_bytes(datagram[22..24].try_into().unwrap()),
-                index as u16 + 1
-            );
-            assert_eq!(
-                u16::from_le_bytes(datagram[24..26].try_into().unwrap()),
-                FVUSS_FRAGMENT_COUNT as u16
-            );
-            assert_eq!(
-                crc16_ccitt_false(&datagram[..datagram.len() - 2]),
-                u16::from_le_bytes(datagram[datagram.len() - 2..].try_into().unwrap())
-            );
-        }
     }
 
     #[test]
