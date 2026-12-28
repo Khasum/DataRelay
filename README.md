@@ -1,6 +1,6 @@
-﻿# DataRelay M0/M1
+# DataRelay M0/M1/M2
 
-这是当前范围内可运行的 Rust Cargo workspace。M1 只实现一个独立路由实例，使用 Tokio TCP 定长收帧、Bytes 组帧缓冲、Serde JSON 配置和 UDP 输出。Engine 启动时先完整解析并校验配置，校验失败不会绑定监听端口。
+这是当前范围内可运行的 Rust Cargo workspace。M2 在 M1 之上提供多个独立路由，使用 Tokio TCP 定长收帧、Bytes 组帧缓冲、Serde JSON 配置和 UDP 输出。Engine 启动时先完整解析并校验配置，校验失败不会绑定监听端口。
 
 ## 目录
 
@@ -10,6 +10,7 @@
 - docs/route-inventory.csv 是三路实际资料登记表，当前缺项明确为待测。
 - docs/environment-baseline.md 是平台、工具链和未验证范围。
 - evidence/m1-test-results.md 保存 T01–T05 的实测记录。
+- scripts/m2_acceptance.py 会动态选端口并启动独立 Engine、relay-send、relay-recv 进程，结果实际写入 evidence/m2_acceptance.json。
 
 ## 快速运行
 
@@ -31,11 +32,25 @@ python scripts/m1_acceptance.py
 
 脚本会自动选择回环端口并实际启动三个独立进程，覆盖 T02、T03、T04 和七种 T05 配置错误，结果写入 evidence/m1_acceptance.json。relay-send 的 | 分隔每次 TCP 写入，因而可以复现拆包。正式测试请先启动接收端，再等待 Engine 的 LISTENING 行。
 
+## M2 运行时
+
+M1 的 config/thermal-demo.json 和 datarelay-engine --config <path> 命令保持兼容。M2 配置可以声明多个 outputs 与 routes，三条路由可以订阅同一 input。输入支持 tcp_listen 与 udp_listen，TCP 按连接独立组帧，连接断开时残帧清理，UDP 每个 datagram 都是一个完整帧。UDP 应用层分片通过 fragmentation 配置明确拒绝。
+
+每条 route 可设置 enabled: false 或用 CLI --pause <route-id> 暂停。队列 mode 支持 fifo 与 latest-only，状态快照以 STATUS JSON 输出，含 received、accepted、rejected、sent、dropped、queue_full、frame_replaced、parse_errors、send_failures、queue_depth 和 last_error。日志同时显示 bind、target 和 engine-host-loopback，因此 127.0.0.1 始终按 Engine 所在主机解释。
+
+```powershell
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+cargo build --workspace
+python scripts/m2_acceptance.py
+```
+
 ## 配置规则
 
 M1 支持 tcp_listen + framing.fixed_bytes 输入和 udp_send 输出。协议字段支持 u8、i8、u16le/be、i16le/be、u32le/be、i32le/be。字段偏移、宽度、重叠、引用、端口、固定长度、ID、队列参数和未知关键字段在监听前检查。映射按 raw * multiply + add 在 i128 中计算，再检查目标整数范围。on_overflow 当前只接受 reject_frame，溢出帧计数增加且不发送，后续帧继续处理。
 
-超出 M1 的模式（UDP 输入、TCP 输出、长度字段组帧、分隔符、浮点、位域、共享输入、三路运行时、管理 API、Studio、远程发布）会在配置校验阶段显式拒绝或因数量限制报错。
+M2 仍不实现 TCP 输出、长度字段组帧、分隔符、浮点、位域、管理 API、Studio、远程发布以及 MapObj 的语义帧头、CRC、时间校验和应用层分片。未覆盖项写入 evidence/m2_acceptance.json。
 
 ## 热样例
 
@@ -47,4 +62,4 @@ M1 支持 tcp_listen + framing.fixed_bytes 输入和 udp_send 输出。协议字
 
 ## 质量边界
 
-已在 Windows x86-64 执行格式、静态检查、单元测试、构建和真实 TCP→UDP 回环。Ubuntu、ARM64、Orin、真实三路和现场网络没有执行。没有推送、PR、上传或读取其他项目资料。
+已在 Windows x86-64 执行格式、静态检查、单元测试、构建和 M2 真实 TCP/UDP 回环。Ubuntu、ARM64、Orin、现场网络没有执行。仓库局部 Git 身份 DataRelay Bot <datarelay-bot@localhost> 是本地开发占位身份。没有设置远程、推送、PR、上传或读取其他项目资料。

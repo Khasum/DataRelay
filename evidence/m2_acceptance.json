@@ -1,0 +1,952 @@
+{
+  "suite": "DataRelay M2 acceptance",
+  "generated_at": "2026-12-28T14:44:41.535353+00:00",
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.12 | packaged by Anaconda, Inc. | (main, Feb 24 2026, 16:05:56) [MSC v.1942 64 bit (AMD64)]",
+    "cwd": "C:\\Users\\HK\\Downloads\\khanProject\\DataRelay",
+    "loopback": "127.0.0.1 interpreted by Engine host",
+    "engine_termination": "Engine returncode 1 in live cases is controlled termination after receiver assertions, and is recorded verbatim."
+  },
+  "cases": [
+    {
+      "name": "three-routes-parallel",
+      "command": [
+        "C:\\Users\\HK\\Downloads\\khanProject\\DataRelay\\target\\debug\\relay-send.exe",
+        "--addr",
+        "127.0.0.1:54303",
+        "--chunks",
+        "070109"
+      ],
+      "input": {
+        "schema_version": 1,
+        "project_id": "thermal-demo",
+        "revision": 1,
+        "protocols": [
+          {
+            "id": "temp-a@1",
+            "bytes": 3,
+            "fields": [
+              {
+                "name": "id",
+                "type": "u8",
+                "offset": 0
+              },
+              {
+                "name": "deci_c",
+                "type": "i16be",
+                "offset": 1
+              }
+            ]
+          },
+          {
+            "id": "meter-x@1",
+            "bytes": 4,
+            "fields": [
+              {
+                "name": "sensor",
+                "type": "u16le",
+                "offset": 0
+              },
+              {
+                "name": "centi_c",
+                "type": "i16le",
+                "offset": 2
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "id": "in1",
+            "mode": "tcp_listen",
+            "bind": "127.0.0.1:54303",
+            "framing": {
+              "fixed_bytes": 3
+            },
+            "protocol": "temp-a@1"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out1",
+            "mode": "udp_send",
+            "target": "127.0.0.1:62746",
+            "protocol": "meter-x@1"
+          },
+          {
+            "id": "out2",
+            "mode": "udp_send",
+            "target": "127.0.0.1:62747",
+            "protocol": "meter-x@1"
+          },
+          {
+            "id": "out3",
+            "mode": "udp_send",
+            "target": "127.0.0.1:62748",
+            "protocol": "meter-x@1"
+          }
+        ],
+        "routes": [
+          {
+            "id": "r1",
+            "from": "in1",
+            "to": "out1",
+            "map": {
+              "sensor": {
+                "field": "id"
+              },
+              "centi_c": {
+                "field": "deci_c",
+                "multiply": 10
+              }
+            },
+            "on_overflow": "reject_frame",
+            "queue": {
+              "mode": "fifo",
+              "max_frames": 4,
+              "max_bytes": 64,
+              "when_full": "drop_newest"
+            }
+          },
+          {
+            "id": "r2",
+            "from": "in1",
+            "to": "out2",
+            "map": {
+              "sensor": {
+                "field": "id"
+              },
+              "centi_c": {
+                "field": "deci_c",
+                "multiply": 10
+              }
+            },
+            "on_overflow": "reject_frame",
+            "queue": {
+              "mode": "latest-only",
+              "max_frames": 1,
+              "max_bytes": 4,
+              "when_full": "drop_newest"
+            }
+          },
+          {
+            "id": "r3",
+            "from": "in1",
+            "to": "out3",
+            "map": {
+              "sensor": {
+                "field": "id"
+              },
+              "centi_c": {
+                "field": "deci_c",
+                "multiply": 10
+              }
+            },
+            "on_overflow": "reject_frame",
+            "queue": {
+              "mode": "fifo",
+              "max_frames": 4,
+              "max_bytes": 64,
+              "when_full": "drop_newest"
+            }
+          }
+        ]
+      },
+      "output": {
+        "engine": [
+          "STATUS {\"route_id\":\"r2\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54303\",\"output_id\":\"out2\",\"target\":\"127.0.0.1:62747\",\"received\":0,\"accepted\":0,\"rejected\":0,\"sent\":0,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}",
+          "STATUS {\"route_id\":\"r1\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54303\",\"output_id\":\"out1\",\"target\":\"127.0.0.1:62746\",\"received\":0,\"accepted\":0,\"rejected\":0,\"sent\":0,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}",
+          "STATUS {\"route_id\":\"r3\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54303\",\"output_id\":\"out3\",\"target\":\"127.0.0.1:62748\",\"received\":0,\"accepted\":0,\"rejected\":0,\"sent\":0,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}",
+          "CONNECTED input=in1 peer=127.0.0.1:54304",
+          "STATUS {\"route_id\":\"r1\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54303\",\"output_id\":\"out1\",\"target\":\"127.0.0.1:62746\",\"received\":1,\"accepted\":0,\"rejected\":0,\"sent\":0,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}",
+          "STATUS {\"route_id\":\"r1\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54303\",\"output_id\":\"out1\",\"target\":\"127.0.0.1:62746\",\"received\":1,\"accepted\":1,\"rejected\":0,\"sent\":0,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":1,\"last_error\":null}",
+          "FRAME_ACCEPTED route=r1 input=in1 output=out1",
+          "STATUS {\"route_id\":\"r2\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54303\",\"output_id\":\"out2\",\"target\":\"127.0.0.1:62747\",\"received\":1,\"accepted\":0,\"rejected\":0,\"sent\":0,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}",
+          "STATUS {\"route_id\":\"r2\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54303\",\"output_id\":\"out2\",\"target\":\"127.0.0.1:62747\",\"received\":1,\"accepted\":1,\"rejected\":0,\"sent\":0,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":1,\"last_error\":null}",
+          "FRAME_ACCEPTED route=r2 input=in1 output=out2",
+          "STATUS {\"route_id\":\"r3\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54303\",\"output_id\":\"out3\",\"target\":\"127.0.0.1:62748\",\"received\":1,\"accepted\":0,\"rejected\":0,\"sent\":0,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}",
+          "STATUS {\"route_id\":\"r3\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54303\",\"output_id\":\"out3\",\"target\":\"127.0.0.1:62748\",\"received\":1,\"accepted\":1,\"rejected\":0,\"sent\":0,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":1,\"last_error\":null}",
+          "FRAME_ACCEPTED route=r3 input=in1 output=out3",
+          "STATUS {\"route_id\":\"r1\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54303\",\"output_id\":\"out1\",\"target\":\"127.0.0.1:62746\",\"received\":1,\"accepted\":1,\"rejected\":0,\"sent\":1,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}",
+          "STATUS {\"route_id\":\"r2\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54303\",\"output_id\":\"out2\",\"target\":\"127.0.0.1:62747\",\"received\":1,\"accepted\":1,\"rejected\":0,\"sent\":1,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}",
+          "STATUS {\"route_id\":\"r3\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54303\",\"output_id\":\"out3\",\"target\":\"127.0.0.1:62748\",\"received\":1,\"accepted\":1,\"rejected\":0,\"sent\":1,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}",
+          "DISCONNECTED peer=127.0.0.1:54304 residual_bytes_dropped=false residual_bytes=0"
+        ],
+        "receivers": [
+          "RECV n=1 peer=127.0.0.1:62754 bytes=4 hex=07 00 5A 0A",
+          "RECV n=1 peer=127.0.0.1:62753 bytes=4 hex=07 00 5A 0A",
+          "RECV n=1 peer=127.0.0.1:62755 bytes=4 hex=07 00 5A 0A"
+        ],
+        "sender_stdout": "sent chunk=1 bytes=3 hex=07 01 09\n",
+        "sender_stderr": ""
+      },
+      "returncode": {
+        "engine": 1,
+        "sender": [
+          0
+        ],
+        "receivers": [
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true,
+      "started": "2026-12-28T14:44:40.413362+00:00",
+      "finished": "2026-12-28T14:44:40.580524+00:00"
+    },
+    {
+      "name": "one-paused-two-continue",
+      "command": [
+        "C:\\Users\\HK\\Downloads\\khanProject\\DataRelay\\target\\debug\\relay-send.exe",
+        "--addr",
+        "127.0.0.1:54305",
+        "--chunks",
+        "070109"
+      ],
+      "input": {
+        "schema_version": 1,
+        "project_id": "thermal-demo",
+        "revision": 1,
+        "protocols": [
+          {
+            "id": "temp-a@1",
+            "bytes": 3,
+            "fields": [
+              {
+                "name": "id",
+                "type": "u8",
+                "offset": 0
+              },
+              {
+                "name": "deci_c",
+                "type": "i16be",
+                "offset": 1
+              }
+            ]
+          },
+          {
+            "id": "meter-x@1",
+            "bytes": 4,
+            "fields": [
+              {
+                "name": "sensor",
+                "type": "u16le",
+                "offset": 0
+              },
+              {
+                "name": "centi_c",
+                "type": "i16le",
+                "offset": 2
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "id": "in1",
+            "mode": "tcp_listen",
+            "bind": "127.0.0.1:54305",
+            "framing": {
+              "fixed_bytes": 3
+            },
+            "protocol": "temp-a@1"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out1",
+            "mode": "udp_send",
+            "target": "127.0.0.1:62757",
+            "protocol": "meter-x@1"
+          },
+          {
+            "id": "out2",
+            "mode": "udp_send",
+            "target": "127.0.0.1:62758",
+            "protocol": "meter-x@1"
+          },
+          {
+            "id": "out3",
+            "mode": "udp_send",
+            "target": "127.0.0.1:62759",
+            "protocol": "meter-x@1"
+          }
+        ],
+        "routes": [
+          {
+            "id": "r1",
+            "from": "in1",
+            "to": "out1",
+            "map": {
+              "sensor": {
+                "field": "id"
+              },
+              "centi_c": {
+                "field": "deci_c",
+                "multiply": 10
+              }
+            },
+            "on_overflow": "reject_frame",
+            "queue": {
+              "mode": "fifo",
+              "max_frames": 4,
+              "max_bytes": 64,
+              "when_full": "drop_newest"
+            }
+          },
+          {
+            "id": "r2",
+            "from": "in1",
+            "to": "out2",
+            "map": {
+              "sensor": {
+                "field": "id"
+              },
+              "centi_c": {
+                "field": "deci_c",
+                "multiply": 10
+              }
+            },
+            "on_overflow": "reject_frame",
+            "queue": {
+              "mode": "latest-only",
+              "max_frames": 1,
+              "max_bytes": 4,
+              "when_full": "drop_newest"
+            },
+            "enabled": false
+          },
+          {
+            "id": "r3",
+            "from": "in1",
+            "to": "out3",
+            "map": {
+              "sensor": {
+                "field": "id"
+              },
+              "centi_c": {
+                "field": "deci_c",
+                "multiply": 10
+              }
+            },
+            "on_overflow": "reject_frame",
+            "queue": {
+              "mode": "fifo",
+              "max_frames": 4,
+              "max_bytes": 64,
+              "when_full": "drop_newest"
+            }
+          }
+        ]
+      },
+      "output": {
+        "engine": [
+          "STATUS {\"route_id\":\"r2\",\"state\":\"paused\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54305\",\"output_id\":\"out2\",\"target\":\"127.0.0.1:62758\",\"received\":0,\"accepted\":0,\"rejected\":0,\"sent\":0,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}",
+          "STATUS {\"route_id\":\"r1\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54305\",\"output_id\":\"out1\",\"target\":\"127.0.0.1:62757\",\"received\":0,\"accepted\":0,\"rejected\":0,\"sent\":0,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}",
+          "STATUS {\"route_id\":\"r3\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54305\",\"output_id\":\"out3\",\"target\":\"127.0.0.1:62759\",\"received\":0,\"accepted\":0,\"rejected\":0,\"sent\":0,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}",
+          "CONNECTED input=in1 peer=127.0.0.1:54306",
+          "STATUS {\"route_id\":\"r1\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54305\",\"output_id\":\"out1\",\"target\":\"127.0.0.1:62757\",\"received\":1,\"accepted\":0,\"rejected\":0,\"sent\":0,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}",
+          "STATUS {\"route_id\":\"r1\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54305\",\"output_id\":\"out1\",\"target\":\"127.0.0.1:62757\",\"received\":1,\"accepted\":1,\"rejected\":0,\"sent\":0,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":1,\"last_error\":null}",
+          "FRAME_ACCEPTED route=r1 input=in1 output=out1",
+          "STATUS {\"route_id\":\"r2\",\"state\":\"paused\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54305\",\"output_id\":\"out2\",\"target\":\"127.0.0.1:62758\",\"received\":1,\"accepted\":0,\"rejected\":0,\"sent\":0,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}",
+          "STATUS {\"route_id\":\"r2\",\"state\":\"paused\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54305\",\"output_id\":\"out2\",\"target\":\"127.0.0.1:62758\",\"received\":1,\"accepted\":0,\"rejected\":0,\"sent\":0,\"dropped\":1,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":\"route paused\"}",
+          "STATUS {\"route_id\":\"r3\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54305\",\"output_id\":\"out3\",\"target\":\"127.0.0.1:62759\",\"received\":1,\"accepted\":0,\"rejected\":0,\"sent\":0,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}",
+          "STATUS {\"route_id\":\"r3\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54305\",\"output_id\":\"out3\",\"target\":\"127.0.0.1:62759\",\"received\":1,\"accepted\":1,\"rejected\":0,\"sent\":0,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":1,\"last_error\":null}",
+          "FRAME_ACCEPTED route=r3 input=in1 output=out3",
+          "STATUS {\"route_id\":\"r3\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54305\",\"output_id\":\"out3\",\"target\":\"127.0.0.1:62759\",\"received\":1,\"accepted\":1,\"rejected\":0,\"sent\":1,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}",
+          "STATUS {\"route_id\":\"r1\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54305\",\"output_id\":\"out1\",\"target\":\"127.0.0.1:62757\",\"received\":1,\"accepted\":1,\"rejected\":0,\"sent\":1,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}",
+          "DISCONNECTED peer=127.0.0.1:54306 residual_bytes_dropped=false residual_bytes=0"
+        ],
+        "receivers": [
+          "RECV n=1 peer=127.0.0.1:62763 bytes=4 hex=07 00 5A 0A",
+          "RECV n=1 peer=127.0.0.1:62764 bytes=4 hex=07 00 5A 0A"
+        ],
+        "sender_stdout": "sent chunk=1 bytes=3 hex=07 01 09\n",
+        "sender_stderr": ""
+      },
+      "returncode": {
+        "engine": 1,
+        "sender": [
+          0
+        ],
+        "receivers": [
+          0,
+          0
+        ]
+      },
+      "passed": true,
+      "started": "2026-12-28T14:44:40.587549+00:00",
+      "finished": "2026-12-28T14:44:40.700891+00:00"
+    },
+    {
+      "name": "shared-udp-input-two-subscriptions",
+      "command": [
+        "C:\\Users\\HK\\Downloads\\khanProject\\DataRelay\\target\\debug\\relay-send.exe",
+        "--udp",
+        "--addr",
+        "127.0.0.1:62766",
+        "--chunks",
+        "070109"
+      ],
+      "input": {
+        "schema_version": 1,
+        "project_id": "thermal-demo",
+        "revision": 1,
+        "protocols": [
+          {
+            "id": "temp-a@1",
+            "bytes": 3,
+            "fields": [
+              {
+                "name": "id",
+                "type": "u8",
+                "offset": 0
+              },
+              {
+                "name": "deci_c",
+                "type": "i16be",
+                "offset": 1
+              }
+            ]
+          },
+          {
+            "id": "meter-x@1",
+            "bytes": 4,
+            "fields": [
+              {
+                "name": "sensor",
+                "type": "u16le",
+                "offset": 0
+              },
+              {
+                "name": "centi_c",
+                "type": "i16le",
+                "offset": 2
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "id": "in1",
+            "mode": "udp_listen",
+            "bind": "127.0.0.1:62766",
+            "framing": {
+              "fixed_bytes": 3
+            },
+            "protocol": "temp-a@1"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out1",
+            "mode": "udp_send",
+            "target": "127.0.0.1:62767",
+            "protocol": "meter-x@1"
+          },
+          {
+            "id": "out2",
+            "mode": "udp_send",
+            "target": "127.0.0.1:62768",
+            "protocol": "meter-x@1"
+          }
+        ],
+        "routes": [
+          {
+            "id": "r1",
+            "from": "in1",
+            "to": "out1",
+            "map": {
+              "sensor": {
+                "field": "id"
+              },
+              "centi_c": {
+                "field": "deci_c",
+                "multiply": 10
+              }
+            },
+            "on_overflow": "reject_frame",
+            "queue": {
+              "mode": "fifo",
+              "max_frames": 4,
+              "max_bytes": 64,
+              "when_full": "drop_newest"
+            }
+          },
+          {
+            "id": "r2",
+            "from": "in1",
+            "to": "out2",
+            "map": {
+              "sensor": {
+                "field": "id"
+              },
+              "centi_c": {
+                "field": "deci_c",
+                "multiply": 10
+              }
+            },
+            "on_overflow": "reject_frame",
+            "queue": {
+              "mode": "latest-only",
+              "max_frames": 1,
+              "max_bytes": 4,
+              "when_full": "drop_newest"
+            }
+          }
+        ]
+      },
+      "output": {
+        "engine": [
+          "STATUS {\"route_id\":\"r2\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:62766\",\"output_id\":\"out2\",\"target\":\"127.0.0.1:62768\",\"received\":0,\"accepted\":0,\"rejected\":0,\"sent\":0,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}",
+          "STATUS {\"route_id\":\"r1\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:62766\",\"output_id\":\"out1\",\"target\":\"127.0.0.1:62767\",\"received\":0,\"accepted\":0,\"rejected\":0,\"sent\":0,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}",
+          "DATAGRAM input=in1 peer=127.0.0.1:62775 bytes=3",
+          "STATUS {\"route_id\":\"r1\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:62766\",\"output_id\":\"out1\",\"target\":\"127.0.0.1:62767\",\"received\":1,\"accepted\":0,\"rejected\":0,\"sent\":0,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}",
+          "STATUS {\"route_id\":\"r1\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:62766\",\"output_id\":\"out1\",\"target\":\"127.0.0.1:62767\",\"received\":1,\"accepted\":1,\"rejected\":0,\"sent\":0,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":1,\"last_error\":null}",
+          "FRAME_ACCEPTED route=r1 input=in1 output=out1",
+          "STATUS {\"route_id\":\"r2\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:62766\",\"output_id\":\"out2\",\"target\":\"127.0.0.1:62768\",\"received\":1,\"accepted\":0,\"rejected\":0,\"sent\":0,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}",
+          "STATUS {\"route_id\":\"r2\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:62766\",\"output_id\":\"out2\",\"target\":\"127.0.0.1:62768\",\"received\":1,\"accepted\":1,\"rejected\":0,\"sent\":0,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":1,\"last_error\":null}",
+          "FRAME_ACCEPTED route=r2 input=in1 output=out2",
+          "STATUS {\"route_id\":\"r2\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:62766\",\"output_id\":\"out2\",\"target\":\"127.0.0.1:62768\",\"received\":1,\"accepted\":1,\"rejected\":0,\"sent\":1,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}",
+          "STATUS {\"route_id\":\"r1\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:62766\",\"output_id\":\"out1\",\"target\":\"127.0.0.1:62767\",\"received\":1,\"accepted\":1,\"rejected\":0,\"sent\":1,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}"
+        ],
+        "receivers": [
+          "RECV n=1 peer=127.0.0.1:62772 bytes=4 hex=07 00 5A 0A",
+          "RECV n=1 peer=127.0.0.1:62773 bytes=4 hex=07 00 5A 0A"
+        ],
+        "sender_stdout": "sent datagram=1 bytes=3 hex=07 01 09\n",
+        "sender_stderr": ""
+      },
+      "returncode": {
+        "engine": 1,
+        "sender": [
+          0
+        ],
+        "receivers": [
+          0,
+          0
+        ]
+      },
+      "passed": true,
+      "started": "2026-12-28T14:44:40.703114+00:00",
+      "finished": "2026-12-28T14:44:40.826769+00:00"
+    },
+    {
+      "name": "duplicate-listener-rejected",
+      "command": [
+        "C:\\Users\\HK\\Downloads\\khanProject\\DataRelay\\target\\debug\\datarelay-engine.exe",
+        "--config",
+        "C:\\Users\\HK\\AppData\\Local\\Temp\\datarelay-duplicate-10xixf28\\bad.json"
+      ],
+      "input": {
+        "schema_version": 1,
+        "project_id": "thermal-demo",
+        "revision": 1,
+        "protocols": [
+          {
+            "id": "temp-a@1",
+            "bytes": 3,
+            "fields": [
+              {
+                "name": "id",
+                "type": "u8",
+                "offset": 0
+              },
+              {
+                "name": "deci_c",
+                "type": "i16be",
+                "offset": 1
+              }
+            ]
+          },
+          {
+            "id": "meter-x@1",
+            "bytes": 4,
+            "fields": [
+              {
+                "name": "sensor",
+                "type": "u16le",
+                "offset": 0
+              },
+              {
+                "name": "centi_c",
+                "type": "i16le",
+                "offset": 2
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "id": "in1",
+            "mode": "tcp_listen",
+            "bind": "127.0.0.1:54308",
+            "framing": {
+              "fixed_bytes": 3
+            },
+            "protocol": "temp-a@1"
+          },
+          {
+            "id": "in2",
+            "mode": "tcp_listen",
+            "bind": "127.0.0.1:54308",
+            "framing": {
+              "fixed_bytes": 3
+            },
+            "protocol": "temp-a@1"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out1",
+            "mode": "udp_send",
+            "target": "127.0.0.1:54309",
+            "protocol": "meter-x@1"
+          }
+        ],
+        "routes": [
+          {
+            "id": "r1",
+            "from": "in1",
+            "to": "out1",
+            "map": {
+              "sensor": {
+                "field": "id"
+              },
+              "centi_c": {
+                "field": "deci_c",
+                "multiply": 10
+              }
+            },
+            "on_overflow": "reject_frame",
+            "queue": {
+              "mode": "fifo",
+              "max_frames": 4,
+              "max_bytes": 64,
+              "when_full": "drop_newest"
+            }
+          }
+        ]
+      },
+      "output": "configuration rejected: inputs[1].bind: duplicate listener endpoint 'tcp_listen:127.0.0.1:54308' also declared by inputs[0], register one endpoint and subscribe routes\n",
+      "returncode": 2,
+      "passed": true,
+      "started": "2026-12-28T14:44:40.848690+00:00",
+      "finished": "2026-12-28T14:44:40.848710+00:00"
+    },
+    {
+      "name": "latest-only-replacement-and-fifo-limit",
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "latest_only_replaces_and_fifo_bounds",
+        "--",
+        "--nocapture"
+      ],
+      "input": null,
+      "output": {
+        "stdout": "\nrunning 1 test\ntest tests::latest_only_replaces_and_fifo_bounds ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+        "stderr": "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s\n     Running unittests src\\lib.rs (target\\debug\\deps\\datarelay_engine-1b7b374799ffd2ba.exe)\n     Running unittests src\\main.rs (target\\debug\\deps\\datarelay_engine-bc75c79a19d66974.exe)\n     Running unittests src\\bin\\relay-recv.rs (target\\debug\\deps\\relay_recv-980caac397bfcffe.exe)\n     Running unittests src\\bin\\relay-send.rs (target\\debug\\deps\\relay_send-c7a46e1da29d3e52.exe)\n"
+      },
+      "returncode": 0,
+      "passed": true,
+      "started": "2026-12-28T14:44:40.851374+00:00",
+      "finished": "2026-12-28T14:44:41.169622+00:00"
+    },
+    {
+      "name": "tcp-disconnect-residual-cleanup",
+      "command": [
+        [
+          "C:\\Users\\HK\\Downloads\\khanProject\\DataRelay\\target\\debug\\relay-send.exe",
+          "--addr",
+          "127.0.0.1:54311",
+          "--chunks",
+          "07"
+        ],
+        [
+          "C:\\Users\\HK\\Downloads\\khanProject\\DataRelay\\target\\debug\\relay-send.exe",
+          "--addr",
+          "127.0.0.1:54311",
+          "--chunks",
+          "070109"
+        ]
+      ],
+      "input": {
+        "schema_version": 1,
+        "project_id": "thermal-demo",
+        "revision": 1,
+        "protocols": [
+          {
+            "id": "temp-a@1",
+            "bytes": 3,
+            "fields": [
+              {
+                "name": "id",
+                "type": "u8",
+                "offset": 0
+              },
+              {
+                "name": "deci_c",
+                "type": "i16be",
+                "offset": 1
+              }
+            ]
+          },
+          {
+            "id": "meter-x@1",
+            "bytes": 4,
+            "fields": [
+              {
+                "name": "sensor",
+                "type": "u16le",
+                "offset": 0
+              },
+              {
+                "name": "centi_c",
+                "type": "i16le",
+                "offset": 2
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "id": "in1",
+            "mode": "tcp_listen",
+            "bind": "127.0.0.1:54311",
+            "framing": {
+              "fixed_bytes": 3
+            },
+            "protocol": "temp-a@1"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out1",
+            "mode": "udp_send",
+            "target": "127.0.0.1:62776",
+            "protocol": "meter-x@1"
+          }
+        ],
+        "routes": [
+          {
+            "id": "r1",
+            "from": "in1",
+            "to": "out1",
+            "map": {
+              "sensor": {
+                "field": "id"
+              },
+              "centi_c": {
+                "field": "deci_c",
+                "multiply": 10
+              }
+            },
+            "on_overflow": "reject_frame",
+            "queue": {
+              "mode": "fifo",
+              "max_frames": 4,
+              "max_bytes": 64,
+              "when_full": "drop_newest"
+            }
+          }
+        ]
+      },
+      "output": {
+        "engine": [
+          "STATUS {\"route_id\":\"r1\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54311\",\"output_id\":\"out1\",\"target\":\"127.0.0.1:62776\",\"received\":0,\"accepted\":0,\"rejected\":0,\"sent\":0,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}",
+          "CONNECTED input=in1 peer=127.0.0.1:54312",
+          "DISCONNECTED peer=127.0.0.1:54312 residual_bytes_dropped=true residual_bytes=1",
+          "CONNECTED input=in1 peer=127.0.0.1:54313",
+          "STATUS {\"route_id\":\"r1\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54311\",\"output_id\":\"out1\",\"target\":\"127.0.0.1:62776\",\"received\":1,\"accepted\":0,\"rejected\":0,\"sent\":0,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}",
+          "STATUS {\"route_id\":\"r1\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54311\",\"output_id\":\"out1\",\"target\":\"127.0.0.1:62776\",\"received\":1,\"accepted\":1,\"rejected\":0,\"sent\":0,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":1,\"last_error\":null}",
+          "FRAME_ACCEPTED route=r1 input=in1 output=out1",
+          "STATUS {\"route_id\":\"r1\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54311\",\"output_id\":\"out1\",\"target\":\"127.0.0.1:62776\",\"received\":1,\"accepted\":1,\"rejected\":0,\"sent\":1,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}",
+          "DISCONNECTED peer=127.0.0.1:54313 residual_bytes_dropped=false residual_bytes=0"
+        ],
+        "receivers": [
+          "RECV n=1 peer=127.0.0.1:62779 bytes=4 hex=07 00 5A 0A"
+        ],
+        "sender_stdout": "sent chunk=1 bytes=1 hex=07\n\nsent chunk=1 bytes=3 hex=07 01 09\n",
+        "sender_stderr": "\n"
+      },
+      "returncode": {
+        "engine": 1,
+        "sender": [
+          0,
+          0
+        ],
+        "receivers": [
+          0
+        ]
+      },
+      "passed": true,
+      "started": "2026-12-28T14:44:41.170046+00:00",
+      "finished": "2026-12-28T14:44:41.340775+00:00"
+    },
+    {
+      "name": "m1-regression",
+      "command": [
+        "C:\\Users\\HK\\Downloads\\khanProject\\DataRelay\\target\\debug\\relay-send.exe",
+        "--addr",
+        "127.0.0.1:54314",
+        "--chunks",
+        "070109|07FFDD"
+      ],
+      "input": {
+        "schema_version": 1,
+        "project_id": "thermal-demo",
+        "revision": 1,
+        "protocols": [
+          {
+            "id": "temp-a@1",
+            "bytes": 3,
+            "fields": [
+              {
+                "name": "id",
+                "type": "u8",
+                "offset": 0
+              },
+              {
+                "name": "deci_c",
+                "type": "i16be",
+                "offset": 1
+              }
+            ]
+          },
+          {
+            "id": "meter-x@1",
+            "bytes": 4,
+            "fields": [
+              {
+                "name": "sensor",
+                "type": "u16le",
+                "offset": 0
+              },
+              {
+                "name": "centi_c",
+                "type": "i16le",
+                "offset": 2
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "id": "in1",
+            "mode": "tcp_listen",
+            "bind": "127.0.0.1:54314",
+            "framing": {
+              "fixed_bytes": 3
+            },
+            "protocol": "temp-a@1"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out1",
+            "mode": "udp_send",
+            "target": "127.0.0.1:62782",
+            "protocol": "meter-x@1"
+          }
+        ],
+        "routes": [
+          {
+            "id": "r1",
+            "from": "in1",
+            "to": "out1",
+            "map": {
+              "sensor": {
+                "field": "id"
+              },
+              "centi_c": {
+                "field": "deci_c",
+                "multiply": 10
+              }
+            },
+            "on_overflow": "reject_frame",
+            "queue": {
+              "mode": "fifo",
+              "max_frames": 4,
+              "max_bytes": 64,
+              "when_full": "drop_newest"
+            }
+          }
+        ]
+      },
+      "output": {
+        "engine": [
+          "STATUS {\"route_id\":\"r1\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54314\",\"output_id\":\"out1\",\"target\":\"127.0.0.1:62782\",\"received\":0,\"accepted\":0,\"rejected\":0,\"sent\":0,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}",
+          "CONNECTED input=in1 peer=127.0.0.1:54315",
+          "STATUS {\"route_id\":\"r1\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54314\",\"output_id\":\"out1\",\"target\":\"127.0.0.1:62782\",\"received\":1,\"accepted\":0,\"rejected\":0,\"sent\":0,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}",
+          "STATUS {\"route_id\":\"r1\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54314\",\"output_id\":\"out1\",\"target\":\"127.0.0.1:62782\",\"received\":1,\"accepted\":1,\"rejected\":0,\"sent\":0,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":1,\"last_error\":null}",
+          "FRAME_ACCEPTED route=r1 input=in1 output=out1",
+          "STATUS {\"route_id\":\"r1\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54314\",\"output_id\":\"out1\",\"target\":\"127.0.0.1:62782\",\"received\":1,\"accepted\":1,\"rejected\":0,\"sent\":1,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}",
+          "STATUS {\"route_id\":\"r1\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54314\",\"output_id\":\"out1\",\"target\":\"127.0.0.1:62782\",\"received\":2,\"accepted\":1,\"rejected\":0,\"sent\":1,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}",
+          "STATUS {\"route_id\":\"r1\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54314\",\"output_id\":\"out1\",\"target\":\"127.0.0.1:62782\",\"received\":2,\"accepted\":2,\"rejected\":0,\"sent\":1,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":1,\"last_error\":null}",
+          "FRAME_ACCEPTED route=r1 input=in1 output=out1",
+          "STATUS {\"route_id\":\"r1\",\"state\":\"running\",\"input_id\":\"in1\",\"bind\":\"127.0.0.1:54314\",\"output_id\":\"out1\",\"target\":\"127.0.0.1:62782\",\"received\":2,\"accepted\":2,\"rejected\":0,\"sent\":2,\"dropped\":0,\"queue_full\":0,\"frame_replaced\":0,\"parse_errors\":0,\"send_failures\":0,\"queue_depth\":0,\"last_error\":null}",
+          "DISCONNECTED peer=127.0.0.1:54315 residual_bytes_dropped=false residual_bytes=0"
+        ],
+        "receivers": [
+          "RECV n=1 peer=127.0.0.1:62785 bytes=4 hex=07 00 5A 0A",
+          "RECV n=2 peer=127.0.0.1:62785 bytes=4 hex=07 00 A2 FE"
+        ],
+        "sender_stdout": "sent chunk=1 bytes=3 hex=07 01 09\nsent chunk=2 bytes=3 hex=07 FF DD\n",
+        "sender_stderr": ""
+      },
+      "returncode": {
+        "engine": 1,
+        "sender": [
+          0
+        ],
+        "receivers": [
+          0
+        ]
+      },
+      "passed": true,
+      "started": "2026-12-28T14:44:41.343245+00:00",
+      "finished": "2026-12-28T14:44:41.494694+00:00"
+    },
+    {
+      "name": "check-config-compatibility",
+      "command": [
+        "C:\\Users\\HK\\Downloads\\khanProject\\DataRelay\\target\\debug\\datarelay-engine.exe",
+        "--check-config",
+        "config/thermal-demo.json"
+      ],
+      "input": null,
+      "output": {
+        "stdout": "CONFIG_OK path=config/thermal-demo.json\n",
+        "stderr": ""
+      },
+      "returncode": 0,
+      "passed": true,
+      "started": "2026-12-28T14:44:41.496839+00:00",
+      "finished": "2026-12-28T14:44:41.515766+00:00"
+    },
+    {
+      "name": "version-compatibility",
+      "command": [
+        "C:\\Users\\HK\\Downloads\\khanProject\\DataRelay\\target\\debug\\datarelay-engine.exe",
+        "--version"
+      ],
+      "input": null,
+      "output": {
+        "stdout": "datarelay-engine 0.1.0\n",
+        "stderr": ""
+      },
+      "returncode": 0,
+      "passed": true,
+      "started": "2026-12-28T14:44:41.515782+00:00",
+      "finished": "2026-12-28T14:44:41.535336+00:00"
+    }
+  ],
+  "uncovered": [
+    "MapObj semantic frame-header validation, CRC, application-layer fragmentation, Clock injection, and packet-level/frame-level success split remain outside M2 runtime scope and are recorded here rather than silently treated as passing.",
+    "The acceptance script exercises latest-only and FIFO through the Rust regression test because a live sender cannot deterministically outrun a local UDP worker without an artificial delay."
+  ]
+}
