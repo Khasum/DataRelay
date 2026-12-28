@@ -12,6 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 VECTORS = ROOT / "docs" / "mapobj-test-vectors.json"
+GOLDEN = ROOT / "docs" / "mapobj-golden.json"
 EVIDENCE_JSON = ROOT / "evidence" / "m3_acceptance.json"
 EVIDENCE_MD = ROOT / "evidence" / "m3_review.md"
 
@@ -87,6 +88,15 @@ def main() -> int:
         ["cargo", "fmt", "--all", "--", "--check"],
         ["cargo", "clippy", "--workspace", "--all-targets", "--", "-D", "warnings"],
         ["cargo", "test", "--workspace"],
+        [
+            "cargo",
+            "test",
+            "-p",
+            "datarelay-engine",
+            "rust_packetizer_matches_all_frozen_datagrams_byte_for_byte",
+            "--",
+            "--nocapture",
+        ],
         ["cargo", "build", "--workspace"],
         ["python", "scripts/m2_acceptance.py"],
     ]
@@ -101,7 +111,14 @@ def main() -> int:
     fingerprints = {
         "file_sha256": hashlib.sha256(vector_bytes).hexdigest(),
         "mapobj.valid_single_raw_sha256": hashlib.sha256(bytes.fromhex(first["raw_input"]["bytes_hex"])).hexdigest(),
+        "golden_file_sha256": hashlib.sha256(GOLDEN.read_bytes()).hexdigest(),
     }
+    rust_output_hash = None
+    for result in results:
+        output = result["stdout_tail"] + result["stderr_tail"]
+        marker = "M3_RUST_GOLDEN_SHA256="
+        if marker in output:
+            rust_output_hash = output.split(marker, 1)[1].splitlines()[0].strip()
     evidence = {
         "schema_version": 1,
         "started": started,
@@ -111,6 +128,7 @@ def main() -> int:
         "passed": all(item["returncode"] == 0 for item in results),
         "frozen_vectors": fingerprints,
         "golden_bytes": deterministic_golden(first),
+        "rust_output_sha256": rust_output_hash,
         "automated_cases": [
             "segmented TCP reads",
             "bad header is connection-fatal",
@@ -130,7 +148,7 @@ def main() -> int:
     EVIDENCE_MD.write_text(
         "# M3 MapObj adapter review\n\n"
         "The adapter is isolated in `engine/src/mapobj.rs`. It decodes a fixed 64-byte TCP header, preserves `FrameEnvelope` boundaries and separate sample/send times, validates CRC/length/packet numbering, converts explicit MapObj fields to a fixed 49,164-byte FVUss payload, and packetizes one complete frame per route without interleaving. Header failures are connection-fatal. Semantic-invalid frames are reported as drop events so the decoder can continue with the next frame.\n\n"
-        "The frozen vector file hash and deterministic golden payload/datagram hashes are recorded in `m3_acceptance.json`. Automated Rust tests cover segmented reads, both error classes, filtering, limits, zero-fill, fragmentation, latest-only A/B/C behavior, send failure, and route isolation. `scripts/m2_acceptance.py` covers thermal-demo regression, CLI compatibility, bind failure, and rebind.\n\n"
+        "The frozen vector and `docs/mapobj-golden.json` hashes plus the Rust-produced SHA-256 are recorded in `m3_acceptance.json`. The Rust golden test compares all 36 datagrams byte-for-byte against the checked-in vectors. Automated Rust tests cover segmented reads, both error classes, filtering, limits, zero-fill, fragmentation, latest-only A/B/C behavior, send failure, and route isolation. `scripts/m2_acceptance.py` covers thermal-demo regression, CLI compatibility, bind failure, and rebind.\n\n"
         "Uncovered items are real site networking, MTU/loss/timing/peer ACK validation, Studio, and plugin-style mappings. No performance redesign was attempted.\n",
         encoding="utf-8",
     )

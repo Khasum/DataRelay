@@ -393,6 +393,28 @@ pub fn decode_mapobj_frame(
 pub enum TcpDecodeEvent {
     Frame(FrameEnvelope),
     SemanticInvalid(SemanticError),
+    HeaderInvalid(HeaderDecodeError),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct TcpPushResult {
+    pub events: Vec<TcpDecodeEvent>,
+    pub header_error: Option<HeaderDecodeError>,
+    pub connection_closed: bool,
+}
+
+impl TcpPushResult {
+    pub fn has_header_error(&self) -> bool {
+        self.header_error.is_some()
+    }
+
+    pub fn unwrap(self) -> Vec<TcpDecodeEvent> {
+        assert!(
+            self.header_error.is_none(),
+            "MapObj TCP push contained a fatal header error"
+        );
+        self.events
+    }
 }
 
 /// Incremental decoder for a single TCP connection. `push` accepts arbitrary
@@ -403,6 +425,8 @@ pub struct MapObjTcpDecoder {
     pending: Vec<u8>,
     clock: Arc<dyn Clock>,
     max_objects: usize,
+    closed: bool,
+    terminal_header_error: Option<HeaderDecodeError>,
 }
 
 impl std::fmt::Debug for MapObjTcpDecoder {
@@ -424,6 +448,8 @@ impl MapObjTcpDecoder {
             pending: Vec::new(),
             clock,
             max_objects,
+            closed: false,
+            terminal_header_error: None,
         }
     }
 
@@ -431,9 +457,16 @@ impl MapObjTcpDecoder {
         self.pending.len()
     }
 
-    pub fn push(&mut self, bytes: &[u8]) -> Result<Vec<TcpDecodeEvent>, HeaderDecodeError> {
+    pub fn push(&mut self, bytes: &[u8]) -> TcpPushResult {
+        if self.closed {
+            return TcpPushResult {
+                header_error: self.terminal_header_error.clone(),
+                connection_closed: true,
+                ..TcpPushResult::default()
+            };
+        }
         self.pending.extend_from_slice(bytes);
-        let mut events = Vec::new();
+        let mut result = TcpPushResult::default();
         loop {
             if self.pending.len() < MAPOBJ_HEADER_BYTES {
                 break;
@@ -442,7 +475,14 @@ impl MapObjTcpDecoder {
                 Ok(header) => header,
                 Err(error) => {
                     self.pending.clear();
-                    return Err(error);
+                    self.closed = true;
+                    self.terminal_header_error = Some(error.clone());
+                    result
+                        .events
+                        .push(TcpDecodeEvent::HeaderInvalid(error.clone()));
+                    result.header_error = Some(error);
+                    result.connection_closed = true;
+                    break;
                 }
             };
             let frame_len = header.packet_data_length as usize;
@@ -452,17 +492,32 @@ impl MapObjTcpDecoder {
             let frame = self.pending[..frame_len].to_vec();
             self.pending.drain(..frame_len);
             match decode_mapobj_frame(&frame, self.clock.as_ref(), self.max_objects) {
-                Ok(envelope) => events.push(TcpDecodeEvent::Frame(envelope)),
+                Ok(envelope) => result.events.push(TcpDecodeEvent::Frame(envelope)),
                 Err(DecodeError::Semantic(error)) => {
-                    events.push(TcpDecodeEvent::SemanticInvalid(error))
+                    result.events.push(TcpDecodeEvent::SemanticInvalid(error))
                 }
                 Err(DecodeError::Header(error)) => {
                     self.pending.clear();
-                    return Err(error);
+                    self.closed = true;
+                    self.terminal_header_error = Some(error.clone());
+                    result
+                        .events
+                        .push(TcpDecodeEvent::HeaderInvalid(error.clone()));
+                    result.header_error = Some(error);
+                    result.connection_closed = true;
+                    break;
                 }
             }
         }
-        Ok(events)
+        result
+    }
+
+    pub fn push_checked(&mut self, bytes: &[u8]) -> Result<Vec<TcpDecodeEvent>, HeaderDecodeError> {
+        let result = self.push(bytes);
+        match result.header_error {
+            Some(error) => Err(error),
+            None => Ok(result.events),
+        }
     }
 }
 
@@ -499,7 +554,7 @@ fn orientation_hundredths(object: &MapObjObject) -> u16 {
     if degrees >= 360.0 {
         degrees -= 360.0;
     }
-    (degrees * 100.0).round() as u16
+    (degrees * 100.0).round().min(35_999.0) as u16
 }
 
 fn filter_object(object: &MapObjObject) -> Option<FvUssObject> {
@@ -853,6 +908,7 @@ impl MapObjRuntimeRoute {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use sha2::{Digest, Sha256};
     use std::sync::Arc;
 
     fn fixture() -> Vec<u8> {
@@ -923,6 +979,11 @@ mod tests {
         frame
     }
 
+    fn rewrite_header_crc(frame: &mut [u8]) {
+        let crc = crc32_iso_hdlc(&frame[..36]);
+        frame[36..40].copy_from_slice(&crc.to_le_bytes());
+    }
+
     #[test]
     fn semantic_invalid_frame_is_dropped_and_next_frame_is_decoded() {
         let mut invalid = fixture();
@@ -938,11 +999,94 @@ mod tests {
         let mut invalid = fixture();
         invalid[0] ^= 0x01;
         let mut decoder = MapObjTcpDecoder::new(Arc::new(FixedClock(3)));
+        let result = decoder.push(&[invalid, fixture()].concat());
         assert!(matches!(
-            decoder.push(&[invalid, fixture()].concat()),
-            Err(HeaderDecodeError::BadMagic { .. })
+            result.header_error,
+            Some(HeaderDecodeError::BadMagic { .. })
+        ));
+        assert!(result.connection_closed);
+        assert!(matches!(
+            result.events.as_slice(),
+            [TcpDecodeEvent::HeaderInvalid(_)]
         ));
         assert_eq!(decoder.pending_len(), 0);
+    }
+
+    #[test]
+    fn segmented_valid_bad_header_then_following_frame_reports_prior_events_and_closes() {
+        let mut bad = fixture();
+        bad[0] ^= 1;
+        let combined = [fixture(), bad, fixture()].concat();
+        let mut decoder = MapObjTcpDecoder::new(Arc::new(FixedClock(3)));
+        let mut events = Vec::new();
+        let mut fatal = false;
+        for chunk in combined.chunks(17) {
+            let result = decoder.push(chunk);
+            events.extend(result.events);
+            fatal |= result.connection_closed;
+        }
+        assert!(fatal);
+        assert!(matches!(events.first(), Some(TcpDecodeEvent::Frame(_))));
+        assert!(matches!(
+            events.get(1),
+            Some(TcpDecodeEvent::HeaderInvalid(_))
+        ));
+        assert_eq!(events.len(), 2);
+        let after_close = decoder.push(&fixture());
+        assert!(after_close.connection_closed);
+        assert!(after_close.events.is_empty());
+    }
+
+    #[test]
+    fn crc_mismatch_is_a_bad_header() {
+        let mut frame = fixture();
+        frame[36] ^= 0x80;
+        assert!(matches!(
+            decode_mapobj_header(&frame),
+            Err(HeaderDecodeError::HeaderCrcMismatch { .. })
+        ));
+    }
+
+    #[test]
+    fn length_mismatch_is_a_bad_header() {
+        let mut frame = fixture();
+        frame[28..32].copy_from_slice(&125u32.to_le_bytes());
+        rewrite_header_crc(&mut frame);
+        assert!(matches!(
+            decode_mapobj_header(&frame),
+            Err(HeaderDecodeError::LengthMismatch {
+                packet: 124,
+                total: 125
+            })
+        ));
+    }
+
+    #[test]
+    fn packet_no_mismatch_is_a_bad_header() {
+        let mut frame = fixture();
+        frame[32..34].copy_from_slice(&1u16.to_le_bytes());
+        rewrite_header_crc(&mut frame);
+        assert!(matches!(
+            decode_mapobj_header(&frame),
+            Err(HeaderDecodeError::InvalidPacketNumber {
+                packet_no: 1,
+                total_packet_count: 1
+            })
+        ));
+    }
+
+    #[test]
+    fn total_packet_count_mismatch_is_a_bad_header() {
+        let mut frame = fixture();
+        frame[34..36].copy_from_slice(&2u16.to_le_bytes());
+        rewrite_header_crc(&mut frame);
+        assert!(matches!(
+            decode_mapobj_header(&frame),
+            Err(HeaderDecodeError::InvalidPacketNumber {
+                packet_no: 0,
+                total_packet_count: 2
+            })
+        ));
     }
 
     #[test]
@@ -959,6 +1103,56 @@ mod tests {
             &[0u8; FVUSS_OBJECT_BYTES]
         );
         assert_eq!(converted.payload.len(), FVUSS_PAYLOAD_BYTES);
+    }
+
+    #[test]
+    fn orientation_near_negative_zero_normalizes_to_35999() {
+        let object = MapObjObject {
+            id: 1,
+            cfd: 1,
+            height_type: 1,
+            obj_type: 1,
+            err_x: 0,
+            err_y: 0,
+            x1_cm: 0,
+            y1_cm: 0,
+            x2_cm: 1_000_000,
+            y2_cm: -1,
+            state: 0,
+        };
+        assert_eq!(orientation_hundredths(&object), 35_999);
+    }
+
+    #[test]
+    fn rust_packetizer_matches_all_frozen_datagrams_byte_for_byte() {
+        let envelope = decode_mapobj_frame(&fixture(), &FixedClock(7), 10_000).unwrap();
+        let converted = convert_mapobj(envelope, MapObjConversionConfig::default()).unwrap();
+        let mut packetizer = MapObjPacketizer::new("golden");
+        let actual = packetizer.packetize(&converted);
+        let golden: serde_json::Value =
+            serde_json::from_str(include_str!("../../docs/mapobj-golden.json")).unwrap();
+        let expected = golden["datagrams_hex"].as_array().unwrap();
+        assert_eq!(expected.len(), 36);
+        assert_eq!(actual.len(), expected.len());
+        let mut output_hash = Sha256::new();
+        for (packet, expected_hex) in actual.iter().zip(expected) {
+            let expected_bytes = hex_bytes(expected_hex.as_str().unwrap());
+            assert_eq!(packet.bytes, expected_bytes);
+            output_hash.update(&packet.bytes);
+        }
+        let hash = format!("{:x}", output_hash.finalize());
+        println!("M3_RUST_GOLDEN_SHA256={hash}");
+        assert_eq!(
+            hash,
+            "2007018ba1a435b585e3f09b11f0af8e912dec35d7b7f7188c7bd1fe7b5966aa"
+        );
+    }
+
+    fn hex_bytes(value: &str) -> Vec<u8> {
+        (0..value.len())
+            .step_by(2)
+            .map(|index| u8::from_str_radix(&value[index..index + 2], 16).unwrap())
+            .collect()
     }
 
     #[test]
