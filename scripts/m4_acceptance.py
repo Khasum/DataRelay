@@ -332,7 +332,11 @@ def main() -> int:
     if receiver_file.exists(): receiver_file.unlink()
 
     # Graceful timeout stop must join tasks and release all listener ports.
-    graceful = Engine(first_config, ["--run-for-ms", "300"])
+    graceful_path, graceful_config = write_route_config(0, "graceful")
+    graceful_config["inputs"][0]["bind"] = "127.0.0.1:19303"
+    graceful_config["outputs"][0]["target"] = "127.0.0.1:11318"
+    graceful_path.write_text(json.dumps(graceful_config), encoding="utf-8")
+    graceful = Engine(graceful_path, ["--run-for-ms", "300"])
     graceful_ready = graceful.wait_ready()
     graceful_pid = graceful.process.pid
     try:
@@ -342,7 +346,7 @@ def main() -> int:
         graceful.process.wait()
     graceful_summary = graceful.summary()
     rebind_results = []
-    for port in (19003,):
+    for port in (19303,):
         sock = socket.socket()
         try:
             sock.bind(("127.0.0.1", port))
@@ -357,6 +361,7 @@ def main() -> int:
                   "stdout": graceful_summary["stdout"], "stderr": graceful_summary["stderr"],
                   "joined_logged": any("SHUTDOWN_COMPLETE joined=true" in line for line in graceful.lines),
                   "port_rebind": rebind_results})
+    graceful_path.unlink()
 
     # Bind failure has no READY and the port can be rebound immediately.
     bind_cfg = ROOT / "evidence" / ".m4_bind_config.json"

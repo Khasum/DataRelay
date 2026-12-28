@@ -466,12 +466,12 @@ pub fn validate_config(c: &Config) -> Result<(), EngineError> {
                 .localhost_scope
                 .as_deref()
                 .or(c.deployment.localhost_scope.as_deref());
-            if let (Some(input_scope), Some(output_scope)) = (input_scope, output_scope) {
-                if input_scope != output_scope {
-                    errors.push(format!(
-                        "{p}: input localhost_scope '{input_scope}' does not match output localhost_scope '{output_scope}'"
-                    ));
-                }
+            if input_scope != output_scope {
+                errors.push(format!(
+                    "{p}: input localhost_scope '{}' does not match output localhost_scope '{}'",
+                    input_scope.unwrap_or("unspecified"),
+                    output_scope.unwrap_or("unspecified")
+                ));
             }
             let mapobj =
                 input.adapter.as_deref() == Some("mapobj") || input.mode == "mapobj_tcp_listen";
@@ -1728,6 +1728,10 @@ mod tests {
         config.outputs[0].localhost_scope = Some("orin".into());
         let error = validate_config(&config).unwrap_err().to_string();
         assert!(error.contains("localhost_scope") && error.contains("does not match"));
+        config.outputs[0].localhost_scope = None;
+        config.deployment.localhost_scope = None;
+        let error = validate_config(&config).unwrap_err().to_string();
+        assert!(error.contains("does not match output localhost_scope 'unspecified'"));
     }
     #[test]
     fn mapobj_framing_must_be_header_derived_and_adapter_explicit() {
