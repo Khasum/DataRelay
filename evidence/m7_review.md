@@ -8,6 +8,8 @@
 - Configuration examples are checked by the built engine. An unknown field is
   intentionally rejected by `scripts/m7_validate.py`.
 - Release, schema, deployment, and rollback boundaries are documented.
+- M4's final three-route and graceful-shutdown evidence is retained from
+  `d0f26e8` in `evidence/m4_acceptance.json` and `evidence/m4_review.md`.
 
 ## Four review principles
 
@@ -22,6 +24,7 @@
 4. **Hidden rules** — unknown configuration keys, unsupported queue modes,
    port zero, missing semantic checks, and unverified Orin claims are made
    explicit. The validator proves unknown-key rejection through the binary.
+   Native Tauri, Linux, and Orin execution are not implied by this preview.
 
 ## Performance and removal notes
 

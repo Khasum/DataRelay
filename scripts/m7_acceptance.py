@@ -75,6 +75,8 @@ def main() -> int:
             "m2": "evidence/m2_acceptance.json",
             "m3": "evidence/m3_acceptance.json",
             "m4": "evidence/m4_acceptance.json",
+            "m4_commit": "d0f26e8 (includes 7a6db70 shutdown/scope fixes)",
+            "m5": "phase/m5-studio@d973046 (no field evidence present on M4 base)",
             "m6_branch": "phase/m6-performance:evidence/m6_acceptance.json",
         },
         "config_sha256": {
