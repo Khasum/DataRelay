@@ -393,7 +393,6 @@ pub fn decode_mapobj_frame(
 pub enum TcpDecodeEvent {
     Frame(FrameEnvelope),
     SemanticInvalid(SemanticError),
-    HeaderInvalid(HeaderDecodeError),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -489,9 +488,6 @@ impl MapObjTcpDecoder {
                     self.pending.clear();
                     self.closed = true;
                     self.terminal_header_error = Some(error.clone());
-                    result
-                        .events
-                        .push(TcpDecodeEvent::HeaderInvalid(error.clone()));
                     result.header_error = Some(error);
                     result.connection_closed = true;
                     break;
@@ -512,9 +508,6 @@ impl MapObjTcpDecoder {
                     self.pending.clear();
                     self.closed = true;
                     self.terminal_header_error = Some(error.clone());
-                    result
-                        .events
-                        .push(TcpDecodeEvent::HeaderInvalid(error.clone()));
                     result.header_error = Some(error);
                     result.connection_closed = true;
                     break;
@@ -1017,10 +1010,7 @@ mod tests {
             Some(HeaderDecodeError::BadMagic { .. })
         ));
         assert!(result.connection_closed);
-        assert!(matches!(
-            result.events.as_slice(),
-            [TcpDecodeEvent::HeaderInvalid(_)]
-        ));
+        assert!(result.events.is_empty());
         assert_eq!(decoder.pending_len(), 0);
     }
 
@@ -1037,6 +1027,20 @@ mod tests {
         assert!(matches!(rejected, Err(HeaderDecodeError::BadMagic { .. })));
     }
 
+    fn legacy_event_exhaustive_match(event: &TcpDecodeEvent) -> bool {
+        match event {
+            TcpDecodeEvent::Frame(_) => true,
+            TcpDecodeEvent::SemanticInvalid(_) => true,
+        }
+    }
+
+    #[test]
+    fn legacy_public_event_enum_remains_exhaustive_for_two_variants() {
+        let mut decoder = MapObjTcpDecoder::new(Arc::new(FixedClock(3)));
+        let events = decoder.push(&fixture()).unwrap();
+        assert!(legacy_event_exhaustive_match(&events[0]));
+    }
+
     #[test]
     fn segmented_valid_bad_header_then_following_frame_reports_prior_events_and_closes() {
         let mut bad = fixture();
@@ -1045,18 +1049,17 @@ mod tests {
         let mut decoder = MapObjTcpDecoder::new(Arc::new(FixedClock(3)));
         let mut events = Vec::new();
         let mut fatal = false;
+        let mut header_error = false;
         for chunk in combined.chunks(17) {
             let result = decoder.push_events(chunk);
             events.extend(result.events);
             fatal |= result.connection_closed;
+            header_error |= result.header_error.is_some();
         }
         assert!(fatal);
+        assert!(header_error);
         assert!(matches!(events.first(), Some(TcpDecodeEvent::Frame(_))));
-        assert!(matches!(
-            events.get(1),
-            Some(TcpDecodeEvent::HeaderInvalid(_))
-        ));
-        assert_eq!(events.len(), 2);
+        assert_eq!(events.len(), 1);
         let after_close = decoder.push_report(&fixture());
         assert!(after_close.connection_closed);
         assert!(after_close.events.is_empty());
