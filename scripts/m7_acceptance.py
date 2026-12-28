@@ -40,8 +40,19 @@ def run(label: str, command: list[str], cwd: Path = ROOT) -> dict[str, object]:
     }
 
 
-def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+def file_integrity(path: Path) -> dict[str, object]:
+    """Return content hashes without text conversion or newline rewriting."""
+    data = path.read_bytes()
+    sha256 = hashlib.sha256(data).hexdigest()
+    expected_blob = hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+    git_blob = subprocess.check_output(
+        ["git", "hash-object", "--no-filters", "--", str(path)],
+        cwd=ROOT,
+        text=True,
+    ).strip()
+    if git_blob != expected_blob:
+        raise AssertionError(f"git blob hash mismatch for {path}: {git_blob} != {expected_blob}")
+    return {"sha256": sha256, "git_blob_sha1": git_blob, "bytes": len(data)}
 
 
 def main() -> int:
@@ -79,16 +90,21 @@ def main() -> int:
             "m5": "phase/m5-studio@d973046 (no field evidence present on M4 base)",
             "m6_branch": "phase/m6-performance:evidence/m6_acceptance.json",
         },
-        "config_sha256": {
-            "thermal_demo": sha256(ROOT / "config" / "thermal-demo.json"),
-            "m4_sanitized": sha256(ROOT / "config" / "m4-three-link-sanitized.json"),
-            "schema": sha256(ROOT / "config" / "datarelay.schema.json"),
+        "config_integrity": {
+            "thermal_demo": file_integrity(ROOT / "config" / "thermal-demo.json"),
+            "m4_sanitized": file_integrity(ROOT / "config" / "m4-three-link-sanitized.json"),
+            "schema": file_integrity(ROOT / "config" / "datarelay.schema.json"),
         },
+        "passed": not failures,
     }
     output = ROOT / "evidence" / "m7_acceptance.json"
     output.write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
-    print(f"wrote {output} ({len(records) - len(failures)}/{len(records)} checks passed)")
-    return 1 if failures else 0
+    if failures:
+        labels = ", ".join(str(record["label"]) for record in failures)
+        print(f"M7 acceptance failed: {labels}", file=sys.stderr)
+        return 1
+    print(f"wrote {output} ({len(records)}/{len(records)} checks passed)")
+    return 0
 
 
 if __name__ == "__main__":

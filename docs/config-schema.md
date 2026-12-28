@@ -1,9 +1,19 @@
 # Configuration schema and boundaries
 
-`config/datarelay.schema.json` describes schema version `1`. The Rust engine
-is the source of runtime truth and applies `serde(deny_unknown_fields)` before
-binding any socket. `scripts/m7_validate.py` runs the built engine against both
-checked-in examples and proves that an unknown root field is rejected.
+`config/datarelay.schema.json` describes schema version `1`. It is the
+schema-only layer. It checks object shape, required fields, primitive types,
+boolean `enabled` values, non-negative `framing.fixed_bytes`, and unknown
+properties. It intentionally leaves mode/adapter combinations, socket
+addresses, endpoint references, and route scope agreement to runtime
+validation. The `x-runtime-semantic-constraints` field lists that second layer.
+
+The Rust engine is the runtime source of truth and applies
+`serde(deny_unknown_fields)` before binding any socket. `scripts/m7_validate.py`
+checks four schema-only negative cases and eight runtime negative cases. The
+runtime cases cover enabled/disabled routes, framing sizes, adapter/mode pairs,
+invalid and mismatched localhost scopes, and unknown fields. It also runs the
+built engine against both checked-in examples, so a schema-only pass cannot be
+mistaken for a `--check-config` pass.
 
 The examples are deliberately sanitized. `config/thermal-demo.json` uses a
 fixed three-byte TCP input and UDP output. `config/m4-three-link-sanitized.json`
@@ -23,5 +33,5 @@ Current runtime boundaries are explicit.
   and remote production reachability remain outside this preview.
 
 The schema file is a portable editor aid. Deployment should always finish with
-`datarelay-engine --check-config <path>`, which applies the same semantic checks
+`datarelay-engine --check-config <path>`, which applies the semantic checks
 used before the process reports `READY`.
