@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://datarelay.example/schema/v1.json",
+  "title": "DataRelay configuration schema v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project_id", "revision", "protocols", "inputs", "outputs", "routes"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "project_id": {"type": "string", "minLength": 1},
+    "revision": {"type": "integer", "minimum": 0},
+    "deployment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "platform": {"type": "string"},
+        "localhost_scope": {"type": "string"}
+      }
+    },
+    "protocols": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "bytes", "fields"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "bytes": {"type": "integer", "minimum": 1},
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "type", "offset"],
+              "properties": {
+                "name": {"type": "string", "minLength": 1},
+                "type": {"type": "string"},
+                "offset": {"type": "integer", "minimum": 0}
+              }
+            }
+          }
+        }
+      }
+    },
+    "inputs": {"type": "array", "items": {"$ref": "#/$defs/input"}},
+    "outputs": {"type": "array", "items": {"$ref": "#/$defs/output"}},
+    "routes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "from", "to", "map", "on_overflow", "queue"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "from": {"type": "string", "minLength": 1},
+          "to": {"type": "string", "minLength": 1},
+          "map": {
+            "type": "object",
+            "additionalProperties": {"$ref": "#/$defs/mapping"}
+          },
+          "on_overflow": {"const": "reject_frame"},
+          "enabled": {"type": "boolean"},
+          "queue": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["mode", "max_frames", "max_bytes", "when_full"],
+            "properties": {
+              "mode": {"enum": ["fifo", "latest-only"]},
+              "max_frames": {"type": "integer", "minimum": 1},
+              "max_bytes": {"type": "integer", "minimum": 1},
+              "when_full": {"const": "drop_newest"}
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "endpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "mode", "protocol"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "mode": {"type": "string"},
+        "adapter": {"type": "string"},
+        "bind": {"type": "string", "minLength": 1},
+        "target": {"type": "string", "minLength": 1},
+        "protocol": {"type": "string", "minLength": 1},
+        "framing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fixed_bytes"],
+          "properties": {"fixed_bytes": {"type": "integer", "minimum": 0}}
+        },
+        "localhost_scope": {"type": "string"}
+      }
+    },
+    "input": {
+      "allOf": [
+        {"$ref": "#/$defs/endpoint"},
+        {"required": ["bind"]}
+      ]
+    },
+    "output": {
+      "allOf": [
+        {"$ref": "#/$defs/endpoint"},
+        {"required": ["target"]}
+      ]
+    },
+    "mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field"],
+      "properties": {
+        "field": {"type": "string", "minLength": 1},
+        "multiply": {"type": "integer"},
+        "add": {"type": "integer"}
+      }
+    }
+  }
+}
