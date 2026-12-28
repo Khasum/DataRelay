@@ -7,7 +7,6 @@ Wants=network-online.target
 Type=simple
 WorkingDirectory=/opt/datarelay/medusa
 ExecStart=/opt/datarelay/medusa/target/release/datarelay-engine --config /opt/datarelay/medusa/config/m4-three-link-sanitized.json
-ExecReload=/bin/kill -HUP $MAINPID
 KillSignal=SIGTERM
 TimeoutStopSec=10s
 Restart=on-failure
