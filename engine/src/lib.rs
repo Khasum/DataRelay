@@ -209,9 +209,9 @@ pub fn validate_config(c: &Config) -> Result<(), EngineError> {
         errors.push("project_id: must not be empty".into());
     }
     if let Some(scope) = c.deployment.localhost_scope.as_deref() {
-        if scope != "pc" && scope != "orin" && scope != "engine-host" {
+        if !valid_localhost_scope(scope) {
             errors.push(format!(
-                "deployment.localhost_scope: unsupported '{scope}', expected pc, orin, or engine-host"
+                "deployment.localhost_scope: unsupported '{scope}', expected pc, orin, or wsl2"
             ));
         }
     }
@@ -275,6 +275,13 @@ pub fn validate_config(c: &Config) -> Result<(), EngineError> {
     let mut endpoints = HashMap::<String, usize>::new();
     for (i, input) in c.inputs.iter().enumerate() {
         let p = format!("inputs[{i}]");
+        if let Some(scope) = input.localhost_scope.as_deref() {
+            if !valid_localhost_scope(scope) {
+                errors.push(format!(
+                    "{p}.localhost_scope: unsupported '{scope}', expected pc, orin, or wsl2"
+                ));
+            }
+        }
         let mapobj =
             input.adapter.as_deref() == Some("mapobj") || input.mode == "mapobj_tcp_listen";
         if !ids.insert(format!("input:{}", input.id)) {
@@ -292,6 +299,11 @@ pub fn validate_config(c: &Config) -> Result<(), EngineError> {
         if !mapobj && input.framing.fixed_bytes == 0 {
             errors.push(format!("{p}.framing.fixed_bytes: must be > 0"));
         }
+        if mapobj && input.framing.fixed_bytes != 0 {
+            errors.push(format!(
+                "{p}.framing.fixed_bytes: MapObj framing is header-derived and must be 0"
+            ));
+        }
         if mapobj && input.mode != "mapobj_tcp_listen" {
             errors.push(format!(
                 "{p}.adapter: mapobj requires mode mapobj_tcp_listen"
@@ -301,9 +313,14 @@ pub fn validate_config(c: &Config) -> Result<(), EngineError> {
             if adapter != "mapobj" && adapter != "generic" {
                 errors.push(format!("{p}.adapter: unsupported '{adapter}'"));
             }
+            if input.mode == "mapobj_tcp_listen" && adapter != "mapobj" {
+                errors.push(format!(
+                    "{p}.adapter: mapobj_tcp_listen requires adapter mapobj"
+                ));
+            }
         }
         check_socket(&format!("{p}.bind"), &input.bind, &mut errors);
-        let endpoint_key = format!("{}:{}", input.mode, input.bind);
+        let endpoint_key = input.bind.clone();
         if let Some(first) = endpoints.insert(endpoint_key.clone(), i) {
             errors.push(format!("{p}.bind: duplicate listener endpoint '{}' also declared by inputs[{first}], register one endpoint and subscribe routes", endpoint_key));
         }
@@ -340,6 +357,13 @@ pub fn validate_config(c: &Config) -> Result<(), EngineError> {
     }
     for (i, output) in c.outputs.iter().enumerate() {
         let p = format!("outputs[{i}]");
+        if let Some(scope) = output.localhost_scope.as_deref() {
+            if !valid_localhost_scope(scope) {
+                errors.push(format!(
+                    "{p}.localhost_scope: unsupported '{scope}', expected pc, orin, or wsl2"
+                ));
+            }
+        }
         let fvuss =
             output.adapter.as_deref() == Some("mapobj-fvuss") || output.mode == "fvuss_udp_send";
         if !ids.insert(format!("output:{}", output.id)) {
@@ -359,6 +383,11 @@ pub fn validate_config(c: &Config) -> Result<(), EngineError> {
         if let Some(adapter) = output.adapter.as_deref() {
             if adapter != "mapobj-fvuss" && adapter != "generic" {
                 errors.push(format!("{p}.adapter: unsupported '{adapter}'"));
+            }
+            if output.mode == "fvuss_udp_send" && adapter != "mapobj-fvuss" {
+                errors.push(format!(
+                    "{p}.adapter: fvuss_udp_send requires adapter mapobj-fvuss"
+                ));
             }
         }
         check_socket(&format!("{p}.target"), &output.target, &mut errors);
@@ -407,6 +436,21 @@ pub fn validate_config(c: &Config) -> Result<(), EngineError> {
             errors.push(format!("{p}.queue.max_bytes: must be > 0"));
         }
         if let (Some(input), Some(output)) = (input, output) {
+            let input_scope = input
+                .localhost_scope
+                .as_deref()
+                .or(c.deployment.localhost_scope.as_deref());
+            let output_scope = output
+                .localhost_scope
+                .as_deref()
+                .or(c.deployment.localhost_scope.as_deref());
+            if let (Some(input_scope), Some(output_scope)) = (input_scope, output_scope) {
+                if input_scope != output_scope {
+                    errors.push(format!(
+                        "{p}: input localhost_scope '{input_scope}' does not match output localhost_scope '{output_scope}'"
+                    ));
+                }
+            }
             let mapobj =
                 input.adapter.as_deref() == Some("mapobj") || input.mode == "mapobj_tcp_listen";
             let fvuss = output.adapter.as_deref() == Some("mapobj-fvuss")
@@ -470,6 +514,10 @@ pub fn validate_config(c: &Config) -> Result<(), EngineError> {
     } else {
         Err(EngineError::Config(errors.join("; ")))
     }
+}
+
+fn valid_localhost_scope(scope: &str) -> bool {
+    matches!(scope, "pc" | "orin" | "wsl2")
 }
 
 fn read_integer(bytes: &[u8], ty: IntType) -> i128 {
@@ -1258,6 +1306,14 @@ pub async fn run_with_paused(
     config: Config,
     paused_routes: &HashSet<String>,
 ) -> Result<(), EngineError> {
+    run_with_paused_for(config, paused_routes, None).await
+}
+
+pub async fn run_with_paused_for(
+    config: Config,
+    paused_routes: &HashSet<String>,
+    stop_after_ms: Option<u64>,
+) -> Result<(), EngineError> {
     validate_config(&config)?;
     let protocols = Arc::new(config.protocols.clone());
     let shutdown = Arc::new(Notify::new());
@@ -1492,14 +1548,62 @@ pub async fn run_with_paused(
     flush_stdout();
     println!("READY");
     flush_stdout();
-    let _ = tokio::signal::ctrl_c().await;
+    wait_for_shutdown_signal(stop_after_ms).await?;
+    println!("SHUTDOWN_BEGIN reason=signal-or-timeout");
+    flush_stdout();
     shutdown.notify_waiters();
-    let handles = {
-        let mut registry = tasks.lock().await;
-        std::mem::take(&mut *registry)
+    for _ in 0..4 {
+        let handles = {
+            let mut registry = tasks.lock().await;
+            std::mem::take(&mut *registry)
+        };
+        if handles.is_empty() {
+            break;
+        }
+        for mut handle in handles {
+            match tokio::time::timeout(std::time::Duration::from_secs(2), &mut handle).await {
+                Ok(_) => {}
+                Err(_) => {
+                    // A handler that was spawned concurrently with shutdown
+                    // cannot observe notify_waiters. Abort it and still join
+                    // the handle so no task is left detached.
+                    handle.abort();
+                    let _ = handle.await;
+                }
+            }
+        }
+        tokio::task::yield_now().await;
+    }
+    println!("SHUTDOWN_COMPLETE joined=true");
+    flush_stdout();
+    Ok(())
+}
+
+async fn wait_for_shutdown_signal(stop_after_ms: Option<u64>) -> Result<(), EngineError> {
+    let timeout = async {
+        match stop_after_ms {
+            Some(milliseconds) => {
+                tokio::time::sleep(std::time::Duration::from_millis(milliseconds)).await;
+            }
+            None => std::future::pending::<()>().await,
+        }
     };
-    for handle in handles {
-        let _ = tokio::time::timeout(std::time::Duration::from_secs(2), handle).await;
+    #[cfg(unix)]
+    {
+        let mut sigterm = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
+            .map_err(EngineError::Io)?;
+        tokio::select! {
+            result = tokio::signal::ctrl_c() => { result.map_err(EngineError::Io)?; }
+            _ = sigterm.recv() => { println!("SHUTDOWN_SIGNAL signal=SIGTERM"); }
+            _ = timeout => { println!("SHUTDOWN_SIGNAL signal=timeout"); }
+        }
+    }
+    #[cfg(not(unix))]
+    {
+        tokio::select! {
+            result = tokio::signal::ctrl_c() => { result.map_err(EngineError::Io)?; }
+            _ = timeout => { println!("SHUTDOWN_SIGNAL signal=timeout"); }
+        }
     }
     Ok(())
 }
@@ -1528,6 +1632,74 @@ mod tests {
         config.routes[0].queue.mode = "fifo".into();
         let error = validate_config(&config).unwrap_err().to_string();
         assert!(error.contains("MapObj routes require latest-only"));
+    }
+    #[test]
+    fn bogus_localhost_scope_is_rejected() {
+        let mut config: Config =
+            serde_json::from_str(include_str!("../../config/m4-three-link-sanitized.json"))
+                .unwrap();
+        config.inputs[0].localhost_scope = Some("bogus".into());
+        let error = validate_config(&config).unwrap_err().to_string();
+        assert!(error.contains("inputs[0].localhost_scope"));
+    }
+    #[test]
+    fn route_localhost_scopes_must_match() {
+        let mut config: Config =
+            serde_json::from_str(include_str!("../../config/m4-three-link-sanitized.json"))
+                .unwrap();
+        config.outputs[0].localhost_scope = Some("orin".into());
+        let error = validate_config(&config).unwrap_err().to_string();
+        assert!(error.contains("localhost_scope") && error.contains("does not match"));
+    }
+    #[test]
+    fn mapobj_framing_must_be_header_derived_and_adapter_explicit() {
+        let mut config: Config =
+            serde_json::from_str(include_str!("../../config/m4-three-link-sanitized.json"))
+                .unwrap();
+        config.inputs[0].framing.fixed_bytes = 1;
+        let error = validate_config(&config).unwrap_err().to_string();
+        assert!(error.contains("MapObj framing is header-derived"));
+
+        config.inputs[0].framing.fixed_bytes = 0;
+        config.inputs[0].adapter = Some("generic".into());
+        let error = validate_config(&config).unwrap_err().to_string();
+        assert!(error.contains("mapobj_tcp_listen requires adapter mapobj"));
+
+        config.inputs[0].adapter = Some("mapobj".into());
+        config.outputs[0].adapter = Some("generic".into());
+        let error = validate_config(&config).unwrap_err().to_string();
+        assert!(error.contains("fvuss_udp_send requires adapter mapobj-fvuss"));
+    }
+    #[test]
+    fn localhost_scope_allows_wsl2_and_rejects_engine_host() {
+        let mut config: Config =
+            serde_json::from_str(include_str!("../../config/m4-three-link-sanitized.json"))
+                .unwrap();
+        config.deployment.localhost_scope = Some("wsl2".into());
+        for input in &mut config.inputs {
+            input.localhost_scope = Some("wsl2".into());
+        }
+        for output in &mut config.outputs {
+            output.localhost_scope = Some("wsl2".into());
+        }
+        validate_config(&config).unwrap();
+        config.deployment.localhost_scope = Some("engine-host".into());
+        let error = validate_config(&config).unwrap_err().to_string();
+        assert!(error.contains("unsupported 'engine-host'"));
+    }
+    #[test]
+    fn tcp_and_mapobj_same_bind_are_conflicting_endpoints() {
+        let mut config: Config =
+            serde_json::from_str(include_str!("../../config/m4-three-link-sanitized.json"))
+                .unwrap();
+        let mut generic = config.inputs[0].clone();
+        generic.id = "generic-same-bind".into();
+        generic.mode = "tcp_listen".into();
+        generic.adapter = Some("generic".into());
+        generic.framing.fixed_bytes = 1;
+        config.inputs.push(generic);
+        let error = validate_config(&config).unwrap_err().to_string();
+        assert!(error.contains("duplicate listener endpoint '127.0.0.1:19003'"));
     }
     #[test]
     fn golden_positive_and_negative() {
