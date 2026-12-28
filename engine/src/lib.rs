@@ -263,6 +263,12 @@ pub fn validate_config(c: &Config) -> Result<(), EngineError> {
         if input.framing.fixed_bytes > 64 * 1024 * 1024 {
             errors.push(format!("{p}.framing.fixed_bytes: exceeds M1 limit"));
         }
+        if input.mode == "udp_listen" && input.framing.fixed_bytes > 65_507 {
+            errors.push(format!(
+                "{p}.framing.fixed_bytes: {} exceeds UDP datagram payload limit 65507 bytes",
+                input.framing.fixed_bytes
+            ));
+        }
         if let Some(proto) = c.protocols.iter().find(|x| x.id == input.protocol) {
             if input.framing.fixed_bytes != proto.bytes {
                 errors.push(format!(
@@ -316,9 +322,9 @@ pub fn validate_config(c: &Config) -> Result<(), EngineError> {
                 route.queue.mode
             ));
         }
-        if route.queue.when_full != "backpressure" && route.queue.when_full != "drop_newest" {
+        if route.queue.when_full != "drop_newest" {
             errors.push(format!(
-                "{p}.queue.when_full: unsupported '{}', M2 supports backpressure and drop_newest",
+                "{p}.queue.when_full: unsupported '{}', M2 supports drop_newest; backpressure is not implemented",
                 route.queue.when_full
             ));
         }
@@ -466,6 +472,8 @@ struct RouteStatsData {
     accepted: u64,
     rejected: u64,
     sent: u64,
+    frame_sent: u64,
+    packet_sent: u64,
     dropped: u64,
     queue_full: u64,
     frame_replaced: u64,
@@ -485,6 +493,8 @@ struct RouteStatus {
     accepted: u64,
     rejected: u64,
     sent: u64,
+    frame_sent: u64,
+    packet_sent: u64,
     dropped: u64,
     queue_full: u64,
     frame_replaced: u64,
@@ -521,19 +531,27 @@ impl FrameQueue {
             return PushOutcome::Full;
         }
         let mut inner = self.inner.lock().await;
+        if self.config.mode == "latest-only" {
+            if inner.frames.is_empty() {
+                inner.bytes = frame.len();
+                inner.frames.push_back(frame);
+                drop(inner);
+                self.notify.notify_one();
+                return PushOutcome::Accepted;
+            }
+            // latest-only is deliberately a one-frame queue even when a
+            // larger max_frames value is supplied. Remove every stale frame
+            // before inserting the bounded replacement.
+            inner.frames.clear();
+            inner.bytes = frame.len();
+            inner.frames.push_back(frame);
+            drop(inner);
+            self.notify.notify_one();
+            return PushOutcome::Replaced;
+        }
         let full = inner.frames.len() >= self.config.max_frames
             || inner.bytes.saturating_add(frame.len()) > self.config.max_bytes;
         if full {
-            if self.config.mode == "latest-only" {
-                if let Some(old) = inner.frames.pop_front() {
-                    inner.bytes = inner.bytes.saturating_sub(old.len());
-                    inner.bytes += frame.len();
-                    inner.frames.push_back(frame);
-                    drop(inner);
-                    self.notify.notify_one();
-                    return PushOutcome::Replaced;
-                }
-            }
             return PushOutcome::Full;
         }
         inner.bytes += frame.len();
@@ -587,6 +605,8 @@ impl RuntimeRoute {
             accepted: stats.accepted,
             rejected: stats.rejected,
             sent: stats.sent,
+            frame_sent: stats.frame_sent,
+            packet_sent: stats.packet_sent,
             dropped: stats.dropped,
             queue_full: stats.queue_full,
             frame_replaced: stats.frame_replaced,
@@ -715,7 +735,15 @@ async fn route_sender(runtime: Arc<RuntimeRoute>) {
     loop {
         let frame = runtime.queue.pop().await;
         match socket.send_to(&frame, target).await {
-            Ok(_) => runtime.set_status(|s| s.sent += 1).await,
+            Ok(_) => {
+                runtime
+                    .set_status(|s| {
+                        s.sent += 1;
+                        s.frame_sent += 1;
+                        s.packet_sent += 1;
+                    })
+                    .await
+            }
             Err(e) => {
                 runtime
                     .set_status(|s| {
@@ -989,17 +1017,63 @@ mod tests {
         let e = validate_config(&c).unwrap_err().to_string();
         assert!(e.contains("application-layer fragmentation"));
     }
+
+    #[test]
+    fn udp_fixed_bytes_respects_datagram_limit() {
+        let mut c = config();
+        c.inputs[0].mode = "udp_listen".into();
+        c.inputs[0].framing.fixed_bytes = 65_508;
+        let e = validate_config(&c).unwrap_err().to_string();
+        assert!(e.contains("UDP datagram payload limit 65507"));
+    }
     #[tokio::test]
-    async fn latest_only_replaces_and_fifo_bounds() {
+    async fn latest_only_is_one_frame_with_variable_lengths_and_strict_bytes() {
         let q = FrameQueue::new(Queue {
             mode: "latest-only".into(),
-            max_frames: 1,
+            max_frames: 4,
             max_bytes: 4,
             when_full: "drop_newest".into(),
         });
         assert!(matches!(q.push(vec![1]).await, PushOutcome::Accepted));
-        assert!(matches!(q.push(vec![2]).await, PushOutcome::Replaced));
-        assert_eq!(q.pop().await, vec![2]);
+        assert!(matches!(q.push(vec![2, 3, 4]).await, PushOutcome::Replaced));
+        assert_eq!(q.depth().await, 1);
+        assert!(matches!(
+            q.push(vec![5, 6, 7, 8]).await,
+            PushOutcome::Replaced
+        ));
+        assert_eq!(q.depth().await, 1);
+        assert_eq!(q.pop().await, vec![5, 6, 7, 8]);
+        assert!(matches!(
+            q.push(vec![9, 10, 11, 12, 13]).await,
+            PushOutcome::Full
+        ));
+        assert_eq!(q.depth().await, 0);
+    }
+
+    #[tokio::test]
+    async fn latest_only_replaces_at_max_bytes_boundary() {
+        let q = FrameQueue::new(Queue {
+            mode: "latest-only".into(),
+            max_frames: 8,
+            max_bytes: 3,
+            when_full: "drop_newest".into(),
+        });
+        assert!(matches!(q.push(vec![1, 2, 3]).await, PushOutcome::Accepted));
+        assert!(matches!(q.push(vec![4, 5, 6]).await, PushOutcome::Replaced));
+        assert_eq!(q.depth().await, 1);
+        assert_eq!(q.pop().await, vec![4, 5, 6]);
+    }
+
+    #[test]
+    fn backpressure_is_rejected_instead_of_dropping() {
+        let mut c = config();
+        c.routes[0].queue.when_full = "backpressure".into();
+        let error = validate_config(&c).unwrap_err().to_string();
+        assert!(error.contains("backpressure is not implemented"));
+    }
+
+    #[tokio::test]
+    async fn fifo_remains_bounded_by_frames_and_bytes() {
         let q = FrameQueue::new(Queue {
             mode: "fifo".into(),
             max_frames: 1,

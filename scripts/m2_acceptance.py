@@ -2,7 +2,6 @@
 
 import copy
 import json
-import os
 import platform
 import queue
 import socket
@@ -113,14 +112,14 @@ def build_config(input_mode, input_port, output_ports, paused=None):
     return cfg
 
 
-def run_case(name, cfg, sender_args, receiver_ports, expected_lines=(), receiver_count=1, sender_sequence=None):
+def run_case(name, cfg, sender_args, receiver_ports, expected_lines=(), receiver_count=1, sender_sequence=None, engine_extra=(), expected_hexes=None):
     started = datetime.now(timezone.utc).isoformat()
-    command = [str(ENGINE), "--config", "<temporary-config>"]
+    engine_command = [str(ENGINE), "--config", "<temporary-config>", *engine_extra]
     receiver_procs = []
     receiver_lines = []
+    receiver_outputs = []
     engine = None
     engine_lines = queue.Queue()
-    sender_result = None
     try:
         with tempfile.TemporaryDirectory(prefix=f"datarelay-{name}-") as directory:
             config_path = Path(directory) / "config.json"
@@ -141,7 +140,7 @@ def run_case(name, cfg, sender_args, receiver_ports, expected_lines=(), receiver
                 wait_line(proc, lines, "READY")
                 receiver_procs.append((proc, lines))
             engine = subprocess.Popen(
-                [str(ENGINE), "--config", str(config_path)],
+                [str(ENGINE), "--config", str(config_path), *engine_extra],
                 cwd=ROOT,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
@@ -152,24 +151,43 @@ def run_case(name, cfg, sender_args, receiver_ports, expected_lines=(), receiver
             engine._m2_lines = []
             threading.Thread(target=drain, args=(engine, engine_lines), daemon=True).start()
             wait_line(engine, engine_lines, "READY")
+            engine_alive_before_send = engine.poll() is None
             commands = sender_sequence or [sender_args]
             sender_outputs = []
-            for command in commands:
-                sender_command = list(command)
+            for sender_command in commands:
+                sender_command = list(sender_command)
                 sender_command[0] = str(SEND)
                 sender_outputs.append(subprocess.run(sender_command, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace"))
-            sender_result = sender_outputs[-1]
             for proc, lines in receiver_procs:
                 proc.wait(timeout=12)
-                receiver_lines.extend(lines.queue)
-                receiver_lines.extend(proc._m2_lines)
-            engine_rc = finish_process(engine, engine_lines)
+                output = list(lines.queue) + list(proc._m2_lines)
+                receiver_outputs.append(output)
+                receiver_lines.extend(output)
+            engine_exited_before_cleanup = engine.poll() is not None
+            if engine_exited_before_cleanup:
+                engine_rc = engine.returncode
+                termination_reason = "engine_exited_before_cleanup"
+                while not engine_lines.empty():
+                    engine._m2_lines.append(engine_lines.get_nowait())
+            else:
+                engine_rc = finish_process(engine, engine_lines)
+                termination_reason = "acceptance_cleanup"
             engine_output = list(engine._m2_lines)
+            engine_error = any(
+                line.startswith("engine stopped:") or " loop stopped:" in line
+                for line in engine_output
+            )
+            receiver_byte_match = True
+            if expected_hexes is not None:
+                for index, output in enumerate(receiver_outputs):
+                    received_hexes = [line.split(" hex=", 1)[1] for line in output if " hex=" in line]
+                    if received_hexes != expected_hexes[index]:
+                        receiver_byte_match = False
             if expected_lines and not all(any(expected in line for line in engine_output) for expected in expected_lines):
                 raise RuntimeError(f"{name}: missing expected lines {expected_lines} in {engine_output}")
             result = {
                 "name": name,
-                "command": command if sender_sequence is None else sender_sequence,
+                "command": {"engine": engine_command, "senders": commands},
                 "input": cfg,
                 "output": {
                     "engine": engine_output,
@@ -182,7 +200,12 @@ def run_case(name, cfg, sender_args, receiver_ports, expected_lines=(), receiver
                     "sender": [item.returncode for item in sender_outputs],
                     "receivers": [proc.returncode for proc, _ in receiver_procs],
                 },
-                "passed": all(item.returncode == 0 for item in sender_outputs) and all(proc.returncode == 0 for proc, _ in receiver_procs),
+                "lifecycle": {"engine": "stop via terminate, join via wait, socket released on process exit", "receivers": "join via wait"},
+                "termination_reason": termination_reason,
+                "engine_alive_before_send": engine_alive_before_send,
+                "engine_error": engine_error,
+                "receiver_byte_match": receiver_byte_match,
+                "passed": termination_reason == "acceptance_cleanup" and engine_rc == 1 and engine_alive_before_send and not engine_error and all(item.returncode == 0 for item in sender_outputs) and all(proc.returncode == 0 for proc, _ in receiver_procs) and receiver_byte_match,
                 "started": started,
                 "finished": datetime.now(timezone.utc).isoformat(),
             }
@@ -193,7 +216,6 @@ def run_case(name, cfg, sender_args, receiver_ports, expected_lines=(), receiver
                 finish_process(proc, lines)
         if engine is not None and engine.poll() is None:
             finish_process(engine, engine_lines)
-        result_time = datetime.now(timezone.utc).isoformat()
     return result
 
 
@@ -226,6 +248,45 @@ def invalid_duplicate_case():
         }
 
 
+def bind_failure_rebind_case():
+    started = datetime.now(timezone.utc).isoformat()
+    tcp = free_port()
+    cfg = build_config("tcp_listen", tcp, [free_port()])
+    first = None
+    third = None
+    first_lines = queue.Queue()
+    third_lines = queue.Queue()
+    with tempfile.TemporaryDirectory(prefix="datarelay-bind-rebind-") as directory:
+        path = Path(directory) / "config.json"
+        path.write_text(json.dumps(cfg), encoding="utf-8")
+        first = subprocess.Popen([str(ENGINE), "--config", str(path)], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+        first._m2_lines = []
+        threading.Thread(target=drain, args=(first, first_lines), daemon=True).start()
+        wait_line(first, first_lines, "READY")
+        second = subprocess.Popen([str(ENGINE), "--config", str(path)], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+        second_output, _ = second.communicate(timeout=5)
+        first_rc = finish_process(first, first_lines)
+        third = subprocess.Popen([str(ENGINE), "--config", str(path)], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+        third._m2_lines = []
+        threading.Thread(target=drain, args=(third, third_lines), daemon=True).start()
+        third_ready = wait_line(third, third_lines, "READY")
+        third_rc = finish_process(third, third_lines)
+        first_output = list(first._m2_lines)
+        third_output = list(third._m2_lines)
+        return {
+            "name": "os-bind-failure-and-rebind",
+            "command": [str(ENGINE), "--config", str(path)],
+            "input": cfg,
+            "output": {"first": first_output, "second": second_output, "third": third_output},
+            "returncode": {"first": first_rc, "second": second.returncode, "third": third_rc},
+            "termination_reason": {"first": "acceptance_cleanup", "second": "startup_bind_failure", "third": "acceptance_cleanup"},
+            "lifecycle": "first and third stop via terminate then join via wait; second exits on bind failure; listeners are dropped before rebind",
+            "passed": second.returncode == 1 and any("engine stopped:" in line for line in second_output.splitlines()) and any("READY" in line for line in third_ready),
+            "started": started,
+            "finished": datetime.now(timezone.utc).isoformat(),
+        }
+
+
 def run_command_case(name, command):
     started = datetime.now(timezone.utc).isoformat()
     result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -251,15 +312,18 @@ def main():
         build_config("tcp_listen", tcp, outputs),
         [str(SEND), "--addr", f"127.0.0.1:{tcp}", "--chunks", "070109"],
         outputs,
+        expected_hexes=[["07 00 5A 0A"]] * 3,
     )
     tcp = free_port()
     outputs = [free_port(socket.SOCK_DGRAM) for _ in range(3)]
     paused = run_case(
         "one-paused-two-continue",
-        build_config("tcp_listen", tcp, outputs, paused={2}),
+        build_config("tcp_listen", tcp, outputs),
         [str(SEND), "--addr", f"127.0.0.1:{tcp}", "--chunks", "070109"],
         [outputs[0], outputs[2]],
         expected_lines=('"route_id":"r2"', '"state":"paused"'),
+        engine_extra=("--pause", "r2"),
+        expected_hexes=[["07 00 5A 0A"], ["07 00 5A 0A"]],
     )
     udp = free_port(socket.SOCK_DGRAM)
     outputs = [free_port(socket.SOCK_DGRAM) for _ in range(2)]
@@ -268,11 +332,13 @@ def main():
         build_config("udp_listen", udp, outputs),
         [str(SEND), "--udp", "--addr", f"127.0.0.1:{udp}", "--chunks", "070109"],
         outputs,
+        expected_hexes=[["07 00 5A 0A"], ["07 00 5A 0A"]],
     )
     duplicate = invalid_duplicate_case()
+    bind_rebind = bind_failure_rebind_case()
     latest_fifo = run_command_case(
         "latest-only-replacement-and-fifo-limit",
-        ["cargo", "test", "--workspace", "latest_only_replaces_and_fifo_bounds", "--", "--nocapture"],
+        ["cargo", "test", "--workspace", "latest_only_", "--", "--nocapture"],
     )
     tcp = free_port()
     output = free_port(socket.SOCK_DGRAM)
@@ -286,6 +352,7 @@ def main():
             [str(SEND), "--addr", f"127.0.0.1:{tcp}", "--chunks", "07"],
             [str(SEND), "--addr", f"127.0.0.1:{tcp}", "--chunks", "070109"],
         ],
+        expected_hexes=[["07 00 5A 0A"]],
     )
     tcp = free_port()
     output = free_port(socket.SOCK_DGRAM)
@@ -295,6 +362,7 @@ def main():
         [str(SEND), "--addr", f"127.0.0.1:{tcp}", "--chunks", "070109|07FFDD"],
         [output],
         receiver_count=2,
+        expected_hexes=[["07 00 5A 0A", "07 00 A2 FE"]],
     )
     check_config = run_command_case(
         "check-config-compatibility",
@@ -305,9 +373,10 @@ def main():
         "suite": "DataRelay M2 acceptance",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "environment": {"platform": platform.platform(), "python": sys.version, "cwd": str(ROOT), "loopback": "127.0.0.1 interpreted by Engine host", "engine_termination": "Engine returncode 1 in live cases is controlled termination after receiver assertions, and is recorded verbatim."},
-        "cases": [three, paused, shared_udp, duplicate, latest_fifo, residual, m1, check_config, version],
+        "cases": [three, paused, shared_udp, duplicate, bind_rebind, latest_fifo, residual, m1, check_config, version],
         "uncovered": [
-            "MapObj semantic frame-header validation, CRC, application-layer fragmentation, Clock injection, and packet-level/frame-level success split remain outside M2 runtime scope and are recorded here rather than silently treated as passing.",
+            "MapObj semantic frame-header validation, CRC, application-layer fragmentation, Clock injection, packet-level/frame-level success split, and single-active TCP link constraints remain outside M2 runtime scope and are recorded here rather than silently treated as passing.",
+            "backpressure is intentionally rejected by validate_config because M2 implements drop_newest only.",
             "The acceptance script exercises latest-only and FIFO through the Rust regression test because a live sender cannot deterministically outrun a local UDP worker without an artificial delay."
         ],
     }

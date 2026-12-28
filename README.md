@@ -36,7 +36,7 @@ python scripts/m1_acceptance.py
 
 M1 的 config/thermal-demo.json 和 datarelay-engine --config <path> 命令保持兼容。M2 配置可以声明多个 outputs 与 routes，三条路由可以订阅同一 input。输入支持 tcp_listen 与 udp_listen，TCP 按连接独立组帧，连接断开时残帧清理，UDP 每个 datagram 都是一个完整帧。UDP 应用层分片通过 fragmentation 配置明确拒绝。
 
-每条 route 可设置 enabled: false 或用 CLI --pause <route-id> 暂停。队列 mode 支持 fifo 与 latest-only，状态快照以 STATUS JSON 输出，含 received、accepted、rejected、sent、dropped、queue_full、frame_replaced、parse_errors、send_failures、queue_depth 和 last_error。日志同时显示 bind、target 和 engine-host-loopback，因此 127.0.0.1 始终按 Engine 所在主机解释。
+每条 route 可设置 enabled: false 或用 CLI --pause <route-id> 暂停。队列 mode 支持 fifo 与 latest-only，状态快照以 STATUS JSON 输出，含 received、accepted、rejected、sent、dropped、queue_full、frame_replaced、parse_errors、send_failures、queue_depth、last_error、frame_sent 和 packet_sent。M2 不做应用层分片，所以两种发送计数当前相等，字段保持分开避免把分片模型伪装成帧计数。日志同时显示 bind、target 和 engine-host-loopback，因此 127.0.0.1 始终按 Engine 所在主机解释。
 
 ```powershell
 cargo fmt --all -- --check
@@ -48,9 +48,9 @@ python scripts/m2_acceptance.py
 
 ## 配置规则
 
-M1 支持 tcp_listen + framing.fixed_bytes 输入和 udp_send 输出。协议字段支持 u8、i8、u16le/be、i16le/be、u32le/be、i32le/be。字段偏移、宽度、重叠、引用、端口、固定长度、ID、队列参数和未知关键字段在监听前检查。映射按 raw * multiply + add 在 i128 中计算，再检查目标整数范围。on_overflow 当前只接受 reject_frame，溢出帧计数增加且不发送，后续帧继续处理。
+M1 支持 tcp_listen + framing.fixed_bytes 输入和 udp_send 输出。M2 的 queue.when_full 只支持 drop_newest，backpressure 会在校验阶段明确拒绝。latest-only 始终最多保留一帧，max_bytes 在替换前后都严格限制。UDP fixed_bytes 上限为 65507 字节，与 64 KiB 接收缓冲和 UDP 最大 datagram payload 一致。协议字段支持 u8、i8、u16le/be、i16le/be、u32le/be、i32le/be。字段偏移、宽度、重叠、引用、端口、固定长度、ID、队列参数和未知关键字段在监听前检查。映射按 raw * multiply + add 在 i128 中计算，再检查目标整数范围。on_overflow 当前只接受 reject_frame，溢出帧计数增加且不发送，后续帧继续处理。
 
-M2 仍不实现 TCP 输出、长度字段组帧、分隔符、浮点、位域、管理 API、Studio、远程发布以及 MapObj 的语义帧头、CRC、时间校验和应用层分片。未覆盖项写入 evidence/m2_acceptance.json。
+M2 仍不实现 TCP 输出、长度字段组帧、分隔符、浮点、位域、管理 API、Studio、远程发布以及 MapObj 的语义帧头、CRC、时间校验、单活 TCP 约束和应用层分片。未覆盖项写入 evidence/m2_acceptance.json。
 
 ## 热样例
 

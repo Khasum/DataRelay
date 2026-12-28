@@ -34,6 +34,6 @@
              "centi_c": {"field": "deci_c", "multiply": 10}},
      "on_overflow": "reject_frame",
      "queue": {"mode": "fifo", "max_frames": 16,
-               "max_bytes": 4096, "when_full": "backpressure"}}
+               "max_bytes": 4096, "when_full": "drop_newest"}}
   ]
 }
