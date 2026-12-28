@@ -2,7 +2,7 @@
 
 ## Reproducibility
 
-`scripts/m6_acceptance.py` was run on Windows x86-64 from `phase/m6-performance`, based on `origin/phase/m3-mapobj-adapter@d973046`. It runs formatting, clippy, the workspace tests, a release build, a WSL2 Rust probe, and the release `m6_benchmark` command. The benchmark fixes the frame counts, three routes, 60 Hz reference frequency, M2 16-byte payload, M3 49,164-byte payload, and 1,400-byte fragments. The benchmark JSON fingerprint is `b060ff6183526459c38f548d62cdfd21c1aaa30016db318b82298dc2316f11e2`.
+`scripts/m6_acceptance.py` was run on Windows x86-64 from `phase/m6-performance`, based on `origin/phase/m3-mapobj-adapter@d973046`. It runs formatting, clippy, the workspace tests, a release build, a WSL2 Rust probe, and the release `m6_benchmark` command. The benchmark fixes the frame counts, three routes, 60 Hz reference frequency, M2 16-byte payload, M3 49,164-byte payload, and 1,400-byte fragments. The benchmark JSON fingerprint is `ff7c362f993c22cc5cb0a13c2b2cba3fafaaba663ecc0ea0907441a2d4d2cfdf`.
 
 ## Measurements
 
