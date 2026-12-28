@@ -63,3 +63,7 @@ M2 仍不实现 TCP 输出、长度字段组帧、分隔符、浮点、位域、
 ## 质量边界
 
 已在 Windows x86-64 执行格式、静态检查、单元测试、构建和 M2 真实 TCP/UDP 回环。Ubuntu、ARM64、Orin、现场网络没有执行。仓库局部 Git 身份 DataRelay Bot <datarelay-bot@localhost> 是本地开发占位身份。没有设置远程、推送、PR、上传或读取其他项目资料。
+
+## M4 MapObj runtime deployment
+
+The M4 engine integrates the M3 MapObj TCP decoder with the runtime. Use `config/m4-three-link-sanitized.json` for a sanitized PC/Orin three-route example and `python scripts/m4_acceptance.py` for real engine, sender, and receiver processes. `--check-config`, `--version`, and `STATUS` output remain available. Windows startup is `scripts/start-m4.ps1`; Linux deployment is `deploy/datarelay-engine.service`. Deployment limits and rollback steps are in `docs/m4-runtime-deployment.md`.

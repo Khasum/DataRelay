@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "project_id": "m4-sanitized-three-link",
+  "revision": 4,
+  "deployment": {"platform": "pc", "localhost_scope": "pc"},
+  "protocols": [
+    {"id": "mapobj-native@1", "bytes": 1, "fields": []},
+    {"id": "fvuss-native@1", "bytes": 1, "fields": []}
+  ],
+  "inputs": [
+    {"id": "mapobj-pc", "mode": "mapobj_tcp_listen", "adapter": "mapobj", "bind": "127.0.0.1:19003", "framing": {"fixed_bytes": 0}, "protocol": "mapobj-native@1", "localhost_scope": "pc"},
+    {"id": "mapobj-orin-a", "mode": "mapobj_tcp_listen", "adapter": "mapobj", "bind": "127.0.0.1:19013", "framing": {"fixed_bytes": 0}, "protocol": "mapobj-native@1", "localhost_scope": "orin"},
+    {"id": "mapobj-orin-b", "mode": "mapobj_tcp_listen", "adapter": "mapobj", "bind": "127.0.0.1:19023", "framing": {"fixed_bytes": 0}, "protocol": "mapobj-native@1", "localhost_scope": "orin"}
+  ],
+  "outputs": [
+    {"id": "fvuss-pc", "mode": "fvuss_udp_send", "adapter": "mapobj-fvuss", "target": "127.0.0.1:11018", "protocol": "fvuss-native@1", "localhost_scope": "pc"},
+    {"id": "fvuss-orin-a", "mode": "fvuss_udp_send", "adapter": "mapobj-fvuss", "target": "127.0.0.1:11028", "protocol": "fvuss-native@1", "localhost_scope": "orin"},
+    {"id": "fvuss-orin-b", "mode": "fvuss_udp_send", "adapter": "mapobj-fvuss", "target": "127.0.0.1:11038", "protocol": "fvuss-native@1", "localhost_scope": "orin"}
+  ],
+  "routes": [
+    {"id": "mapobj-pc-to-fvuss", "from": "mapobj-pc", "to": "fvuss-pc", "map": {}, "on_overflow": "reject_frame", "queue": {"mode": "latest-only", "max_frames": 1, "max_bytes": 49164, "when_full": "drop_newest"}},
+    {"id": "mapobj-orin-a-to-fvuss", "from": "mapobj-orin-a", "to": "fvuss-orin-a", "map": {}, "on_overflow": "reject_frame", "queue": {"mode": "latest-only", "max_frames": 1, "max_bytes": 49164, "when_full": "drop_newest"}},
+    {"id": "mapobj-orin-b-to-fvuss", "from": "mapobj-orin-b", "to": "fvuss-orin-b", "map": {}, "on_overflow": "reject_frame", "queue": {"mode": "latest-only", "max_frames": 1, "max_bytes": 49164, "when_full": "drop_newest"}}
+  ]
+}

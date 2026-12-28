@@ -714,7 +714,7 @@ impl MapObjPacketizer {
         self.next_counter
     }
 
-    fn restore_after_sent(&mut self, start: u32, sent: usize) {
+    pub fn restore_after_sent(&mut self, start: u32, sent: usize) {
         self.next_counter = start.wrapping_add(sent as u32);
     }
 
