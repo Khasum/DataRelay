@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "started": "2026-12-28T15:22:26.866497+00:00",
+  "finished": "2026-12-28T15:22:30.254495+00:00",
+  "branch_base": "origin/phase/m2-runtime@b4d0bff",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "returncode": 0,
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "returncode": 0,
+      "stdout_tail": "",
+      "stderr_tail": "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s\n"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--workspace"
+      ],
+      "returncode": 0,
+      "stdout_tail": "\nrunning 19 tests\ntest mapobj::tests::filtering_limit_and_zero_fill_are_explicit ... ok\ntest tests::chunks_wait_and_contiguous ... ok\ntest mapobj::tests::bad_header_is_connection_fatal ... ok\ntest tests::overflow_rejected ... ok\ntest tests::invalid_config_path_error ... ok\ntest tests::udp_fixed_bytes_respects_datagram_limit ... ok\ntest tests::backpressure_is_rejected_instead_of_dropping ... ok\ntest tests::duplicate_listener_endpoint_is_rejected ... ok\ntest tests::golden_positive_and_negative ... ok\ntest tests::fifo_remains_bounded_by_frames_and_bytes ... ok\ntest tests::udp_fragmentation_is_explicitly_rejected ... ok\ntest tests::latest_only_replaces_at_max_bytes_boundary ... ok\ntest tests::latest_only_is_one_frame_with_variable_lengths_and_strict_bytes ... ok\ntest mapobj::tests::semantic_invalid_frame_is_dropped_and_next_frame_is_decoded ... ok\ntest mapobj::tests::fixture_header_and_segmented_decode ... ok\ntest mapobj::tests::failed_send_discards_unsent_counter_group ... ok\ntest mapobj::tests::two_runtime_routes_keep_packet_counters_isolated ... ok\ntest mapobj::tests::latest_only_keeps_newest_unstarted_frame_after_send_failure ... ok\ntest mapobj::tests::packetizer_has_route_local_counters_and_golden_sizes ... ok\n\ntest result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+      "stderr_tail": "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s\n     Running unittests src\\lib.rs (target\\debug\\deps\\datarelay_engine-1b7b374799ffd2ba.exe)\n     Running unittests src\\main.rs (target\\debug\\deps\\datarelay_engine-bc75c79a19d66974.exe)\n     Running unittests src\\bin\\relay-recv.rs (target\\debug\\deps\\relay_recv-980caac397bfcffe.exe)\n     Running unittests src\\bin\\relay-send.rs (target\\debug\\deps\\relay_send-c7a46e1da29d3e52.exe)\n   Doc-tests datarelay_engine\n"
+    },
+    {
+      "command": [
+        "cargo",
+        "build",
+        "--workspace"
+      ],
+      "returncode": 0,
+      "stdout_tail": "",
+      "stderr_tail": "   Compiling datarelay-engine v0.1.0 (C:\\Users\\HK\\orca\\workspaces\\DataRelay\\polyp\\engine)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.68s\n"
+    },
+    {
+      "command": [
+        "python",
+        "scripts/m2_acceptance.py"
+      ],
+      "returncode": 0,
+      "stdout_tail": "\\\"rejected\\\":0,\\\"sent\\\":1,\\\"frame_sent\\\":1,\\\"packet_sent\\\":1,\\\"dropped\\\":0,\\\"queue_full\\\":0,\\\"frame_replaced\\\":0,\\\"parse_errors\\\":0,\\\"send_failures\\\":0,\\\"queue_depth\\\":0,\\\"last_error\\\":null}\",\n          \"STATUS {\\\"route_id\\\":\\\"r1\\\",\\\"state\\\":\\\"running\\\",\\\"input_id\\\":\\\"in1\\\",\\\"bind\\\":\\\"127.0.0.1:53038\\\",\\\"output_id\\\":\\\"out1\\\",\\\"target\\\":\\\"127.0.0.1:54746\\\",\\\"received\\\":2,\\\"accepted\\\":1,\\\"rejected\\\":0,\\\"sent\\\":1,\\\"frame_sent\\\":1,\\\"packet_sent\\\":1,\\\"dropped\\\":0,\\\"queue_full\\\":0,\\\"frame_replaced\\\":0,\\\"parse_errors\\\":0,\\\"send_failures\\\":0,\\\"queue_depth\\\":0,\\\"last_error\\\":null}\",\n          \"STATUS {\\\"route_id\\\":\\\"r1\\\",\\\"state\\\":\\\"running\\\",\\\"input_id\\\":\\\"in1\\\",\\\"bind\\\":\\\"127.0.0.1:53038\\\",\\\"output_id\\\":\\\"out1\\\",\\\"target\\\":\\\"127.0.0.1:54746\\\",\\\"received\\\":2,\\\"accepted\\\":2,\\\"rejected\\\":0,\\\"sent\\\":1,\\\"frame_sent\\\":1,\\\"packet_sent\\\":1,\\\"dropped\\\":0,\\\"queue_full\\\":0,\\\"frame_replaced\\\":0,\\\"parse_errors\\\":0,\\\"send_failures\\\":0,\\\"queue_depth\\\":1,\\\"last_error\\\":null}\",\n          \"FRAME_ACCEPTED route=r1 input=in1 output=out1\",\n          \"STATUS {\\\"route_id\\\":\\\"r1\\\",\\\"state\\\":\\\"running\\\",\\\"input_id\\\":\\\"in1\\\",\\\"bind\\\":\\\"127.0.0.1:53038\\\",\\\"output_id\\\":\\\"out1\\\",\\\"target\\\":\\\"127.0.0.1:54746\\\",\\\"received\\\":2,\\\"accepted\\\":2,\\\"rejected\\\":0,\\\"sent\\\":2,\\\"frame_sent\\\":2,\\\"packet_sent\\\":2,\\\"dropped\\\":0,\\\"queue_full\\\":0,\\\"frame_replaced\\\":0,\\\"parse_errors\\\":0,\\\"send_failures\\\":0,\\\"queue_depth\\\":0,\\\"last_error\\\":null}\",\n          \"DISCONNECTED peer=127.0.0.1:53039 residual_bytes_dropped=false residual_bytes=0\"\n        ],\n        \"receivers\": [\n          \"RECV n=1 peer=127.0.0.1:54749 bytes=4 hex=07 00 5A 0A\",\n          \"RECV n=2 peer=127.0.0.1:54749 bytes=4 hex=07 00 A2 FE\"\n        ],\n        \"sender_stdout\": \"sent chunk=1 bytes=3 hex=07 01 09\\nsent chunk=2 bytes=3 hex=07 FF DD\\n\",\n        \"sender_stderr\": \"\"\n      },\n      \"returncode\": {\n        \"engine\": 1,\n        \"sender\": [\n          0\n        ],\n        \"receivers\": [\n          0\n        ]\n      },\n      \"lifecycle\": {\n        \"engine\": \"stop via terminate, join via wait, socket released on process exit\",\n        \"receivers\": \"join via wait\"\n      },\n      \"termination_reason\": \"acceptance_cleanup\",\n      \"engine_alive_before_send\": true,\n      \"engine_error\": false,\n      \"receiver_byte_match\": true,\n      \"passed\": true,\n      \"started\": \"2026-12-28T15:22:29.922448+00:00\",\n      \"finished\": \"2026-12-28T15:22:30.043466+00:00\"\n    },\n    {\n      \"name\": \"check-config-compatibility\",\n      \"command\": [\n        \"C:\\\\Users\\\\HK\\\\orca\\\\workspaces\\\\DataRelay\\\\polyp\\\\target\\\\debug\\\\datarelay-engine.exe\",\n        \"--check-config\",\n        \"config/thermal-demo.json\"\n      ],\n      \"input\": null,\n      \"output\": {\n        \"stdout\": \"CONFIG_OK path=config/thermal-demo.json\\n\",\n        \"stderr\": \"\"\n      },\n      \"returncode\": 0,\n      \"passed\": true,\n      \"started\": \"2026-12-28T15:22:30.045358+00:00\",\n      \"finished\": \"2026-12-28T15:22:30.062744+00:00\"\n    },\n    {\n      \"name\": \"version-compatibility\",\n      \"command\": [\n        \"C:\\\\Users\\\\HK\\\\orca\\\\workspaces\\\\DataRelay\\\\polyp\\\\target\\\\debug\\\\datarelay-engine.exe\",\n        \"--version\"\n      ],\n      \"input\": null,\n      \"output\": {\n        \"stdout\": \"datarelay-engine 0.1.0\\n\",\n        \"stderr\": \"\"\n      },\n      \"returncode\": 0,\n      \"passed\": true,\n      \"started\": \"2026-12-28T15:22:30.062762+00:00\",\n      \"finished\": \"2026-12-28T15:22:30.079010+00:00\"\n    }\n  ],\n  \"uncovered\": [\n    \"MapObj semantic frame-header validation, CRC, application-layer fragmentation, Clock injection, packet-level/frame-level success split, and single-active TCP link constraints remain outside M2 runtime scope and are recorded here rather than silently treated as passing.\",\n    \"backpressure is intentionally rejected by validate_config because M2 implements drop_newest only.\",\n    \"The acceptance script exercises latest-only and FIFO through the Rust regression test because a live sender cannot deterministically outrun a local UDP worker without an artificial delay.\"\n  ]\n}\n",
+      "stderr_tail": ""
+    }
+  ],
+  "passed": true,
+  "frozen_vectors": {
+    "file_sha256": "3531d03f7beae23260721be444701f1f50b3a698c475daa4f42b2c64b0be2d17",
+    "mapobj.valid_single_raw_sha256": "7ec422a77aac8678b35eed2a55afe9fbeacd77948df1438ce2c83b8ac93a8e1e"
+  },
+  "golden_bytes": {
+    "payload_sha256": "c857bcc2ae6a3a21b8c6e882efc292bd68c19f82abf1a7f8da7b36b75a3fc321",
+    "datagram_count": 36,
+    "datagram_sizes": [
+      1428,
+      192
+    ],
+    "first_datagram_header_hex": "aa55010200000700000000000000000000007805000001002400",
+    "first_datagram_sha256": "b0a4c2a63227d7535cff2522c7445ebf19df588bcf7e9c233a67d2aa45db939a",
+    "last_datagram_sha256": "88b5b7c8d5d0aa2378bbd37d21fde442e3eba8c07897728ae09f5c34fe0171fb",
+    "first_datagram_crc16_le_hex": "f2ba",
+    "last_datagram_crc16_le_hex": "d5fb"
+  },
+  "automated_cases": [
+    "segmented TCP reads",
+    "bad header is connection-fatal",
+    "semantic-invalid frame followed by valid frame",
+    "target filtering, cm-to-mm conversion, fixed zero-fill, and 36-fragment golden bytes",
+    "A/B/C latest-only replacement with first-fragment send failure and residual cleanup",
+    "independent packet counters for two RuntimeRoute instances",
+    "M2 bind failure followed by successful rebind"
+  ],
+  "uncovered": [
+    "No Studio or plugin field mapping was added.",
+    "No real site network, MTU, loss, peer ACK, or timing validation was run.",
+    "The M3 adapter remains a library layer. Generic M2 CLI/config/check-config/version behavior is unchanged and verified with thermal-demo."
+  ]
+}
