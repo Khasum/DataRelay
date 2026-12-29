@@ -1,0 +1,14 @@
+{
+  "frames_sent": 200,
+  "frames_received": 200,
+  "matched": 200,
+  "loss_count": 0,
+  "crc_bad_count": 0,
+  "missing_sequences": [],
+  "p50_us": 1343.3,
+  "p99_us": 2301.5,
+  "min_us": 812.0,
+  "max_us": 2325.6,
+  "direction": "Windows 192.168.16.33 sender -> Orin native Engine 192.168.16.32 -> Windows 192.168.16.33 receiver",
+  "analysis_clock": "same Windows monotonic clock for sender and receiver"
+}
