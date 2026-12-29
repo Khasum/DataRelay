@@ -1,0 +1,4 @@
+engine_pid=21882
+engine_alive=0
+LISTENING tcp=192.168.16.32:15001 udp_target=192.168.16.33:16001 project=thermal-demo revision=1
+READY

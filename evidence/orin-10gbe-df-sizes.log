@@ -1,0 +1,24 @@
+﻿===payload=8900===
+PING 192.168.16.33 8900(8928) bytes
+8908 bytes from 192.168.16.33: icmp_seq=1 time=0.778 ms
+8908 bytes from 192.168.16.33: icmp_seq=2 time=1.37 ms
+2 packets transmitted, 2 received, 0% packet loss
+rc=0
+===payload=8938===
+PING 192.168.16.33 8938(8966) bytes
+8946 bytes from 192.168.16.33: icmp_seq=1 time=0.873 ms
+8946 bytes from 192.168.16.33: icmp_seq=2 time=1.26 ms
+2 packets transmitted, 2 received, 0% packet loss
+rc=0
+===payload=8940===
+ping: local error: message too long, mtu=8966
+2 packets transmitted, 0 received, 100% packet loss
+rc=1
+===payload=8966===
+ping: local error: message too long, mtu=8966
+2 packets transmitted, 0 received, 100% packet loss
+rc=1
+===payload=8972===
+ping: local error: message too long, mtu=8966
+2 packets transmitted, 0 received, 100% packet loss
+rc=1

@@ -1,0 +1,9 @@
+timestamp=2023-03-15T17:06:14+00:00
+error: unknown argument '--version', expected --config <path>
+engine_version_rc=2
+error: unknown argument '--check-config', expected --config <path>
+engine_check_config_rc=2
+relay-send --addr HOST:PORT --chunks HEX[,HEX...] [--chunks ...]
+relay_send_help_rc=0
+relay-recv --bind HOST:PORT --count N [--timeout-ms N]
+relay_recv_help_rc=0
