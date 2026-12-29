@@ -1,0 +1,1 @@
+{"direction": "orin_to_windows_engine", "elapsed_ms": 2025.04336, "end_mono_ns": 5267628508992, "fps": 98.76331734447403, "frame_bytes": 3, "frames_sent": 200, "local": "192.168.16.32:57116", "log": "/home/nvidia/orin-drelay-send.jsonl", "peer": "192.168.16.34:15001", "rc": 0, "start_mono_ns": 5265603465632}

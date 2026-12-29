@@ -1,0 +1,479 @@
+timestamp: 2026-12-29 session
+command: cargo +stable build --workspace --verbose
+cargo :    Compiling proc-macro2 v1.0.113
+所在位置 行:2 字符: 44
++ ... py" status; cargo +stable build --workspace --verbose > evidence/orin ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (   Compiling proc-macro2 v1.0.113:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling windows-link v0.2.1
+   Compiling serde_core v1.0.230
+   Compiling bytes v1.12.2
+   Compiling pin-project-lite v0.2.19
+   Compiling windows-link v0.101.0
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.157
+   Compiling serde v1.0.230
+   Compiling thiserror v2.0.27
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.4
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name build_script_buil
+d --edition=2021 C:\Users\HK\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\proc-macro2-1.0.113\build.rs --error-
+format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type bin --emit=dep
+-info,link -C embed-bitcode=no --cfg "feature=\"default\"" --cfg "feature=\"proc-macro\"" --check-cfg cfg(docsrs,test)
+--check-cfg "cfg(feature, values(\"default\", \"nightly\", \"proc-macro\", \"span-locations\"))" -C metadata=a9c5297e9d
+0b990f --out-dir C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\proc-macro2/6a1c0add12aa093b\out --c
+ap-lints allow --force-warn=unused_crate_dependencies`
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name unicode_ident --e
+dition=2021 C:\Users\HK\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\unicode-ident-1.0.27\src\lib.rs --error-fo
+rmat=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-i
+nfo,metadata,link -C embed-bitcode=no --check-cfg cfg(docsrs,test) --check-cfg "cfg(feature, values())" -C metadata=b62
+89d9fa05c3102 -C extra-filename=-b45af36cb4fec997 --out-dir C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug
+\build\unicode-ident/b45af36cb4fec997\out --cap-lints allow --force-warn=unused_crate_dependencies`
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name build_script_buil
+d --edition=2021 C:\Users\HK\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\build.rs --error-format=
+json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type bin --emit=dep-info,l
+ink -C embed-bitcode=no --cfg "feature=\"default\"" --cfg "feature=\"proc-macro\"" --check-cfg cfg(docsrs,test) --check
+-cfg "cfg(feature, values(\"default\", \"proc-macro\"))" -C metadata=bdcc635615ec518f --out-dir C:\Users\HK\orca\worksp
+aces\DataRelay\bullhead\target\debug\build\quote/079998530024de72\out --cap-lints allow --force-warn=unused_crate_depen
+dencies`
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name windows_link --ed
+ition=2021 C:\Users\HK\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-link-0.2.1\src\lib.rs --error-forma
+t=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info
+,metadata,link -C embed-bitcode=no -C debuginfo=2 --check-cfg cfg(docsrs,test) --check-cfg "cfg(feature, values())" -C
+metadata=bf779a28f6f9d71f -C extra-filename=-281f95ea9161171b --out-dir C:\Users\HK\orca\workspaces\DataRelay\bullhead\
+target\debug\build\windows-link/281f95ea9161171b\out --cap-lints allow --force-warn=unused_crate_dependencies`
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name build_script_buil
+d --edition=2021 C:\Users\HK\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde_core-1.0.230\build.rs --error-f
+ormat=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type bin --emit=dep-
+info,link -C embed-bitcode=no --cfg "feature=\"result\"" --cfg "feature=\"std\"" --check-cfg cfg(docsrs,test) --check-c
+fg "cfg(feature, values(\"alloc\", \"default\", \"rc\", \"result\", \"std\", \"unstable\"))" -C metadata=2f33f3b30cba2e
+26 --out-dir C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\serde_core/ba9f16921457d03d\out --cap-li
+nts allow --force-warn=unused_crate_dependencies`
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name build_script_buil
+d --edition=2021 C:\Users\HK\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde-1.0.230\build.rs --error-format
+=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type bin --emit=dep-info,
+link -C embed-bitcode=no --cfg "feature=\"default\"" --cfg "feature=\"derive\"" --cfg "feature=\"serde_derive\"" --cfg
+"feature=\"std\"" --check-cfg cfg(docsrs,test) --check-cfg "cfg(feature, values(\"alloc\", \"default\", \"derive\", \"r
+c\", \"serde_derive\", \"std\", \"unstable\"))" -C metadata=51ed14ae2213a13c --out-dir C:\Users\HK\orca\workspaces\Data
+Relay\bullhead\target\debug\build\serde/7f81579e68f9cad5\out --cap-lints allow --force-warn=unused_crate_dependencies`
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name pin_project_lite
+--edition=2018 C:\Users\HK\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\pin-project-lite-0.2.19\src\lib.rs --er
+ror-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit
+=dep-info,metadata,link -C embed-bitcode=no -C debuginfo=2 --check-cfg cfg(docsrs,test) --check-cfg "cfg(feature, value
+s())" -C metadata=ce4f8bceac6cc11b -C extra-filename=-429b3e322cfc5117 --out-dir C:\Users\HK\orca\workspaces\DataRelay\
+bullhead\target\debug\build\pin-project-lite/429b3e322cfc5117\out --cap-lints allow --force-warn=unused_crate_dependenc
+ies`
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name itoa --edition=20
+21 C:\Users\HK\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\itoa-1.0.19\src\lib.rs --error-format=json --json=d
+iagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,metadata,link
+-C embed-bitcode=no -C debuginfo=2 --check-cfg cfg(docsrs,test) --check-cfg "cfg(feature, values(\"no-panic\"))" -C met
+adata=440cc1c3255ba3c7 -C extra-filename=-f8ea93c4e1c3debc --out-dir C:\Users\HK\orca\workspaces\DataRelay\bullhead\tar
+get\debug\build\itoa/f8ea93c4e1c3debc\out --cap-lints allow --force-warn=unused_crate_dependencies`
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name build_script_buil
+d --edition=2021 C:\Users\HK\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\zmij-1.0.23\build.rs --error-format=j
+son --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type bin --emit=dep-info,li
+nk -C embed-bitcode=no --check-cfg cfg(docsrs,test) --check-cfg "cfg(feature, values(\"no-panic\"))" -C metadata=a3d014
+77fe71e4a6 --out-dir C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\zmij/20a490c3bb46e3c8\out --cap-
+lints allow --force-warn=unused_crate_dependencies`
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name build_script_buil
+d --edition=2021 C:\Users\HK\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.157\build.rs --error-f
+ormat=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type bin --emit=dep-
+info,link -C embed-bitcode=no --cfg "feature=\"default\"" --cfg "feature=\"std\"" --check-cfg cfg(docsrs,test) --check-
+cfg "cfg(feature, values(\"alloc\", \"arbitrary_precision\", \"default\", \"float_roundtrip\", \"indexmap\", \"preserve
+_order\", \"raw_value\", \"std\", \"unbounded_depth\"))" -C metadata=f890af7c27da6944 --out-dir C:\Users\HK\orca\worksp
+aces\DataRelay\bullhead\target\debug\build\serde_json/4ab6ed9b057af5a2\out --cap-lints allow --force-warn=unused_crate_
+dependencies`
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name bytes --edition=2
+021 C:\Users\HK\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\bytes-1.12.2\src\lib.rs --error-format=json --json
+=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,metadata,lin
+k -C embed-bitcode=no -C debuginfo=2 --cfg "feature=\"default\"" --cfg "feature=\"std\"" --check-cfg cfg(docsrs,test) -
+-check-cfg "cfg(feature, values(\"default\", \"extra-platforms\", \"serde\", \"std\"))" -C metadata=9d0e32e8d217186d -C
+ extra-filename=-dedef34a6db5705a --out-dir C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\bytes/ded
+ef34a6db5705a\out --cap-lints allow --force-warn=unused_crate_dependencies`
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name build_script_buil
+d --edition=2021 C:\Users\HK\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.27\build.rs --error-for
+mat=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type bin --emit=dep-in
+fo,link -C embed-bitcode=no --cfg "feature=\"default\"" --cfg "feature=\"std\"" --check-cfg cfg(docsrs,test) --check-cf
+g "cfg(feature, values(\"default\", \"std\"))" -C metadata=91f1648423ccab24 --out-dir C:\Users\HK\orca\workspaces\DataR
+elay\bullhead\target\debug\build\thiserror/d503775e679b233a\out --cap-lints allow --force-warn=unused_crate_dependencie
+s`
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name memchr --edition=
+2021 C:\Users\HK\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\memchr-2.8.4\src\lib.rs --error-format=json --jso
+n=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,metadata,li
+nk -C embed-bitcode=no -C debuginfo=2 --cfg "feature=\"alloc\"" --cfg "feature=\"std\"" --check-cfg cfg(docsrs,test) --
+check-cfg "cfg(feature, values(\"alloc\", \"core\", \"default\", \"libc\", \"logging\", \"rustc-dep-of-std\", \"std\",
+\"use_std\"))" -C metadata=833860a0c25bdfd4 -C extra-filename=-a5233d4cb4174ac9 --out-dir C:\Users\HK\orca\workspaces\D
+ataRelay\bullhead\target\debug\build\memchr/a5233d4cb4174ac9\out --cap-lints allow --force-warn=unused_crate_dependenci
+es`
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name windows_link --ed
+ition=2024 C:\Users\HK\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-link-0.101.0\src\lib.rs --error-for
+mat=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-in
+fo,metadata,link -C embed-bitcode=no -C debuginfo=2 --check-cfg cfg(docsrs,test) --check-cfg "cfg(feature, values())" -
+C metadata=38ebf7dfd11c3f7b -C extra-filename=-9c7dcb04ac18ce0f --out-dir C:\Users\HK\orca\workspaces\DataRelay\bullhea
+d\target\debug\build\windows-link/9c7dcb04ac18ce0f\out --cap-lints allow --force-warn=unused_crate_dependencies`
+   Compiling windows-sys v0.61.2
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name windows_sys --edi
+tion=2021 C:\Users\HK\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-sys-0.61.2\src\lib.rs --error-format
+=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,
+metadata,link -C embed-bitcode=no -C debuginfo=2 --cfg "feature=\"Wdk\"" --cfg "feature=\"Wdk_Foundation\"" --cfg "feat
+ure=\"Wdk_Storage\"" --cfg "feature=\"Wdk_Storage_FileSystem\"" --cfg "feature=\"Wdk_System\"" --cfg "feature=\"Wdk_Sys
+tem_IO\"" --cfg "feature=\"Win32\"" --cfg "feature=\"Win32_Foundation\"" --cfg "feature=\"Win32_Networking\"" --cfg "fe
+ature=\"Win32_Networking_WinSock\"" --cfg "feature=\"Win32_Security\"" --cfg "feature=\"Win32_Storage\"" --cfg "feature
+=\"Win32_Storage_FileSystem\"" --cfg "feature=\"Win32_System\"" --cfg "feature=\"Win32_System_IO\"" --cfg "feature=\"Wi
+n32_System_Pipes\"" --cfg "feature=\"Win32_System_Threading\"" --cfg "feature=\"Win32_System_WindowsProgramming\"" --cf
+g "feature=\"default\"" --check-cfg cfg(docsrs,test) --check-cfg "cfg(feature, values(\"Wdk\", \"Wdk_Devices\", \"Wdk_D
+evices_Bluetooth\", \"Wdk_Devices_HumanInterfaceDevice\", \"Wdk_Foundation\", \"Wdk_Graphics\", \"Wdk_Graphics_Direct3D
+\", \"Wdk_NetworkManagement\", \"Wdk_NetworkManagement_Ndis\", \"Wdk_NetworkManagement_WindowsFilteringPlatform\", \"Wd
+k_Storage\", \"Wdk_Storage_FileSystem\", \"Wdk_Storage_FileSystem_Minifilters\", \"Wdk_System\", \"Wdk_System_IO\", \"W
+dk_System_Memory\", \"Wdk_System_OfflineRegistry\", \"Wdk_System_Registry\", \"Wdk_System_SystemInformation\", \"Wdk_Sy
+stem_SystemServices\", \"Wdk_System_Threading\", \"Win32\", \"Win32_Data\", \"Win32_Data_HtmlHelp\", \"Win32_Data_Right
+sManagement\", \"Win32_Devices\", \"Win32_Devices_AllJoyn\", \"Win32_Devices_Beep\", \"Win32_Devices_BiometricFramework
+\", \"Win32_Devices_Bluetooth\", \"Win32_Devices_Cdrom\", \"Win32_Devices_Communication\", \"Win32_Devices_DeviceAndDri
+verInstallation\", \"Win32_Devices_DeviceQuery\", \"Win32_Devices_Display\", \"Win32_Devices_Dvd\", \"Win32_Devices_Enu
+meration\", \"Win32_Devices_Enumeration_Pnp\", \"Win32_Devices_Fax\", \"Win32_Devices_HumanInterfaceDevice\", \"Win32_D
+evices_Nfc\", \"Win32_Devices_Nfp\", \"Win32_Devices_PortableDevices\", \"Win32_Devices_Properties\", \"Win32_Devices_P
+wm\", \"Win32_Devices_Sensors\", \"Win32_Devices_SerialCommunication\", \"Win32_Devices_Tapi\", \"Win32_Devices_Usb\",
+\"Win32_Devices_WebServicesOnDevices\", \"Win32_Foundation\", \"Win32_Gaming\", \"Win32_Globalization\", \"Win32_Graphi
+cs\", \"Win32_Graphics_Dwm\", \"Win32_Graphics_Gdi\", \"Win32_Graphics_GdiPlus\", \"Win32_Graphics_Hlsl\", \"Win32_Grap
+hics_OpenGL\", \"Win32_Graphics_Printing\", \"Win32_Graphics_Printing_PrintTicket\", \"Win32_Management\", \"Win32_Mana
+gement_MobileDeviceManagementRegistration\", \"Win32_Media\", \"Win32_Media_Audio\", \"Win32_Media_DxMediaObjects\", \"
+Win32_Media_KernelStreaming\", \"Win32_Media_Multimedia\", \"Win32_Media_Streaming\", \"Win32_Media_WindowsMediaFormat\
+", \"Win32_NetworkManagement\", \"Win32_NetworkManagement_Dhcp\", \"Win32_NetworkManagement_Dns\", \"Win32_NetworkManag
+ement_InternetConnectionWizard\", \"Win32_NetworkManagement_IpHelper\", \"Win32_NetworkManagement_Multicast\", \"Win32_
+NetworkManagement_Ndis\", \"Win32_NetworkManagement_NetBios\", \"Win32_NetworkManagement_NetManagement\", \"Win32_Netwo
+rkManagement_NetShell\", \"Win32_NetworkManagement_NetworkDiagnosticsFramework\", \"Win32_NetworkManagement_P2P\", \"Wi
+n32_NetworkManagement_QoS\", \"Win32_NetworkManagement_Rras\", \"Win32_NetworkManagement_Snmp\", \"Win32_NetworkManagem
+ent_WNet\", \"Win32_NetworkManagement_WebDav\", \"Win32_NetworkManagement_WiFi\", \"Win32_NetworkManagement_WindowsConn
+ectionManager\", \"Win32_NetworkManagement_WindowsFilteringPlatform\", \"Win32_NetworkManagement_WindowsFirewall\", \"W
+in32_NetworkManagement_WindowsNetworkVirtualization\", \"Win32_Networking\", \"Win32_Networking_ActiveDirectory\", \"Wi
+n32_Networking_Clustering\", \"Win32_Networking_HttpServer\", \"Win32_Networking_Ldap\", \"Win32_Networking_WebSocket\"
+, \"Win32_Networking_WinHttp\", \"Win32_Networking_WinInet\", \"Win32_Networking_WinSock\", \"Win32_Networking_WindowsW
+ebServices\", \"Win32_Security\", \"Win32_Security_AppLocker\", \"Win32_Security_Authentication\", \"Win32_Security_Aut
+hentication_Identity\", \"Win32_Security_Authorization\", \"Win32_Security_Credentials\", \"Win32_Security_Cryptography
+\", \"Win32_Security_Cryptography_Catalog\", \"Win32_Security_Cryptography_Certificates\", \"Win32_Security_Cryptograph
+y_Sip\", \"Win32_Security_Cryptography_UI\", \"Win32_Security_DiagnosticDataQuery\", \"Win32_Security_DirectoryServices
+\", \"Win32_Security_EnterpriseData\", \"Win32_Security_ExtensibleAuthenticationProtocol\", \"Win32_Security_Isolation\
+", \"Win32_Security_LicenseProtection\", \"Win32_Security_NetworkAccessProtection\", \"Win32_Security_WinTrust\", \"Win
+32_Security_WinWlx\", \"Win32_Storage\", \"Win32_Storage_Cabinets\", \"Win32_Storage_CloudFilters\", \"Win32_Storage_Co
+mpression\", \"Win32_Storage_DistributedFileSystem\", \"Win32_Storage_FileHistory\", \"Win32_Storage_FileSystem\", \"Wi
+n32_Storage_Imapi\", \"Win32_Storage_IndexServer\", \"Win32_Storage_InstallableFileSystems\", \"Win32_Storage_IscsiDisc
+\", \"Win32_Storage_Jet\", \"Win32_Storage_Nvme\", \"Win32_Storage_OfflineFiles\", \"Win32_Storage_OperationRecorder\",
+ \"Win32_Storage_Packaging\", \"Win32_Storage_Packaging_Appx\", \"Win32_Storage_ProjectedFileSystem\", \"Win32_Storage_
+StructuredStorage\", \"Win32_Storage_Vhd\", \"Win32_Storage_Xps\", \"Win32_System\", \"Win32_System_AddressBook\", \"Wi
+n32_System_Antimalware\", \"Win32_System_ApplicationInstallationAndServicing\", \"Win32_System_ApplicationVerifier\", \
+"Win32_System_ClrHosting\", \"Win32_System_Com\", \"Win32_System_Com_Marshal\", \"Win32_System_Com_StructuredStorage\",
+ \"Win32_System_Com_Urlmon\", \"Win32_System_ComponentServices\", \"Win32_System_Console\", \"Win32_System_CorrelationV
+ector\", \"Win32_System_DataExchange\", \"Win32_System_DeploymentServices\", \"Win32_System_DeveloperLicensing\", \"Win
+32_System_Diagnostics\", \"Win32_System_Diagnostics_Ceip\", \"Win32_System_Diagnostics_Debug\", \"Win32_System_Diagnost
+ics_Debug_Extensions\", \"Win32_System_Diagnostics_Etw\", \"Win32_System_Diagnostics_ProcessSnapshotting\", \"Win32_Sys
+tem_Diagnostics_ToolHelp\", \"Win32_System_Diagnostics_TraceLogging\", \"Win32_System_DistributedTransactionCoordinator
+\", \"Win32_System_Environment\", \"Win32_System_ErrorReporting\", \"Win32_System_EventCollector\", \"Win32_System_Even
+tLog\", \"Win32_System_EventNotificationService\", \"Win32_System_GroupPolicy\", \"Win32_System_HostCompute\", \"Win32_
+System_HostComputeNetwork\", \"Win32_System_HostComputeSystem\", \"Win32_System_Hypervisor\", \"Win32_System_IO\", \"Wi
+n32_System_Iis\", \"Win32_System_Ioctl\", \"Win32_System_JobObjects\", \"Win32_System_Js\", \"Win32_System_Kernel\", \"
+Win32_System_LibraryLoader\", \"Win32_System_Mailslots\", \"Win32_System_Mapi\", \"Win32_System_Memory\", \"Win32_Syste
+m_Memory_NonVolatile\", \"Win32_System_MessageQueuing\", \"Win32_System_MixedReality\", \"Win32_System_Ole\", \"Win32_S
+ystem_PasswordManagement\", \"Win32_System_Performance\", \"Win32_System_Performance_HardwareCounterProfiling\", \"Win3
+2_System_Pipes\", \"Win32_System_Power\", \"Win32_System_ProcessStatus\", \"Win32_System_Recovery\", \"Win32_System_Reg
+istry\", \"Win32_System_RemoteDesktop\", \"Win32_System_RemoteManagement\", \"Win32_System_RestartManager\", \"Win32_Sy
+stem_Restore\", \"Win32_System_Rpc\", \"Win32_System_Search\", \"Win32_System_Search_Common\", \"Win32_System_SecurityC
+enter\", \"Win32_System_Services\", \"Win32_System_SetupAndMigration\", \"Win32_System_Shutdown\", \"Win32_System_Stati
+onsAndDesktops\", \"Win32_System_SubsystemForLinux\", \"Win32_System_SystemInformation\", \"Win32_System_SystemServices
+\", \"Win32_System_Threading\", \"Win32_System_Time\", \"Win32_System_TpmBaseServices\", \"Win32_System_UserAccessLoggi
+ng\", \"Win32_System_Variant\", \"Win32_System_VirtualDosMachines\", \"Win32_System_WindowsProgramming\", \"Win32_Syste
+m_Wmi\", \"Win32_UI\", \"Win32_UI_Accessibility\", \"Win32_UI_ColorSystem\", \"Win32_UI_Controls\", \"Win32_UI_Controls
+_Dialogs\", \"Win32_UI_HiDpi\", \"Win32_UI_Input\", \"Win32_UI_Input_Ime\", \"Win32_UI_Input_KeyboardAndMouse\", \"Win3
+2_UI_Input_Pointer\", \"Win32_UI_Input_Touch\", \"Win32_UI_Input_XboxController\", \"Win32_UI_InteractionContext\", \"W
+in32_UI_Magnification\", \"Win32_UI_Shell\", \"Win32_UI_Shell_Common\", \"Win32_UI_Shell_PropertiesSystem\", \"Win32_UI
+_TabletPC\", \"Win32_UI_TextServices\", \"Win32_UI_WindowsAndMessaging\", \"Win32_Web\", \"Win32_Web_InternetExplorer\"
+, \"default\", \"docs\"))" -C metadata=1eac510ab5702568 -C extra-filename=-45b4ec6393ac33f7 --out-dir C:\Users\HK\orca\
+workspaces\DataRelay\bullhead\target\debug\build\windows-sys/45b4ec6393ac33f7\out --extern windows_link=C:\Users\HK\orc
+a\workspaces\DataRelay\bullhead\target\debug\build\windows-link/281f95ea9161171b\out\libwindows_link-281f95ea9161171b.r
+meta --cap-lints allow --force-warn=unused_crate_dependencies`
+     Running `C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\thiserror/d503775e679b233a\out\build_sc
+ript_build`
+     Running `C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\proc-macro2/6a1c0add12aa093b\out\build_
+script_build`
+     Running `C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\serde/7f81579e68f9cad5\out\build_script
+_build`
+     Running `C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\serde_json/4ab6ed9b057af5a2\out\build_s
+cript_build`
+     Running `C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\zmij/20a490c3bb46e3c8\out\build_script_
+build`
+     Running `C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\quote/079998530024de72\out\build_script
+_build`
+     Running `C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\serde_core/ba9f16921457d03d\out\build_s
+cript_build`
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name proc_macro2 --edi
+tion=2021 C:\Users\HK\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\proc-macro2-1.0.113\src\lib.rs --error-forma
+t=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info
+,metadata,link -C embed-bitcode=no --cfg "feature=\"default\"" --cfg "feature=\"proc-macro\"" --check-cfg cfg(docsrs,te
+st) --check-cfg "cfg(feature, values(\"default\", \"nightly\", \"proc-macro\", \"span-locations\"))" -C metadata=0d6d09
+0b3f1e6dcf -C extra-filename=-6ef8d43d3b898efc --out-dir C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\bu
+ild\proc-macro2/6ef8d43d3b898efc\out --extern unicode_ident=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug
+\build\unicode-ident/b45af36cb4fec997\out\libunicode_ident-b45af36cb4fec997.rmeta --cap-lints allow --force-warn=unused
+_crate_dependencies --cfg wrap_proc_macro --cfg proc_macro_span_location --cfg proc_macro_span_file --check-cfg cfg(fuz
+zing) --check-cfg cfg(no_is_available) --check-cfg cfg(no_literal_byte_character) --check-cfg cfg(no_literal_c_string)
+--check-cfg cfg(no_source_text) --check-cfg cfg(proc_macro_span) --check-cfg cfg(proc_macro_span_file) --check-cfg cfg(
+proc_macro_span_location) --check-cfg cfg(procmacro2_backtrace) --check-cfg cfg(procmacro2_build_probe) --check-cfg cfg
+(procmacro2_nightly_testing) --check-cfg cfg(procmacro2_semver_exempt) --check-cfg cfg(randomize_layout) --check-cfg cf
+g(span_locations) --check-cfg cfg(super_unstable) --check-cfg cfg(wrap_proc_macro)`
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name zmij --edition=20
+21 C:\Users\HK\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\zmij-1.0.23\src\lib.rs --error-format=json --json=d
+iagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,metadata,link
+-C embed-bitcode=no -C debuginfo=2 --check-cfg cfg(docsrs,test) --check-cfg "cfg(feature, values(\"no-panic\"))" -C met
+adata=b871ae2c78a4cc14 -C extra-filename=-f645b96159e8ef17 --out-dir C:\Users\HK\orca\workspaces\DataRelay\bullhead\tar
+get\debug\build\zmij/f645b96159e8ef17\out --cap-lints allow --force-warn=unused_crate_dependencies --check-cfg cfg(exha
+ustive) --check-cfg "cfg(opt_level, values(\"s\"))" --check-cfg cfg(zmij_no_select_unpredictable)`
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name serde_core --edit
+ion=2021 C:\Users\HK\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde_core-1.0.230\src\lib.rs --error-format=
+json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,m
+etadata,link -C embed-bitcode=no -C debuginfo=2 --cfg "feature=\"result\"" --cfg "feature=\"std\"" --check-cfg cfg(docs
+rs,test) --check-cfg "cfg(feature, values(\"alloc\", \"default\", \"rc\", \"result\", \"std\", \"unstable\"))" -C metad
+ata=09f7d114168b7e87 -C extra-filename=-f41c2d16eecb2f05 --out-dir C:\Users\HK\orca\workspaces\DataRelay\bullhead\targe
+t\debug\build\serde_core/f41c2d16eecb2f05\out --cap-lints allow --force-warn=unused_crate_dependencies --check-cfg cfg(
+if_docsrs_then_no_serde_core) --check-cfg cfg(no_core_error) --check-cfg cfg(no_core_net) --check-cfg cfg(no_core_num_s
+aturating) --check-cfg cfg(no_diagnostic_namespace)`
+   Compiling mio v1.2.6
+   Compiling socket2 v0.6.7
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name mio --edition=202
+1 C:\Users\HK\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\mio-1.2.6\src\lib.rs --error-format=json --json=diag
+nostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,metadata,link -C
+embed-bitcode=no -C debuginfo=2 --cfg "feature=\"net\"" --cfg "feature=\"os-ext\"" --cfg "feature=\"os-poll\"" --check-
+cfg cfg(docsrs,test) --check-cfg "cfg(feature, values(\"default\", \"log\", \"net\", \"os-ext\", \"os-poll\"))" -C meta
+data=b10deb7757b06dc1 -C extra-filename=-db6c024df4d00d39 --out-dir C:\Users\HK\orca\workspaces\DataRelay\bullhead\targ
+et\debug\build\mio/db6c024df4d00d39\out -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build
+\windows-link/281f95ea9161171b\out --extern windows_sys=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\bui
+ld\windows-sys/45b4ec6393ac33f7\out\libwindows_sys-45b4ec6393ac33f7.rmeta --cap-lints allow --force-warn=unused_crate_d
+ependencies`
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name socket2 --edition
+=2021 C:\Users\HK\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\socket2-0.6.7\src\lib.rs --error-format=json --j
+son=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,metadata,
+link -C embed-bitcode=no -C debuginfo=2 --cfg "feature=\"all\"" --check-cfg cfg(docsrs,test) --check-cfg "cfg(feature,
+values(\"all\"))" -C metadata=e7f6e03b3ecb9e78 -C extra-filename=-718b04ecc9e3c7b5 --out-dir C:\Users\HK\orca\workspace
+s\DataRelay\bullhead\target\debug\build\socket2/718b04ecc9e3c7b5\out -L dependency=C:\Users\HK\orca\workspaces\DataRela
+y\bullhead\target\debug\build\windows-link/281f95ea9161171b\out --extern windows_sys=C:\Users\HK\orca\workspaces\DataRe
+lay\bullhead\target\debug\build\windows-sys/45b4ec6393ac33f7\out\libwindows_sys-45b4ec6393ac33f7.rmeta --cap-lints allo
+w --force-warn=unused_crate_dependencies`
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name quote --edition=2
+021 C:\Users\HK\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\quote-1.0.47\src\lib.rs --error-format=json --json
+=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,metadata,lin
+k -C embed-bitcode=no --cfg "feature=\"default\"" --cfg "feature=\"proc-macro\"" --check-cfg cfg(docsrs,test) --check-c
+fg "cfg(feature, values(\"default\", \"proc-macro\"))" -C metadata=99079a0eb524e530 -C extra-filename=-af31c934c34998fb
+ --out-dir C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\quote/af31c934c34998fb\out -L dependency=C
+:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\unicode-ident/b45af36cb4fec997\out --extern proc_macro
+2=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\proc-macro2/6ef8d43d3b898efc\out\libproc_macro2-6ef
+8d43d3b898efc.rmeta --cap-lints allow --force-warn=unused_crate_dependencies --check-cfg cfg(no_diagnostic_namespace)`
+   Compiling syn v3.0.12
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name syn --edition=202
+1 C:\Users\HK\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\syn-3.0.12\src\lib.rs --error-format=json --json=dia
+gnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,metadata,link -C
+ embed-bitcode=no --cfg "feature=\"clone-impls\"" --cfg "feature=\"default\"" --cfg "feature=\"derive\"" --cfg "feature
+=\"full\"" --cfg "feature=\"parsing\"" --cfg "feature=\"printing\"" --cfg "feature=\"proc-macro\"" --check-cfg cfg(docs
+rs,test) --check-cfg "cfg(feature, values(\"clone-impls\", \"default\", \"derive\", \"extra-traits\", \"fold\", \"full\
+", \"parsing\", \"printing\", \"proc-macro\", \"test\", \"visit\", \"visit-mut\"))" -C metadata=f70bfb6e7c5f7ff9 -C ext
+ra-filename=-7c73f920d28d38ce --out-dir C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\syn/7c73f920d
+28d38ce\out -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\proc-macro2/6ef8d43d3b898ef
+c\out -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\unicode-ident/b45af36cb4fec997\ou
+t --extern proc_macro2=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\proc-macro2/6ef8d43d3b898efc\o
+ut\libproc_macro2-6ef8d43d3b898efc.rmeta --extern quote=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\bui
+ld\quote/af31c934c34998fb\out\libquote-af31c934c34998fb.rmeta --extern unicode_ident=C:\Users\HK\orca\workspaces\DataRe
+lay\bullhead\target\debug\build\unicode-ident/b45af36cb4fec997\out\libunicode_ident-b45af36cb4fec997.rmeta --cap-lints
+allow --force-warn=unused_crate_dependencies`
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name serde_json --edit
+ion=2021 C:\Users\HK\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde_json-1.0.157\src\lib.rs --error-format=
+json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,m
+etadata,link -C embed-bitcode=no -C debuginfo=2 --cfg "feature=\"default\"" --cfg "feature=\"std\"" --check-cfg cfg(doc
+srs,test) --check-cfg "cfg(feature, values(\"alloc\", \"arbitrary_precision\", \"default\", \"float_roundtrip\", \"inde
+xmap\", \"preserve_order\", \"raw_value\", \"std\", \"unbounded_depth\"))" -C metadata=9ae25638d0680576 -C extra-filena
+me=-08836c915d203ff4 --out-dir C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\serde_json/08836c915d2
+03ff4\out --extern itoa=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\itoa/f8ea93c4e1c3debc\out\lib
+itoa-f8ea93c4e1c3debc.rmeta --extern memchr=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\memchr/a5
+233d4cb4174ac9\out\libmemchr-a5233d4cb4174ac9.rmeta --extern serde_core=C:\Users\HK\orca\workspaces\DataRelay\bullhead\
+target\debug\build\serde_core/f41c2d16eecb2f05\out\libserde_core-f41c2d16eecb2f05.rmeta --extern zmij=C:\Users\HK\orca\
+workspaces\DataRelay\bullhead\target\debug\build\zmij/f645b96159e8ef17\out\libzmij-f645b96159e8ef17.rmeta --cap-lints a
+llow --force-warn=unused_crate_dependencies --cfg "fast_arithmetic=\"64\"" --check-cfg "cfg(fast_arithmetic, values(\"3
+2\", \"64\"))"`
+   Compiling tokio-macros v2.7.2
+   Compiling serde_derive v1.0.230
+   Compiling thiserror-impl v2.0.27
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name tokio_macros --ed
+ition=2021 C:\Users\HK\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tokio-macros-2.7.2\src\lib.rs --error-forma
+t=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type proc-macro --emit=d
+ep-info,link -C prefer-dynamic -C embed-bitcode=no --check-cfg cfg(docsrs,test) --check-cfg "cfg(feature, values())" -C
+ metadata=d1d5b97cf0fb80c1 -C extra-filename=-2417cb02d6a44188 --out-dir C:\Users\HK\orca\workspaces\DataRelay\bullhead
+\target\debug\build\tokio-macros/2417cb02d6a44188\out -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\targ
+et\debug\build\proc-macro2/6ef8d43d3b898efc\out -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\deb
+ug\build\quote/af31c934c34998fb\out -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\uni
+code-ident/b45af36cb4fec997\out --extern proc_macro2=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\
+proc-macro2/6ef8d43d3b898efc\out\libproc_macro2-6ef8d43d3b898efc.rlib --extern quote=C:\Users\HK\orca\workspaces\DataRe
+lay\bullhead\target\debug\build\quote/af31c934c34998fb\out\libquote-af31c934c34998fb.rlib --extern syn=C:\Users\HK\orca
+\workspaces\DataRelay\bullhead\target\debug\build\syn/7c73f920d28d38ce\out\libsyn-7c73f920d28d38ce.rlib --extern proc_m
+acro --cap-lints allow --force-warn=unused_crate_dependencies`
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name serde_derive --ed
+ition=2021 C:\Users\HK\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde_derive-1.0.230\src\lib.rs --error-for
+mat=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type proc-macro --emit
+=dep-info,link -C prefer-dynamic -C embed-bitcode=no --cfg "feature=\"default\"" --check-cfg cfg(docsrs,test) --check-c
+fg "cfg(feature, values(\"default\", \"deserialize_in_place\"))" -C metadata=9ad1b3cf3c2f507a -C extra-filename=-73e278
+2c7bc2b3f5 --out-dir C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\serde_derive/73e2782c7bc2b3f5\ou
+t -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\proc-macro2/6ef8d43d3b898efc\out -L d
+ependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\quote/af31c934c34998fb\out -L dependency=C:
+\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\unicode-ident/b45af36cb4fec997\out --extern proc_macro2
+=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\proc-macro2/6ef8d43d3b898efc\out\libproc_macro2-6ef8
+d43d3b898efc.rlib --extern quote=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\quote/af31c934c34998
+fb\out\libquote-af31c934c34998fb.rlib --extern syn=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\sy
+n/7c73f920d28d38ce\out\libsyn-7c73f920d28d38ce.rlib --extern proc_macro --cap-lints allow --force-warn=unused_crate_dep
+endencies`
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name thiserror_impl --
+edition=2021 C:\Users\HK\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-impl-2.0.27\src\lib.rs --error-
+format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type proc-macro --e
+mit=dep-info,link -C prefer-dynamic -C embed-bitcode=no --check-cfg cfg(docsrs,test) --check-cfg "cfg(feature, values()
+)" -C metadata=40f86e89f9fc4886 -C extra-filename=-b037ff67f49a020a --out-dir C:\Users\HK\orca\workspaces\DataRelay\bul
+lhead\target\debug\build\thiserror-impl/b037ff67f49a020a\out -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhe
+ad\target\debug\build\proc-macro2/6ef8d43d3b898efc\out -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\tar
+get\debug\build\quote/af31c934c34998fb\out -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\bu
+ild\unicode-ident/b45af36cb4fec997\out --extern proc_macro2=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug
+\build\proc-macro2/6ef8d43d3b898efc\out\libproc_macro2-6ef8d43d3b898efc.rlib --extern quote=C:\Users\HK\orca\workspaces
+\DataRelay\bullhead\target\debug\build\quote/af31c934c34998fb\out\libquote-af31c934c34998fb.rlib --extern syn=C:\Users\
+HK\orca\workspaces\DataRelay\bullhead\target\debug\build\syn/7c73f920d28d38ce\out\libsyn-7c73f920d28d38ce.rlib --extern
+ unicode_ident=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\unicode-ident/b45af36cb4fec997\out\lib
+unicode_ident-b45af36cb4fec997.rlib --extern proc_macro --cap-lints allow --force-warn=unused_crate_dependencies`
+   Compiling tokio v1.55.1
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name tokio --edition=2
+021 C:\Users\HK\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tokio-1.55.1\src\lib.rs --error-format=json --json
+=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,metadata,lin
+k -C embed-bitcode=no -C debuginfo=2 --cfg "feature=\"bytes\"" --cfg "feature=\"default\"" --cfg "feature=\"io-util\""
+--cfg "feature=\"libc\"" --cfg "feature=\"macros\"" --cfg "feature=\"mio\"" --cfg "feature=\"net\"" --cfg "feature=\"rt
+\"" --cfg "feature=\"rt-multi-thread\"" --cfg "feature=\"signal\"" --cfg "feature=\"signal-hook-registry\"" --cfg "feat
+ure=\"socket2\"" --cfg "feature=\"time\"" --cfg "feature=\"tokio-macros\"" --check-cfg cfg(docsrs,test) --check-cfg "cf
+g(feature, values(\"bytes\", \"default\", \"fs\", \"full\", \"io-std\", \"io-uring\", \"io-util\", \"libc\", \"macros\"
+, \"mio\", \"net\", \"parking_lot\", \"process\", \"rt\", \"rt-multi-thread\", \"schedule-latency\", \"signal\", \"sign
+al-hook-registry\", \"socket2\", \"sync\", \"taskdump\", \"test-util\", \"time\", \"tokio-macros\", \"tracing\", \"wind
+ows-sys\"))" -C metadata=844a10971181bf92 -C extra-filename=-61bb03e042c991a1 --out-dir C:\Users\HK\orca\workspaces\Dat
+aRelay\bullhead\target\debug\build\tokio/61bb03e042c991a1\out -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullh
+ead\target\debug\build\windows-link/281f95ea9161171b\out -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\t
+arget\debug\build\windows-sys/45b4ec6393ac33f7\out --extern bytes=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target
+\debug\build\bytes/dedef34a6db5705a\out\libbytes-dedef34a6db5705a.rmeta --extern mio=C:\Users\HK\orca\workspaces\DataRe
+lay\bullhead\target\debug\build\mio/db6c024df4d00d39\out\libmio-db6c024df4d00d39.rmeta --extern pin_project_lite=C:\Use
+rs\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\pin-project-lite/429b3e322cfc5117\out\libpin_project_lite-4
+29b3e322cfc5117.rmeta --extern socket2=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\socket2/718b04
+ecc9e3c7b5\out\libsocket2-718b04ecc9e3c7b5.rmeta --extern tokio_macros=C:\Users\HK\orca\workspaces\DataRelay\bullhead\t
+arget\debug\build\tokio-macros/2417cb02d6a44188\out\tokio_macros-2417cb02d6a44188.dll --extern windows_link=C:\Users\HK
+\orca\workspaces\DataRelay\bullhead\target\debug\build\windows-link/9c7dcb04ac18ce0f\out\libwindows_link-9c7dcb04ac18ce
+0f.rmeta --cap-lints allow --force-warn=unused_crate_dependencies`
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name thiserror --editi
+on=2021 C:\Users\HK\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.27\src\lib.rs --error-format=jso
+n --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,meta
+data,link -C embed-bitcode=no -C debuginfo=2 --cfg "feature=\"default\"" --cfg "feature=\"std\"" --check-cfg cfg(docsrs
+,test) --check-cfg "cfg(feature, values(\"default\", \"std\"))" -C metadata=d9fcff015faae613 -C extra-filename=-ae84e9f
+698dd29f4 --out-dir C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\thiserror/ae84e9f698dd29f4\out --
+extern thiserror_impl=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\thiserror-impl/b037ff67f49a020a
+\out\thiserror_impl-b037ff67f49a020a.dll --cap-lints allow --force-warn=unused_crate_dependencies --check-cfg cfg(error
+_generic_member_access) --check-cfg cfg(thiserror_nightly_testing) --check-cfg cfg(thiserror_no_backtrace_type)`
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name serde --edition=2
+021 C:\Users\HK\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\serde-1.0.230\src\lib.rs --error-format=json --jso
+n=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type lib --emit=dep-info,metadata,li
+nk -C embed-bitcode=no -C debuginfo=2 --cfg "feature=\"default\"" --cfg "feature=\"derive\"" --cfg "feature=\"serde_der
+ive\"" --cfg "feature=\"std\"" --check-cfg cfg(docsrs,test) --check-cfg "cfg(feature, values(\"alloc\", \"default\", \"
+derive\", \"rc\", \"serde_derive\", \"std\", \"unstable\"))" -C metadata=ea65e131bae48c4a -C extra-filename=-8042eabb99
+ab9891 --out-dir C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\serde/8042eabb99ab9891\out --extern
+serde_core=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\serde_core/f41c2d16eecb2f05\out\libserde_c
+ore-f41c2d16eecb2f05.rmeta --extern serde_derive=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\serd
+e_derive/73e2782c7bc2b3f5\out\serde_derive-73e2782c7bc2b3f5.dll --cap-lints allow --force-warn=unused_crate_dependencie
+s --cfg if_docsrs_then_no_serde_core --check-cfg "cfg(feature, values(\"result\"))" --check-cfg cfg(if_docsrs_then_no_s
+erde_core) --check-cfg cfg(no_core_error) --check-cfg cfg(no_core_net) --check-cfg cfg(no_core_num_saturating) --check-
+cfg cfg(no_diagnostic_namespace)`
+   Compiling datarelay-engine v0.1.0 (C:\Users\HK\orca\workspaces\DataRelay\bullhead\engine)
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name datarelay_engine
+--edition=2021 engine\src\lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-e
+xterns-silent --crate-type lib --emit=dep-info,metadata,link -C embed-bitcode=no -C debuginfo=2 --check-cfg cfg(docsrs,
+test) --check-cfg "cfg(feature, values())" -C metadata=811663757bb9bf75 -C extra-filename=-4007bf9960dd3056 --out-dir C
+:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\datarelay-engine/4007bf9960dd3056\out -C incremental=C
+:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\incremental -L dependency=C:\Users\HK\orca\workspaces\DataRe
+lay\bullhead\target\debug\build\bytes/dedef34a6db5705a\out -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead
+\target\debug\build\itoa/f8ea93c4e1c3debc\out -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug
+\build\memchr/a5233d4cb4174ac9\out -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\mio/
+db6c024df4d00d39\out -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\pin-project-lite/4
+29b3e322cfc5117\out -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\serde_core/f41c2d16
+eecb2f05\out -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\serde_derive/73e2782c7bc2b
+3f5\out -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\socket2/718b04ecc9e3c7b5\out -L
+ dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\thiserror-impl/b037ff67f49a020a\out -L de
+pendency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\tokio-macros/2417cb02d6a44188\out -L depende
+ncy=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\windows-link/281f95ea9161171b\out -L dependency=C
+:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\windows-link/9c7dcb04ac18ce0f\out -L dependency=C:\Use
+rs\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\windows-sys/45b4ec6393ac33f7\out -L dependency=C:\Users\HK\
+orca\workspaces\DataRelay\bullhead\target\debug\build\zmij/f645b96159e8ef17\out --extern bytes=C:\Users\HK\orca\workspa
+ces\DataRelay\bullhead\target\debug\build\bytes/dedef34a6db5705a\out\libbytes-dedef34a6db5705a.rmeta --extern serde=C:\
+Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\serde/8042eabb99ab9891\out\libserde-8042eabb99ab9891.rme
+ta --extern serde_json=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\serde_json/08836c915d203ff4\ou
+t\libserde_json-08836c915d203ff4.rmeta --extern thiserror=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\b
+uild\thiserror/ae84e9f698dd29f4\out\libthiserror-ae84e9f698dd29f4.rmeta --extern tokio=C:\Users\HK\orca\workspaces\Data
+Relay\bullhead\target\debug\build\tokio/61bb03e042c991a1\out\libtokio-61bb03e042c991a1.rmeta --force-warn=unused_crate_
+dependencies`
+   Compiling datarelay-tools v0.1.0 (C:\Users\HK\orca\workspaces\DataRelay\bullhead\tools)
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name relay_send --edit
+ion=2021 tools\src\bin\relay-send.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unus
+ed-externs-silent --crate-type bin --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --check-cfg cfg(docsrs,test)
+ --check-cfg "cfg(feature, values())" -C metadata=dfeb76507dc4fd0b --out-dir C:\Users\HK\orca\workspaces\DataRelay\bull
+head\target\debug\build\datarelay-tools/bcc21baab11868eb\out -C incremental=C:\Users\HK\orca\workspaces\DataRelay\bullh
+ead\target\debug\incremental -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\bytes/dede
+f34a6db5705a\out -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\mio/db6c024df4d00d39\o
+ut -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\pin-project-lite/429b3e322cfc5117\ou
+t -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\socket2/718b04ecc9e3c7b5\out -L depen
+dency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\tokio-macros/2417cb02d6a44188\out -L dependency
+=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\windows-link/281f95ea9161171b\out -L dependency=C:\U
+sers\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\windows-link/9c7dcb04ac18ce0f\out -L dependency=C:\Users\
+HK\orca\workspaces\DataRelay\bullhead\target\debug\build\windows-sys/45b4ec6393ac33f7\out --extern tokio=C:\Users\HK\or
+ca\workspaces\DataRelay\bullhead\target\debug\build\tokio/61bb03e042c991a1\out\libtokio-61bb03e042c991a1.rlib --force-w
+arn=unused_crate_dependencies`
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name relay_recv --edit
+ion=2021 tools\src\bin\relay-recv.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unus
+ed-externs-silent --crate-type bin --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --check-cfg cfg(docsrs,test)
+ --check-cfg "cfg(feature, values())" -C metadata=02c078d9a64bf657 --out-dir C:\Users\HK\orca\workspaces\DataRelay\bull
+head\target\debug\build\datarelay-tools/931e3f4621e1a04e\out -C incremental=C:\Users\HK\orca\workspaces\DataRelay\bullh
+ead\target\debug\incremental -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\bytes/dede
+f34a6db5705a\out -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\mio/db6c024df4d00d39\o
+ut -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\pin-project-lite/429b3e322cfc5117\ou
+t -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\socket2/718b04ecc9e3c7b5\out -L depen
+dency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\tokio-macros/2417cb02d6a44188\out -L dependency
+=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\windows-link/281f95ea9161171b\out -L dependency=C:\U
+sers\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\windows-link/9c7dcb04ac18ce0f\out -L dependency=C:\Users\
+HK\orca\workspaces\DataRelay\bullhead\target\debug\build\windows-sys/45b4ec6393ac33f7\out --extern tokio=C:\Users\HK\or
+ca\workspaces\DataRelay\bullhead\target\debug\build\tokio/61bb03e042c991a1\out\libtokio-61bb03e042c991a1.rlib --force-w
+arn=unused_crate_dependencies`
+     Running `C:\Users\HK\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name datarelay_engine
+--edition=2021 engine\src\main.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-
+externs-silent --crate-type bin --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --check-cfg cfg(docsrs,test) --
+check-cfg "cfg(feature, values())" -C metadata=b7e763c8ee9d5a4c --out-dir C:\Users\HK\orca\workspaces\DataRelay\bullhea
+d\target\debug\build\datarelay-engine/5adde190ed30fa76\out -C incremental=C:\Users\HK\orca\workspaces\DataRelay\bullhea
+d\target\debug\incremental -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\bytes/dedef3
+4a6db5705a\out -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\itoa/f8ea93c4e1c3debc\ou
+t -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\memchr/a5233d4cb4174ac9\out -L depend
+ency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\mio/db6c024df4d00d39\out -L dependency=C:\Users\
+HK\orca\workspaces\DataRelay\bullhead\target\debug\build\pin-project-lite/429b3e322cfc5117\out -L dependency=C:\Users\H
+K\orca\workspaces\DataRelay\bullhead\target\debug\build\serde/8042eabb99ab9891\out -L dependency=C:\Users\HK\orca\works
+paces\DataRelay\bullhead\target\debug\build\serde_core/f41c2d16eecb2f05\out -L dependency=C:\Users\HK\orca\workspaces\D
+ataRelay\bullhead\target\debug\build\serde_derive/73e2782c7bc2b3f5\out -L dependency=C:\Users\HK\orca\workspaces\DataRe
+lay\bullhead\target\debug\build\serde_json/08836c915d203ff4\out -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bul
+lhead\target\debug\build\socket2/718b04ecc9e3c7b5\out -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\targ
+et\debug\build\thiserror-impl/b037ff67f49a020a\out -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\
+debug\build\thiserror/ae84e9f698dd29f4\out -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\bu
+ild\tokio-macros/2417cb02d6a44188\out -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\t
+okio/61bb03e042c991a1\out -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\windows-link/
+281f95ea9161171b\out -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\windows-link/9c7dc
+b04ac18ce0f\out -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\windows-sys/45b4ec6393a
+c33f7\out -L dependency=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\zmij/f645b96159e8ef17\out --e
+xtern bytes=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\bytes/dedef34a6db5705a\out\libbytes-dedef
+34a6db5705a.rlib --extern datarelay_engine=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\datarelay-
+engine/4007bf9960dd3056\out\libdatarelay_engine-4007bf9960dd3056.rlib --extern serde=C:\Users\HK\orca\workspaces\DataRe
+lay\bullhead\target\debug\build\serde/8042eabb99ab9891\out\libserde-8042eabb99ab9891.rlib --extern serde_json=C:\Users\
+HK\orca\workspaces\DataRelay\bullhead\target\debug\build\serde_json/08836c915d203ff4\out\libserde_json-08836c915d203ff4
+.rlib --extern thiserror=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\thiserror/ae84e9f698dd29f4\o
+ut\libthiserror-ae84e9f698dd29f4.rlib --extern tokio=C:\Users\HK\orca\workspaces\DataRelay\bullhead\target\debug\build\
+tokio/61bb03e042c991a1\out\libtokio-61bb03e042c991a1.rlib --force-warn=unused_crate_dependencies`
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.56s
+cargo_build_rc=0
