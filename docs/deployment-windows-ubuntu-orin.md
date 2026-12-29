@@ -18,12 +18,20 @@ before a replacement starts. Verify that the old listener ports can be rebound.
 
 ## Orin ARM64
 
-Build natively on the Orin host or in an equivalent ARM64 environment. The M7
-CI matrix does not emulate Orin and does not claim a native Orin build, systemd
-behavior, physical NIC reachability, MTU behavior, packet loss, or production
-timing. Copy the sanitized configuration, set `deployment.platform` to
-`orin-arm64` only for a real target, and capture the commands, commit SHA, and
-hardware details in a separate site evidence record.
+The imported environment record contains a historical native Orin Engine
+cross-run in `evidence/orin-native-engine-10gbe.json` and a physical-link run in
+`evidence/orin-physical-validation.json`. M7 release validation checks their
+schema, successful result counts, limitation statements, and every listed raw
+artifact. The physical-link run used a Windows Engine with external Python
+sender and receiver on Orin, so it is not an Orin Engine deployment result.
+
+The M7 CI matrix does not emulate or rerun Orin. Build natively on the Orin
+host for a new release, copy the sanitized configuration, set
+`deployment.platform` to `orin-arm64` only for a real target, and capture the
+commands, commit SHA, and hardware details in a separate site evidence record.
+The imported records do not cover Tauri native execution, current systemd
+behavior, or production timing.
 
 WSL2 can inspect files or run a Windows binary through the host. It cannot
-prove the Orin or physical-network claims above.
+replace a fresh Orin run, and the historical physical-link record must retain
+its Windows-Engine and external-Python boundaries.

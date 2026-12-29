@@ -1,9 +1,10 @@
-"""Validate schema structure and Rust runtime semantics for M7 examples.
+"""Check the shared JSON Schema and the Rust runtime semantic layer.
 
-The JSON Schema layer checks portable shape and primitive types. The engine's
-``--check-config`` layer checks cross-field and deployment semantics. Keeping
-the two sets explicit prevents a schema-only pass from being mistaken for a
-runtime acceptance.
+The structural validator below is a small dependency-free interpreter for the
+keywords used by ``config/datarelay.schema.json``. It reads the checked-in
+schema instead of duplicating its field rules. Runtime cases then invoke the
+actual engine for cross-field and deployment semantics that JSON Schema does
+not express.
 """
 
 from __future__ import annotations
@@ -17,13 +18,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-
 ROOT = Path(__file__).resolve().parents[1]
-ENDPOINT_KEYS = {
-    "id", "mode", "adapter", "bind", "target", "protocol", "enabled",
-    "fragmentation", "framing", "localhost_scope",
-}
-ROOT_KEYS = {"schema_version", "project_id", "revision", "deployment", "protocols", "inputs", "outputs", "routes"}
 
 
 def engine_path() -> Path:
@@ -36,137 +31,72 @@ def engine_path() -> Path:
 
 def check_config(binary: Path, config: Path, expected_success: bool) -> str:
     result = subprocess.run(
-        [str(binary), "--check-config", str(config)],
-        cwd=ROOT,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        capture_output=True,
-        check=False,
+        [str(binary), "--check-config", str(config)], cwd=ROOT, text=True,
+        encoding="utf-8", errors="replace", capture_output=True, check=False,
     )
     success = result.returncode == 0
     if success != expected_success:
         raise AssertionError(
-            f"unexpected --check-config result for {config}: "
-            f"returncode={result.returncode}, stdout={result.stdout!r}, stderr={result.stderr!r}"
+            f"unexpected --check-config result for {config}: returncode={result.returncode}, "
+            f"stdout={result.stdout!r}, stderr={result.stderr!r}"
         )
     return result.stdout + result.stderr
 
 
-def schema_shape_errors(config: dict[str, Any]) -> list[str]:
-    """Small dependency-free checker for the structural schema contract."""
+def resolve_ref(root: dict[str, Any], reference: str) -> dict[str, Any]:
+    if not reference.startswith("#/"):
+        raise AssertionError(f"unsupported schema reference {reference}")
+    value: Any = root
+    for part in reference[2:].split("/"):
+        value = value[part.replace("~1", "/").replace("~0", "~")]
+    return value
+
+
+def schema_errors(instance: Any, node: dict[str, Any], root: dict[str, Any], path: str = "$") -> list[str]:
+    """Interpret the structural keywords used by the shared schema."""
     errors: list[str] = []
-    unknown = set(config) - ROOT_KEYS
-    missing = {"schema_version", "project_id", "revision", "protocols", "inputs", "outputs", "routes"} - set(config)
-    errors.extend(f"root unknown field {key}" for key in sorted(unknown))
-    errors.extend(f"root missing field {key}" for key in sorted(missing))
-    if config.get("schema_version") != 1:
-        errors.append("schema_version must be 1")
-    if not isinstance(config.get("project_id"), str) or not config.get("project_id", "").strip():
-        errors.append("project_id must be a non-empty string")
-    if not isinstance(config.get("revision"), int) or isinstance(config.get("revision"), bool) or config["revision"] < 0:
-        errors.append("revision must be a non-negative integer")
-    deployment = config.get("deployment")
-    if deployment is not None:
-        if not isinstance(deployment, dict):
-            errors.append("deployment must be an object")
-        else:
-            extra = set(deployment) - {"platform", "localhost_scope"}
-            errors.extend(f"deployment unknown field {key}" for key in sorted(extra))
-            for key in ("platform", "localhost_scope"):
-                if key in deployment and not isinstance(deployment[key], str):
-                    errors.append(f"deployment.{key} must be a string")
-
-    protocols = config.get("protocols")
-    if not isinstance(protocols, list):
-        errors.append("protocols must be an array")
-    else:
-        for index, protocol in enumerate(protocols):
-            prefix = f"protocols[{index}]"
-            if not isinstance(protocol, dict):
-                errors.append(f"{prefix} must be an object")
-                continue
-            extra = set(protocol) - {"id", "bytes", "fields"}
-            errors.extend(f"{prefix} unknown field {key}" for key in sorted(extra))
-            if not isinstance(protocol.get("id"), str) or not protocol.get("id", "").strip():
-                errors.append(f"{prefix}.id must be a non-empty string")
-            if not isinstance(protocol.get("bytes"), int) or isinstance(protocol.get("bytes"), bool) or protocol["bytes"] < 1:
-                errors.append(f"{prefix}.bytes must be a positive integer")
-            fields = protocol.get("fields")
-            if not isinstance(fields, list):
-                errors.append(f"{prefix}.fields must be an array")
-            else:
-                for field_index, field in enumerate(fields):
-                    fp = f"{prefix}.fields[{field_index}]"
-                    if not isinstance(field, dict):
-                        errors.append(f"{fp} must be an object")
-                        continue
-                    extra = set(field) - {"name", "type", "offset"}
-                    errors.extend(f"{fp} unknown field {key}" for key in sorted(extra))
-                    if not isinstance(field.get("name"), str) or not field.get("name", "").strip():
-                        errors.append(f"{fp}.name must be a non-empty string")
-                    if not isinstance(field.get("type"), str):
-                        errors.append(f"{fp}.type must be a string")
-                    if not isinstance(field.get("offset"), int) or isinstance(field.get("offset"), bool) or field["offset"] < 0:
-                        errors.append(f"{fp}.offset must be a non-negative integer")
-
-    for collection, required in (("inputs", {"id", "mode", "bind", "protocol"}), ("outputs", {"id", "mode", "target", "protocol"})):
-        values = config.get(collection)
-        if not isinstance(values, list):
-            errors.append(f"{collection} must be an array")
-            continue
-        for index, endpoint in enumerate(values):
-            prefix = f"{collection}[{index}]"
-            if not isinstance(endpoint, dict):
-                errors.append(f"{prefix} must be an object")
-                continue
-            extra = set(endpoint) - ENDPOINT_KEYS
-            errors.extend(f"{prefix} unknown field {key}" for key in sorted(extra))
-            errors.extend(f"{prefix} missing field {key}" for key in sorted(required - set(endpoint)))
-            for key in ("id", "mode", "protocol", "bind", "target", "adapter", "localhost_scope"):
-                if key in endpoint and not isinstance(endpoint[key], str):
-                    errors.append(f"{prefix}.{key} must be a string")
-            if "enabled" in endpoint and not isinstance(endpoint["enabled"], bool):
-                errors.append(f"{prefix}.enabled must be boolean")
-            if "fragmentation" in endpoint and endpoint["fragmentation"] not in ("none", "disabled"):
-                errors.append(f"{prefix}.fragmentation has unsupported structural value")
-            if "framing" in endpoint:
-                framing = endpoint["framing"]
-                if not isinstance(framing, dict) or set(framing) - {"fixed_bytes"} or "fixed_bytes" not in framing:
-                    errors.append(f"{prefix}.framing must contain only fixed_bytes")
-                elif not isinstance(framing["fixed_bytes"], int) or isinstance(framing["fixed_bytes"], bool) or framing["fixed_bytes"] < 0:
-                    errors.append(f"{prefix}.framing.fixed_bytes must be a non-negative integer")
-
-    routes = config.get("routes")
-    if not isinstance(routes, list):
-        errors.append("routes must be an array")
-    else:
-        for index, route in enumerate(routes):
-            prefix = f"routes[{index}]"
-            if not isinstance(route, dict):
-                errors.append(f"{prefix} must be an object")
-                continue
-            allowed = {"id", "from", "to", "map", "on_overflow", "enabled", "queue"}
-            errors.extend(f"{prefix} unknown field {key}" for key in sorted(set(route) - allowed))
-            errors.extend(f"{prefix} missing field {key}" for key in sorted({"id", "from", "to", "map", "on_overflow", "queue"} - set(route)))
-            for key in ("id", "from", "to", "on_overflow"):
-                if key in route and not isinstance(route[key], str):
-                    errors.append(f"{prefix}.{key} must be a string")
-            if "enabled" in route and not isinstance(route["enabled"], bool):
-                errors.append(f"{prefix}.enabled must be boolean")
-            if not isinstance(route.get("map"), dict):
-                errors.append(f"{prefix}.map must be an object")
-            queue = route.get("queue")
-            if not isinstance(queue, dict):
-                errors.append(f"{prefix}.queue must be an object")
-            else:
-                errors.extend(f"{prefix}.queue unknown field {key}" for key in sorted(set(queue) - {"mode", "max_frames", "max_bytes", "when_full"}))
-                for key in ("mode", "when_full"):
-                    if key in queue and not isinstance(queue[key], str):
-                        errors.append(f"{prefix}.queue.{key} must be a string")
-                for key in ("max_frames", "max_bytes"):
-                    if key not in queue or not isinstance(queue[key], int) or isinstance(queue[key], bool) or queue[key] < 1:
-                        errors.append(f"{prefix}.queue.{key} must be a positive integer")
+    if "$ref" in node:
+        errors.extend(schema_errors(instance, resolve_ref(root, node["$ref"]), root, path))
+    for child in node.get("allOf", []):
+        errors.extend(schema_errors(instance, child, root, path))
+    expected = node.get("type")
+    type_ok = {
+        "object": lambda value: isinstance(value, dict),
+        "array": lambda value: isinstance(value, list),
+        "string": lambda value: isinstance(value, str),
+        "integer": lambda value: isinstance(value, int) and not isinstance(value, bool),
+        "boolean": lambda value: isinstance(value, bool),
+    }
+    if expected in type_ok and not type_ok[expected](instance):
+        return [f"{path}: expected {expected}"]
+    if "const" in node and instance != node["const"]:
+        errors.append(f"{path}: expected const {node['const']!r}")
+    if "enum" in node and instance not in node["enum"]:
+        errors.append(f"{path}: expected one of {node['enum']!r}")
+    if isinstance(instance, str) and "minLength" in node and len(instance) < node["minLength"]:
+        errors.append(f"{path}: shorter than minLength")
+    if isinstance(instance, (int, float)) and not isinstance(instance, bool) and "minimum" in node and instance < node["minimum"]:
+        errors.append(f"{path}: below minimum")
+    if isinstance(instance, dict):
+        for key in node.get("required", []):
+            if key not in instance:
+                errors.append(f"{path}: missing required property {key}")
+        properties = node.get("properties", {})
+        if node.get("additionalProperties") is False:
+            for key in instance:
+                if key not in properties:
+                    errors.append(f"{path}: unknown property {key}")
+        for key, child in properties.items():
+            if key in instance:
+                errors.extend(schema_errors(instance[key], child, root, f"{path}.{key}"))
+        additional = node.get("additionalProperties")
+        if isinstance(additional, dict):
+            for key, value in instance.items():
+                if key not in properties:
+                    errors.extend(schema_errors(value, additional, root, f"{path}.{key}"))
+    if isinstance(instance, list) and isinstance(node.get("items"), dict):
+        for index, value in enumerate(instance):
+            errors.extend(schema_errors(value, node["items"], root, f"{path}[{index}]"))
     return errors
 
 
@@ -177,8 +107,67 @@ def write_temp_config(config: dict[str, Any]) -> Path:
     return Path(handle.name)
 
 
-def run_schema_negative_cases(source: dict[str, Any]) -> int:
-    cases: list[tuple[str, dict[str, Any]]] = []
+def load_evidence_json(path: Path) -> dict[str, Any]:
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+def validate_environment_evidence() -> dict[str, Any]:
+    """Validate imported Orin/native/physical summaries and their raw files."""
+    environment_path = ROOT / "evidence" / "environment-validation.json"
+    native_path = ROOT / "evidence" / "orin-native-engine-10gbe.json"
+    physical_path = ROOT / "evidence" / "orin-physical-validation.json"
+    for path in (environment_path, native_path, physical_path):
+        if not path.is_file():
+            raise AssertionError(f"missing imported environment evidence: {path}")
+    environment = load_evidence_json(environment_path)
+    native = load_evidence_json(native_path)
+    physical = load_evidence_json(physical_path)
+    if environment.get("schema") != "DataRelay environment validation v1":
+        raise AssertionError("unexpected environment validation schema")
+    if native.get("schema") != "DataRelay Orin native Engine 10GbE validation v1":
+        raise AssertionError("unexpected native Orin evidence schema")
+    if physical.get("schema") != "DataRelay Orin physical validation v1":
+        raise AssertionError("unexpected physical Orin evidence schema")
+    if native.get("production_logic_modified") or physical.get("production_logic_modified"):
+        raise AssertionError("environment evidence must state production logic was unchanged")
+    native_build = native["native_build"]
+    if native_build.get("rc") != 0 or "aarch64" not in native_build.get("target", ""):
+        raise AssertionError("native Orin build evidence is not a successful aarch64 build")
+    cross = native["datarelay"]["cross_10gbe"]
+    if not (cross["frames_sent"] == cross["frames_received"] == cross["matched"] == 200):
+        raise AssertionError("native Orin cross-run frame counts are incomplete")
+    if cross["loss_count"] != 0 or cross["crc_bad_count"] != 0 or cross["sender_rc"] != 0 or cross["receiver_rc"] != 0:
+        raise AssertionError("native Orin cross-run has loss, CRC, or process failures")
+    if native["datarelay"]["loopback_control"].get("physical_link_claim") is not False:
+        raise AssertionError("native loopback control must not be labeled physical evidence")
+    physical_test = physical["datarelay_engine_test"]
+    timing = physical_test["timing_analysis"]
+    if physical_test["windows_engine"].get("frames_accepted") != 200:
+        raise AssertionError("physical-link Windows Engine did not accept 200 frames")
+    if not (timing["matched_frames"] == 200 and timing["loss_count"] == 0 and timing["crc_bad_count"] == 0):
+        raise AssertionError("physical-link timing evidence is incomplete")
+    if "not an Orin Engine test" not in " ".join(physical.get("limitations", [])):
+        raise AssertionError("physical evidence must state that the Engine was Windows-only")
+    if environment["orin"]["build_and_processes"].get("physical_nic_validation") != "not run":
+        raise AssertionError("environment record must preserve the blocked native-environment result")
+    raw_files = set(native.get("raw_files", [])) | set(physical.get("raw_files", []))
+    missing = sorted(path for path in raw_files if not (ROOT / path).is_file())
+    if missing:
+        raise AssertionError(f"imported environment evidence is missing raw artifacts: {missing[:3]}")
+    return {
+        "native_frames": cross["matched"],
+        "native_loss": cross["loss_count"],
+        "physical_frames": timing["matched_frames"],
+        "physical_loss": timing["loss_count"],
+        "physical_engine": "windows",
+        "orin_native_engine": True,
+        "tauri": False,
+        "raw_artifacts": len(raw_files),
+    }
+
+
+def run_schema_negative_cases(source: dict[str, Any], schema: dict[str, Any]) -> int:
+    cases = []
     missing = copy.deepcopy(source)
     del missing["project_id"]
     cases.append(("missing_required_project_id", missing))
@@ -192,8 +181,7 @@ def run_schema_negative_cases(source: dict[str, Any]) -> int:
     unknown["__m7_unknown_field"] = True
     cases.append(("unknown_root_field", unknown))
     for label, case in cases:
-        errors = schema_shape_errors(case)
-        if not errors:
+        if not schema_errors(case, schema, schema):
             raise AssertionError(f"schema-only negative case unexpectedly passed: {label}")
     return len(cases)
 
@@ -241,19 +229,27 @@ def main() -> int:
     m4_path = ROOT / "config" / "m4-three-link-sanitized.json"
     thermal = json.loads(thermal_path.read_text(encoding="utf-8"))
     m4 = json.loads(m4_path.read_text(encoding="utf-8"))
-    for example in (thermal_path, m4_path):
-        check_config(binary, example, True)
-    schema = ROOT / "config" / "datarelay.schema.json"
-    parsed_schema = json.loads(schema.read_text(encoding="utf-8"))
-    if parsed_schema.get("$schema") != "https://json-schema.org/draft/2020-12/schema":
+    schema = json.loads((ROOT / "config" / "datarelay.schema.json").read_text(encoding="utf-8"))
+    if schema.get("$schema") != "https://json-schema.org/draft/2020-12/schema":
         raise AssertionError("configuration schema must declare JSON Schema 2020-12")
-    if parsed_schema["properties"]["schema_version"].get("const") != 1:
+    if schema["properties"]["schema_version"].get("const") != 1:
         raise AssertionError("configuration schema must pin schema_version to 1")
-    if not parsed_schema.get("x-runtime-semantic-constraints"):
+    if not schema.get("x-runtime-semantic-constraints"):
         raise AssertionError("schema must document the runtime semantic layer")
-    schema_cases = run_schema_negative_cases(thermal)
+    for example in (thermal_path, m4_path):
+        if schema_errors(json.loads(example.read_text(encoding="utf-8")), schema, schema):
+            raise AssertionError(f"checked-in example violates shared schema: {example}")
+        check_config(binary, example, True)
+    schema_cases = run_schema_negative_cases(thermal, schema)
     runtime_cases = run_runtime_negative_cases(binary, thermal, m4)
-    print(f"M7_CONFIG_VALIDATED examples=2 schema_negative_cases={schema_cases} runtime_negative_cases={runtime_cases}")
+    environment = validate_environment_evidence()
+    print(
+        f"M7_CONFIG_VALIDATED examples=2 schema_negative_cases={schema_cases} "
+        f"runtime_negative_cases={runtime_cases} "
+        f"M7_ENVIRONMENT_VALIDATED native_frames={environment['native_frames']} "
+        f"physical_frames={environment['physical_frames']} raw_artifacts={environment['raw_artifacts']} "
+        f"physical_engine={environment['physical_engine']} tauri={environment['tauri']}"
+    )
     return 0
 
 

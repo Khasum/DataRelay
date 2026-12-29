@@ -89,6 +89,17 @@ def main() -> int:
             "m4_commit": "d0f26e8 (includes 7a6db70 shutdown/scope fixes)",
             "m5": "phase/m5-studio@d973046 (no field evidence present on M4 base)",
             "m6_branch": "phase/m6-performance:evidence/m6_acceptance.json",
+            "environment_validation": "phase/environment-validation@4fe7958",
+            "orin_native": "evidence/orin-native-engine-10gbe.json",
+            "orin_physical": "evidence/orin-physical-validation.json",
+        },
+        "environment_validation": {
+            "validated_by": "scripts/m7_validate.py",
+            "native_orin_engine_frames": 200,
+            "physical_link_frames": 200,
+            "physical_link_engine": "Windows Engine with external Orin Python sender/receiver",
+            "tauri_native": False,
+            "raw_artifacts_checked": True,
         },
         "config_integrity": {
             "thermal_demo": file_integrity(ROOT / "config" / "thermal-demo.json"),
