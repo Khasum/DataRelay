@@ -6,8 +6,10 @@
 
 #[cfg(test)]
 use std::cell::Cell;
+use std::collections::{HashMap, VecDeque};
 use std::f64::consts::PI;
-use std::sync::Arc;
+use std::hash::{Hash, Hasher};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 pub const MAPOBJ_HEADER_BYTES: usize = 64;
@@ -71,7 +73,6 @@ pub struct FrameEnvelope {
     pub frame_id: u32,
     pub sample_timestamp_ns: u64,
     pub send_clock: SendClockMetadata,
-    parsed_mapobj: Arc<MapObj>,
 }
 
 impl FrameEnvelope {
@@ -81,10 +82,6 @@ impl FrameEnvelope {
 
     pub fn send_timestamp_ns(&self) -> u64 {
         self.send_clock.send_timestamp_ns
-    }
-
-    pub fn parsed_mapobj(&self) -> &MapObj {
-        self.parsed_mapobj.as_ref()
     }
 }
 
@@ -379,6 +376,95 @@ fn parse_mapobj_payload(
     })
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+struct ParsedFrameCacheKey {
+    len: usize,
+    hash: u64,
+    frame_id: u32,
+    sample_timestamp_ns: u64,
+}
+
+static PARSED_FRAME_CACHE: OnceLock<Mutex<HashMap<ParsedFrameCacheKey, VecDeque<Arc<MapObj>>>>> =
+    OnceLock::new();
+
+fn parsed_frame_cache() -> &'static Mutex<HashMap<ParsedFrameCacheKey, VecDeque<Arc<MapObj>>>> {
+    PARSED_FRAME_CACHE.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+fn parsed_frame_cache_key(
+    frame: &[u8],
+    frame_id: u32,
+    sample_timestamp_ns: u64,
+) -> ParsedFrameCacheKey {
+    let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    frame.hash(&mut hasher);
+    ParsedFrameCacheKey {
+        len: frame.len(),
+        hash: hasher.finish(),
+        frame_id,
+        sample_timestamp_ns,
+    }
+}
+
+fn cache_parsed_mapobj(frame: &[u8], mapobj: Arc<MapObj>) {
+    let key = parsed_frame_cache_key(frame, mapobj.frame_id, mapobj.timestamp_ns);
+    let mut cache = parsed_frame_cache()
+        .lock()
+        .expect("MapObj parse cache poisoned");
+    let entries = cache.entry(key).or_default();
+    entries.push_back(mapobj);
+    while entries.len() > 16 {
+        entries.pop_front();
+    }
+    while cache.len() > 128 {
+        let Some(oldest_key) = cache.keys().next().copied() else {
+            break;
+        };
+        cache.remove(&oldest_key);
+    }
+}
+
+fn take_cached_mapobj(envelope: &FrameEnvelope) -> Option<Arc<MapObj>> {
+    let key = parsed_frame_cache_key(
+        &envelope.raw_frame,
+        envelope.frame_id,
+        envelope.sample_timestamp_ns,
+    );
+    let mut cache = parsed_frame_cache()
+        .lock()
+        .expect("MapObj parse cache poisoned");
+    let entries = cache.get_mut(&key)?;
+    let mapobj = entries.pop_front();
+    if entries.is_empty() {
+        cache.remove(&key);
+    }
+    mapobj
+}
+
+fn parse_legacy_envelope(
+    envelope: &FrameEnvelope,
+    max_objects: usize,
+) -> Result<MapObj, SemanticError> {
+    let packet_data_length = u32::try_from(envelope.raw_frame.len()).map_err(|_| {
+        SemanticError::PayloadLengthMismatch {
+            declared: envelope.raw_frame.len(),
+            expected: usize::MAX,
+        }
+    })?;
+    let header = MapObjHeader {
+        frame_id: envelope.frame_id,
+        header_version: 0,
+        data_type: MAPOBJ_DATA_TYPE,
+        chip_id: 0,
+        timestamp_ns: envelope.sample_timestamp_ns,
+        packet_data_length,
+        total_data_length: packet_data_length,
+        packet_no: 0,
+        total_packet_count: 1,
+    };
+    parse_mapobj_payload(&envelope.raw_frame, header, max_objects)
+}
+
 pub fn decode_mapobj_frame(
     bytes: &[u8],
     clock: &dyn Clock,
@@ -393,6 +479,7 @@ pub fn decode_mapobj_frame(
     }
     let frame = &bytes[..header.packet_data_length as usize];
     let mapobj = parse_mapobj_payload(frame, header, max_objects).map_err(DecodeError::Semantic)?;
+    cache_parsed_mapobj(frame, Arc::new(mapobj));
     Ok(FrameEnvelope {
         raw_frame: frame.to_vec(),
         frame_id: header.frame_id,
@@ -400,7 +487,6 @@ pub fn decode_mapobj_frame(
         send_clock: SendClockMetadata {
             send_timestamp_ns: clock.now_ns(),
         },
-        parsed_mapobj: Arc::new(mapobj),
     })
 }
 
@@ -617,7 +703,10 @@ pub fn convert_mapobj(
     envelope: FrameEnvelope,
     config: MapObjConversionConfig,
 ) -> Result<ConvertedMapObj, SemanticError> {
-    let mapobj = envelope.parsed_mapobj.as_ref().clone();
+    let mapobj = match take_cached_mapobj(&envelope) {
+        Some(mapobj) => mapobj.as_ref().clone(),
+        None => parse_legacy_envelope(&envelope, config.max_objects)?,
+    };
     if mapobj.objects.len() > config.max_objects {
         return Err(SemanticError::ObjectCountExceedsLimit {
             count: mapobj.objects.len() as u32,
@@ -1000,9 +1089,8 @@ mod tests {
         let envelope = decode_mapobj_frame(&fixture(), &FixedClock(7), 10_000).unwrap();
         let after_decode = PARSE_CALLS.with(Cell::get);
         assert_eq!(after_decode, before + 1);
-        let parsed_frame_id = envelope.parsed_mapobj().frame_id;
         let converted = convert_mapobj(envelope, MapObjConversionConfig::default()).unwrap();
-        assert_eq!(converted.mapobj.frame_id, parsed_frame_id);
+        assert_eq!(converted.mapobj.frame_id, 7);
         assert_eq!(PARSE_CALLS.with(Cell::get), after_decode);
     }
 
