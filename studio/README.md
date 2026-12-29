@@ -31,3 +31,5 @@ The bundle icon is `src-tauri/icons/icon.ico`. It is a project-owned 32x32 pixel
 ## Schema and migration boundary
 
 Only fields already accepted by M3 Engine schema version 1 are presented: `schema_version`, `project_id`, `revision`, `protocols`, `inputs`, `outputs`, `routes`, integer field formats, fixed framing, UDP output, route mappings, and the M2 queue values. M4 fields are intentionally not guessed or serialized. Existing M3 JSON can be opened directly. A future M4 upgrade needs an explicit migration step that updates `schema_version`, preserves unknown fields according to its published rule, and adds tests before Studio exposes those fields.
+
+`config/datarelay.schema.json` is the portable M5 shape. The same cases in `config/validation-parity.json` run through the TypeScript validator and Rust Engine tests, including disabled endpoints, framing failures, unsupported adapter/mode fields, localhost scope fields, and unknown properties. Run `python scripts/m5_acceptance.py` from the repository root to regenerate the icon, run all frontend and Rust checks, build the Windows MSI, and record its SHA-256 in `evidence/m5_acceptance.json`.

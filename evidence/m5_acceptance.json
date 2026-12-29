@@ -1,54 +1,103 @@
 {
   "milestone": "M5 Studio",
-  "branch": "phase/m5-studio",
-  "base": "phase/m3-mapobj-adapter",
-  "baseline_commit": "d973046f6259547997f8b937f9c13920c653142b",
-  "previous_commit": "015c39dc28e47a5448d3ec0fae97b5fa29b6561c",
-  "icon_sha256": "24CEF8FB170885D501082C0917AED6344C63334C844ECABF76DB76087F013E1B",
-  "status": "implementation recorded; PR remains OPEN and is not merged",
-  "msi_packaging": {
-    "command": "npm run tauri build -- --bundles msi",
-    "exit_code": 0,
-    "artifact": "studio/src-tauri/target/release/bundle/msi/DataRelay Studio_0.1.0_x64_en-US.msi",
-    "size_bytes": 2920448,
-    "sha256": "ADE0739A174758A5B3A5589DE12FD3DB68831D5BB0AE7A4B19A06E3CB0769A1F",
-    "application_binary": "studio/src-tauri/target/release/datarelay-studio.exe",
-    "application_binary_size_bytes": 8838656,
-    "application_binary_sha256": "6DE59E13F2E6CE432E733334FC4C63D975A5A3CC330D5F4D0BEE6F82F23A85CF",
-    "wix": "Tauri downloaded and verified wix3141rtm/wix314-binaries.zip, then candle and light completed"
+  "branch": "fix/pr5-principles",
+  "started": "2026-12-29T05:39:57.650283+00:00",
+  "finished": "2026-12-29T05:40:43.226656+00:00",
+  "icon": {
+    "path": "studio\\src-tauri\\icons\\icon.ico",
+    "bytes": 4286,
+    "sha256": "24CEF8FB170885D501082C0917AED6344C63334C844ECABF76DB76087F013E1B",
+    "deterministic": true
   },
-  "scope": {
-    "desktop": "Tauri 2 + Vue 3 + TypeScript under studio/",
-    "config_model": "existing DataRelay schema_version 1 only",
-    "crud": ["read", "display", "edit", "add", "delete inputs", "add", "delete outputs", "protocol fields", "routes and queue"],
-    "validation": "frontend schema checks before save, Rust command delegates to datarelay-engine::validate_config and supports check-config",
-    "preview": ["PC/Orin localhost scope explanation", "IP and port", "queue strategy", "format documentation", "protocol struct preview"]
+  "msi": {
+    "path": "studio\\src-tauri\\target\\release\\bundle\\msi\\DataRelay Studio_0.1.0_x64_en-US.msi",
+    "bytes": 2920448,
+    "sha256": "524C8FF1281AEA051024F5FB4D665DC4F4D031C82C8DB9881EB394236B3423AE"
   },
   "commands": [
-    { "command": "git fetch origin phase/m3-mapobj-adapter", "result": "passed" },
-    { "command": "git switch -C phase/m5-studio d973046", "result": "passed; HEAD d973046 before implementation" },
-    { "command": "npm run build", "exit_code": 0, "result": "passed before packaging; Vite production bundle generated" },
-    { "command": "npm run tauri build -- --bundles msi", "exit_code": 0, "result": "passed; Tauri release binary and x64 MSI created" },
-    { "command": "Get-FileHash studio/src-tauri/target/release/bundle/msi/DataRelay Studio_0.1.0_x64_en-US.msi -Algorithm SHA256", "exit_code": 0, "result": "recorded 2920448 bytes and ADE0739A174758A5B3A5589DE12FD3DB68831D5BB0AE7A4B19A06E3CB0769A1F" },
-    { "command": "python studio/scripts/generate_icon.py", "exit_code": 0, "result": "passed; deterministic 32x32 BGRA icon written" },
-    { "command": "python ICO header/size parser", "result": "passed; ICO 0/1/1, 32x32, 32-bit, 4286 bytes" },
-    { "command": "npm install --ignore-scripts", "result": "passed; package-lock.json generated; npm audit reported 9 vulnerabilities (6 moderate, 3 critical)" },
-    { "command": "npm test", "exit_code": 0, "result": "passed; 1 file, 4 tests" },
-    { "command": "npm run typecheck", "exit_code": 0, "result": "passed" },
-    { "command": "npm run build", "exit_code": 0, "result": "passed; Vite production bundle generated" },
-    { "command": "npm run lint", "exit_code": 0, "result": "passed after ignoring dist, adding TypeScript/Vue parser and browser globals" },
-    { "command": "rustup component add rustfmt clippy", "exit_code": 0, "result": "passed; installed missing Windows toolchain components" },
-    { "command": "cargo fmt --manifest-path studio/src-tauri/Cargo.toml -- --check", "exit_code": 1, "result": "initial run uncovered missing rustfmt component" },
-    { "command": "cargo fmt --manifest-path studio/src-tauri/Cargo.toml", "exit_code": 0, "result": "formatted studio backend" },
-    { "command": "cargo fmt --manifest-path studio/src-tauri/Cargo.toml -- --check", "exit_code": 0, "result": "passed" },
-    { "command": "cargo clippy --manifest-path studio/src-tauri/Cargo.toml --all-targets -- -D warnings", "exit_code": 1, "result": "initial run uncovered missing clippy component" },
-    { "command": "cargo clippy --manifest-path studio/src-tauri/Cargo.toml --all-targets -- -D warnings", "exit_code": 0, "result": "passed" },
-    { "command": "cargo check --manifest-path studio/src-tauri/Cargo.toml", "exit_code": 0, "result": "passed on Windows" },
-    { "command": "cargo test --workspace", "exit_code": 0, "result": "passed; 28 engine tests passed" }
+    {
+      "command": "C:\\Users\\HK\\miniconda3\\python.exe C:\\Users\\HK\\orca\\workspaces\\DataRelay\\trevally-pr5-fix\\studio\\scripts\\generate_icon.py",
+      "cwd": ".",
+      "exit_code": 0
+    },
+    {
+      "command": "C:\\Users\\HK\\miniconda3\\python.exe C:\\Users\\HK\\orca\\workspaces\\DataRelay\\trevally-pr5-fix\\studio\\scripts\\generate_icon.py",
+      "cwd": ".",
+      "exit_code": 0
+    },
+    {
+      "command": "npm test -- --run",
+      "cwd": "studio",
+      "exit_code": 0
+    },
+    {
+      "command": "npm run typecheck",
+      "cwd": "studio",
+      "exit_code": 0
+    },
+    {
+      "command": "npm run build",
+      "cwd": "studio",
+      "exit_code": 0
+    },
+    {
+      "command": "npm run lint",
+      "cwd": "studio",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo fmt --all -- --check",
+      "cwd": ".",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo fmt --manifest-path studio/src-tauri/Cargo.toml -- --check",
+      "cwd": ".",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo clippy --workspace --all-targets -- -D warnings",
+      "cwd": ".",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo clippy --manifest-path studio/src-tauri/Cargo.toml --all-targets -- -D warnings",
+      "cwd": ".",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo test --workspace",
+      "cwd": ".",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo test --manifest-path studio/src-tauri/Cargo.toml",
+      "cwd": ".",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo build --workspace",
+      "cwd": ".",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo build --manifest-path studio/src-tauri/Cargo.toml",
+      "cwd": ".",
+      "exit_code": 0
+    },
+    {
+      "command": "npm run tauri build -- --bundles msi",
+      "cwd": "studio",
+      "exit_code": 0
+    },
+    {
+      "command": "git diff --check",
+      "cwd": ".",
+      "exit_code": 0
+    }
   ],
-  "platform_boundary": {
-    "tested": "Windows host Tauri cargo check, fmt, clippy, workspace tests, and frontend tests/typecheck/build/lint",
-    "not_tested": ["Tauri desktop runtime", "Windows MSI bundle", "Linux x86-64 runtime/bundle", "Orin/ARM"],
-    "reason": "cargo check validates compilation only; no runtime or packaging result is inferred for untested platforms"
-  }
+  "limitations": [
+    "MSI acceptance verifies deterministic packaging and a non-empty artifact hash; installer execution and WebView2 launch remain outside this headless check.",
+    "Linux packaging and Orin/ARM runtime remain untested on this Windows job."
+  ]
 }

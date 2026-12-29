@@ -1,6 +1,104 @@
 import type { Input, Output, Protocol, RelayConfig, Route } from './types'
 import { INTEGER_TYPES } from './types'
 
+type JsonObject = Record<string, unknown>
+
+const ROOT_KEYS = ['schema_version', 'project_id', 'revision', 'protocols', 'inputs', 'outputs', 'routes'] as const
+const PROTOCOL_KEYS = ['id', 'bytes', 'fields'] as const
+const FIELD_KEYS = ['name', 'type', 'offset'] as const
+const INPUT_KEYS = ['id', 'mode', 'bind', 'framing', 'protocol', 'enabled', 'fragmentation'] as const
+const OUTPUT_KEYS = ['id', 'mode', 'target', 'protocol', 'enabled'] as const
+const ROUTE_KEYS = ['id', 'from', 'to', 'map', 'on_overflow', 'queue', 'enabled'] as const
+const QUEUE_KEYS = ['mode', 'max_frames', 'max_bytes', 'when_full'] as const
+const MAPPING_KEYS = ['field', 'multiply', 'add'] as const
+
+function isObject(value: unknown): value is JsonObject {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function unknownFields(value: JsonObject, allowed: readonly string[], path: string, errors: string[]) {
+  for (const key of Object.keys(value)) if (!allowed.includes(key)) errors.push(`${path}.${key}: unknown field`)
+}
+
+function requiredString(value: JsonObject, key: string, path: string, errors: string[]) {
+  if (typeof value[key] !== 'string' || !value[key].trim()) errors.push(`${path}.${key}: must be a non-empty string`)
+}
+
+function requiredInteger(value: JsonObject, key: string, path: string, errors: string[], minimum: number) {
+  if (typeof value[key] !== 'number' || !Number.isInteger(value[key]) || value[key] < minimum) errors.push(`${path}.${key}: must be an integer >= ${minimum}`)
+}
+
+function optionalBoolean(value: JsonObject, key: string, path: string, errors: string[]) {
+  if (key in value && typeof value[key] !== 'boolean') errors.push(`${path}.${key}: must be boolean`)
+}
+
+function structuralErrors(value: unknown): string[] {
+  const errors: string[] = []
+  if (!isObject(value)) return ['config: must be an object']
+  unknownFields(value, ROOT_KEYS, 'config', errors)
+  for (const key of ROOT_KEYS) if (!(key in value)) errors.push(`config.${key}: is required`)
+  if (value.schema_version !== 1) errors.push('schema_version: unsupported value, expected 1')
+  requiredString(value, 'project_id', 'config', errors)
+  requiredInteger(value, 'revision', 'config', errors, 0)
+  for (const collection of ['protocols', 'inputs', 'outputs', 'routes'] as const) {
+    if (!Array.isArray(value[collection])) { errors.push(`${collection}: must be an array`); continue }
+    value[collection].forEach((item, index) => {
+      const path = `${collection}[${index}]`
+      if (!isObject(item)) { errors.push(`${path}: must be an object`); return }
+      if (collection === 'protocols') {
+        unknownFields(item, PROTOCOL_KEYS, path, errors)
+        requiredString(item, 'id', path, errors)
+        requiredInteger(item, 'bytes', path, errors, 1)
+        if (!Array.isArray(item.fields)) { errors.push(`${path}.fields: must be an array`); return }
+        item.fields.forEach((field, fieldIndex) => {
+          const fieldPath = `${path}.fields[${fieldIndex}]`
+          if (!isObject(field)) { errors.push(`${fieldPath}: must be an object`); return }
+          unknownFields(field, FIELD_KEYS, fieldPath, errors)
+          requiredString(field, 'name', fieldPath, errors)
+          requiredString(field, 'type', fieldPath, errors)
+          requiredInteger(field, 'offset', fieldPath, errors, 0)
+        })
+      } else if (collection === 'inputs') {
+        validateEndpointShape(item, path, INPUT_KEYS, 'bind', errors)
+        if (!isObject(item.framing)) errors.push(`${path}.framing: must be an object`)
+        else {
+          unknownFields(item.framing, ['fixed_bytes'], `${path}.framing`, errors)
+          requiredInteger(item.framing, 'fixed_bytes', `${path}.framing`, errors, 0)
+        }
+        if ('fragmentation' in item && item.fragmentation !== 'none' && item.fragmentation !== 'disabled') errors.push(`${path}.fragmentation: unsupported value`)
+      } else if (collection === 'outputs') {
+        validateEndpointShape(item, path, OUTPUT_KEYS, 'target', errors)
+      } else {
+        unknownFields(item, ROUTE_KEYS, path, errors)
+        for (const key of ['id', 'from', 'to', 'on_overflow'] as const) requiredString(item, key, path, errors)
+        if (!isObject(item.map)) errors.push(`${path}.map: must be an object`)
+        else for (const [name, mapping] of Object.entries(item.map)) {
+          const mappingPath = `${path}.map.${name}`
+          if (!isObject(mapping)) { errors.push(`${mappingPath}: must be an object`); continue }
+          unknownFields(mapping, MAPPING_KEYS, mappingPath, errors)
+          requiredString(mapping, 'field', mappingPath, errors)
+          for (const key of ['multiply', 'add'] as const) if (key in mapping && (typeof mapping[key] !== 'number' || !Number.isInteger(mapping[key]))) errors.push(`${mappingPath}.${key}: must be an integer`)
+        }
+        if (!isObject(item.queue)) errors.push(`${path}.queue: must be an object`)
+        else {
+          unknownFields(item.queue, QUEUE_KEYS, `${path}.queue`, errors)
+          requiredString(item.queue, 'mode', `${path}.queue`, errors)
+          requiredInteger(item.queue, 'max_frames', `${path}.queue`, errors, 1)
+          requiredInteger(item.queue, 'max_bytes', `${path}.queue`, errors, 1)
+          requiredString(item.queue, 'when_full', `${path}.queue`, errors)
+        }
+      }
+    })
+  }
+  return errors
+}
+
+function validateEndpointShape(value: JsonObject, path: string, allowed: readonly string[], addressKey: 'bind' | 'target', errors: string[]) {
+  unknownFields(value, allowed, path, errors)
+  for (const key of ['id', 'mode', addressKey, 'protocol']) requiredString(value, key, path, errors)
+  optionalBoolean(value, 'enabled', path, errors)
+}
+
 function socketError(path: string, value: string): string | undefined {
   const match = /^(?:[\w.-]+|\[[0-9a-fA-F:]+\]):(\d+)$/.exec(value.trim())
   if (!match) return `${path}: invalid socket address`
@@ -80,7 +178,10 @@ function validateRoute(route: Route, index: number, config: RelayConfig, ids: Se
   for (const field of outputProtocol.fields) if (!route.map[field.name]) errors.push(`${path}.map: missing output field '${field.name}'`)
 }
 
-export function validateConfig(config: RelayConfig): string[] {
+export function validateConfig(input: unknown): string[] {
+  const structural = structuralErrors(input)
+  if (structural.length) return structural
+  const config = input as RelayConfig
   const errors: string[] = []
   if (config.schema_version !== 1) errors.push(`schema_version: unsupported ${config.schema_version}, expected 1`)
   if (!config.project_id.trim()) errors.push('project_id: must not be empty')
