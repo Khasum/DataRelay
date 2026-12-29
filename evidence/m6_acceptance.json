@@ -1,19 +1,19 @@
 {
   "schema_version": 2,
-  "started": "2026-12-29T06:29:09.342151+00:00",
-  "finished": "2026-12-29T06:29:15.081034+00:00",
+  "started": "2026-12-29T06:45:11.748932+00:00",
+  "finished": "2026-12-29T06:45:18.088740+00:00",
   "branch": "phase/m6-performance",
   "branch_base": "origin/phase/m3-mapobj-adapter@c7d5f23",
-  "head": "3a3cd91a5158b9a2f22f8953daae63fffea49079",
+  "head": "cfda3b9fb69f5f640e53075afebd4e437640f25b",
   "fingerprint": {
-    "source_commit": "b55dc82699eef0460125f1cccb00a8229e40cc94",
+    "source_commit": "cfda3b9fb69f5f640e53075afebd4e437640f25b",
     "source_files": {
       "Cargo.lock": "79773f27f111e42293c7f58eae9c0bf3217e8cbc079bcc9349546c39d05e0f21",
       "tools/Cargo.toml": "b0b6e8c8c658d7e442a2fe11a3418fca108afc10356e47f3ef9fc9270838c757",
       "tools/src/bin/m6_benchmark.rs": "e81a13c7bd180174419e1d309b11aec8c5b4e2ce46145e42e112138b2991a038",
       "scripts/m6_acceptance.py": "2f12cd2c5a4932a1e1049e05f91e075845e1802de4d3aca142ac5ef9489f261e"
     },
-    "sha256": "22316fab4ec72e06452170578f991bca48f6ba241de84cccf8d561d0e0e8ebf0"
+    "sha256": "4242b1818f1b46633c277220b6bfb891e72f26a569db17b2f8b3c6aa9facd58e"
   },
   "platform": {
     "system": "Windows",
@@ -48,7 +48,7 @@
       ],
       "returncode": 0,
       "stdout_tail": "",
-      "stderr_tail": "    Checking datarelay-engine v0.1.0 (C:\\Users\\HK\\orca\\workspaces\\DataRelay\\pinniped\\engine)\n    Checking datarelay-tools v0.1.0 (C:\\Users\\HK\\orca\\workspaces\\DataRelay\\pinniped\\tools)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.41s\n"
+      "stderr_tail": "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s\n"
     },
     {
       "command": [
@@ -57,8 +57,8 @@
         "--workspace"
       ],
       "returncode": 0,
-      "stdout_tail": "\nrunning 41 tests\ntest mapobj::tests::orientation_near_negative_zero_normalizes_to_35999 ... ok\ntest mapobj::tests::filtering_limit_and_zero_fill_are_explicit ... ok\ntest mapobj::tests::crc_mismatch_is_a_bad_header ... ok\ntest mapobj::tests::legacy_public_event_enum_remains_exhaustive_for_two_variants ... ok\ntest mapobj::tests::packet_no_mismatch_is_a_bad_header ... ok\ntest mapobj::tests::bad_header_is_connection_fatal ... ok\ntest mapobj::tests::legacy_push_signature_returns_result_and_header_err ... ok\ntest mapobj::tests::decode_then_convert_uses_one_parse_result ... ok\ntest mapobj::tests::length_mismatch_is_a_bad_header ... ok\ntest tests::backpressure_is_rejected_instead_of_dropping ... ok\ntest tests::duplicate_listener_endpoint_is_rejected ... ok\ntest mapobj::tests::fixture_header_and_segmented_decode ... ok\ntest tests::chunks_wait_and_contiguous ... ok\ntest tests::bogus_localhost_scope_is_rejected ... ok\ntest tests::golden_positive_and_negative ... ok\ntest mapobj::tests::total_packet_count_mismatch_is_a_bad_header ... ok\ntest tests::fifo_remains_bounded_by_frames_and_bytes ... ok\ntest tests::invalid_config_path_error ... ok\ntest mapobj::tests::segmented_valid_bad_header_then_following_frame_reports_prior_events_and_closes ... ok\ntest mapobj::tests::semantic_invalid_frame_is_dropped_and_next_frame_is_decoded ... ok\ntest tests::latest_only_is_one_frame_with_variable_lengths_and_strict_bytes ... ok\ntest tests::latest_only_replaces_at_max_bytes_boundary ... ok\ntest tests::localhost_scope_allows_wsl2_and_rejects_engine_host ... ok\ntest tests::mapobj_deployment_schema_validates_and_exposes_scopes ... ok\ntest tests::mapobj_route_rejects_fifo_queue ... ok\ntest tests::overflow_rejected ... ok\ntest tests::route_localhost_scopes_must_match ... ok\ntest tests::udp_fragmentation_is_explicitly_rejected ... ok\ntest tests::tcp_and_mapobj_same_bind_are_conflicting_endpoints ... ok\ntest tests::socket_address_constraints_reject_hostnames_and_invalid_ports ... ok\ntest tests::single_active_tcp_policy_is_valid_and_udp_rejects_it ... ok\ntest tests::mapobj_framing_must_be_header_derived_and_adapter_explicit ... ok\ntest tests::udp_fixed_bytes_respects_datagram_limit ... ok\ntest tests::shared_typescript_runtime_validation_fixtures_stay_in_parity ... ok\ntest mapobj::tests::failed_send_discards_unsent_counter_group ... ok\ntest mapobj::tests::rust_packetizer_matches_all_frozen_datagrams_byte_for_byte ... ok\ntest mapobj::tests::two_runtime_routes_keep_packet_counters_isolated ... ok\ntest mapobj::tests::real_tcp_udp_loopback_fragment_send_and_timing ... ok\ntest mapobj::tests::latest_only_keeps_newest_unstarted_frame_after_send_failure ... ok\ntest mapobj::tests::packetizer_fragment_boundaries_are_exact ... ok\ntest mapobj::tests::packetizer_has_route_local_counters_and_golden_sizes ... ok\n\ntest result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 1 test\ntest legacy_frame_envelope_literal_and_destructure_compile ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
-      "stderr_tail": "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s\n     Running unittests src\\lib.rs (target\\debug\\build\\datarelay-engine/5c211309169d4d4e\\out\\datarelay_engine-5c211309169d4d4e.exe)\n     Running unittests src\\main.rs (target\\debug\\build\\datarelay-engine/d991158118e47645\\out\\datarelay_engine-d991158118e47645.exe)\n     Running unittests src\\bin\\m2-bench.rs (target\\debug\\build\\datarelay-engine/d04059f98bcd765c\\out\\m2_bench-d04059f98bcd765c.exe)\n     Running tests\\mapobj_frame_envelope_compat.rs (target\\debug\\build\\datarelay-engine/907463dbe650a1b3\\out\\mapobj_frame_envelope_compat-907463dbe650a1b3.exe)\n     Running unittests src\\bin\\m6_benchmark.rs (target\\debug\\build\\datarelay-tools/b89210dbf99b172b\\out\\m6_benchmark-b89210dbf99b172b.exe)\n     Running unittests src\\bin\\relay-recv.rs (target\\debug\\build\\datarelay-tools/7e0ef2f95999b3ed\\out\\relay_recv-7e0ef2f95999b3ed.exe)\n     Running unittests src\\bin\\relay-send.rs (target\\debug\\build\\datarelay-tools/41b68e44ef93fe92\\out\\relay_send-41b68e44ef93fe92.exe)\n   Doc-tests datarelay_engine\n"
+      "stdout_tail": "\nrunning 41 tests\ntest mapobj::tests::crc_mismatch_is_a_bad_header ... ok\ntest mapobj::tests::decode_then_convert_uses_one_parse_result ... ok\ntest mapobj::tests::fixture_header_and_segmented_decode ... ok\ntest mapobj::tests::orientation_near_negative_zero_normalizes_to_35999 ... ok\ntest mapobj::tests::filtering_limit_and_zero_fill_are_explicit ... ok\ntest mapobj::tests::total_packet_count_mismatch_is_a_bad_header ... ok\ntest mapobj::tests::packet_no_mismatch_is_a_bad_header ... ok\ntest tests::chunks_wait_and_contiguous ... ok\ntest tests::duplicate_listener_endpoint_is_rejected ... ok\ntest mapobj::tests::length_mismatch_is_a_bad_header ... ok\ntest tests::bogus_localhost_scope_is_rejected ... ok\ntest mapobj::tests::bad_header_is_connection_fatal ... ok\ntest mapobj::tests::legacy_push_signature_returns_result_and_header_err ... ok\ntest tests::backpressure_is_rejected_instead_of_dropping ... ok\ntest mapobj::tests::legacy_public_event_enum_remains_exhaustive_for_two_variants ... ok\ntest tests::golden_positive_and_negative ... ok\ntest tests::latest_only_is_one_frame_with_variable_lengths_and_strict_bytes ... ok\ntest tests::invalid_config_path_error ... ok\ntest tests::fifo_remains_bounded_by_frames_and_bytes ... ok\ntest tests::latest_only_replaces_at_max_bytes_boundary ... ok\ntest mapobj::tests::semantic_invalid_frame_is_dropped_and_next_frame_is_decoded ... ok\ntest tests::localhost_scope_allows_wsl2_and_rejects_engine_host ... ok\ntest tests::mapobj_deployment_schema_validates_and_exposes_scopes ... ok\ntest tests::overflow_rejected ... ok\ntest tests::mapobj_route_rejects_fifo_queue ... ok\ntest tests::mapobj_framing_must_be_header_derived_and_adapter_explicit ... ok\ntest tests::udp_fragmentation_is_explicitly_rejected ... ok\ntest tests::single_active_tcp_policy_is_valid_and_udp_rejects_it ... ok\ntest mapobj::tests::segmented_valid_bad_header_then_following_frame_reports_prior_events_and_closes ... ok\ntest tests::socket_address_constraints_reject_hostnames_and_invalid_ports ... ok\ntest tests::udp_fixed_bytes_respects_datagram_limit ... ok\ntest tests::tcp_and_mapobj_same_bind_are_conflicting_endpoints ... ok\ntest tests::route_localhost_scopes_must_match ... ok\ntest tests::shared_typescript_runtime_validation_fixtures_stay_in_parity ... ok\ntest mapobj::tests::failed_send_discards_unsent_counter_group ... ok\ntest mapobj::tests::rust_packetizer_matches_all_frozen_datagrams_byte_for_byte ... ok\ntest mapobj::tests::two_runtime_routes_keep_packet_counters_isolated ... ok\ntest mapobj::tests::latest_only_keeps_newest_unstarted_frame_after_send_failure ... ok\ntest mapobj::tests::real_tcp_udp_loopback_fragment_send_and_timing ... ok\ntest mapobj::tests::packetizer_has_route_local_counters_and_golden_sizes ... ok\ntest mapobj::tests::packetizer_fragment_boundaries_are_exact ... ok\n\ntest result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 1 test\ntest legacy_frame_envelope_literal_and_destructure_compile ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+      "stderr_tail": "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s\n     Running unittests src\\lib.rs (target\\debug\\build\\datarelay-engine/5c211309169d4d4e\\out\\datarelay_engine-5c211309169d4d4e.exe)\n     Running unittests src\\main.rs (target\\debug\\build\\datarelay-engine/d991158118e47645\\out\\datarelay_engine-d991158118e47645.exe)\n     Running unittests src\\bin\\m2-bench.rs (target\\debug\\build\\datarelay-engine/d04059f98bcd765c\\out\\m2_bench-d04059f98bcd765c.exe)\n     Running tests\\mapobj_frame_envelope_compat.rs (target\\debug\\build\\datarelay-engine/907463dbe650a1b3\\out\\mapobj_frame_envelope_compat-907463dbe650a1b3.exe)\n     Running unittests src\\bin\\m6_benchmark.rs (target\\debug\\build\\datarelay-tools/b89210dbf99b172b\\out\\m6_benchmark-b89210dbf99b172b.exe)\n     Running unittests src\\bin\\relay-recv.rs (target\\debug\\build\\datarelay-tools/7e0ef2f95999b3ed\\out\\relay_recv-7e0ef2f95999b3ed.exe)\n     Running unittests src\\bin\\relay-send.rs (target\\debug\\build\\datarelay-tools/41b68e44ef93fe92\\out\\relay_send-41b68e44ef93fe92.exe)\n   Doc-tests datarelay_engine\n"
     },
     {
       "command": [
@@ -69,7 +69,7 @@
       ],
       "returncode": 0,
       "stdout_tail": "",
-      "stderr_tail": "    Finished `release` profile [optimized] target(s) in 0.08s\n"
+      "stderr_tail": "    Finished `release` profile [optimized] target(s) in 0.06s\n"
     },
     {
       "command": [
@@ -94,7 +94,7 @@
         "m6_benchmark"
       ],
       "returncode": 0,
-      "stdout_tail": "{\"architecture\":\"x86_64\",\"benchmarks\":{\"m2_generic_routes\":{\"checksum\":5535000,\"cpu\":{\"process_cpu_ms\":46.875,\"utilization_percent_of_one_core\":95.5573721365915},\"elapsed_ms\":49.054300000000005,\"frame_latency_scope\":\"all routes for one input frame\",\"frequency_hz\":60,\"latency_ns\":{\"max\":102600,\"p50\":400,\"p99\":700},\"memory\":{\"working_set_delta_bytes\":983040,\"working_set_end_bytes\":5783552,\"working_set_start_bytes\":4800512},\"operations\":360000,\"payload_bytes\":16,\"routes\":3,\"throughput_per_second\":7338806.180090226},\"m3_mapobj_packetizer_helper\":{\"checksum\":22032000,\"cpu\":{\"process_cpu_ms\":375.0,\"utilization_percent_of_one_core\":94.31738983791746},\"elapsed_ms\":397.5937,\"fragment_payload_bytes\":1400,\"fragments_per_frame\":36,\"frame_latency_scope\":\"decode + convert + helper packetize/send for all routes\",\"frequency_hz\":60,\"latency_ns\":{\"max\":541700,\"p50\":331700,\"p99\":475100},\"memory\":{\"working_set_delta_bytes\":-1724416,\"working_set_end_bytes\":5038080,\"working_set_start_bytes\":6762496},\"operations\":3600,\"packets\":129600,\"payload_bytes\":49164,\"routes\":3,\"throughput_per_second\":9054.469424440076}},\"bug_to_test\":[{\"bug\":\"latest-only replaces an in-flight frame\",\"test\":\"slow_consumer_latest_only\"},{\"bug\":\"send failure leaks the packet counter\",\"test\":\"send_failure\"},{\"bug\":\"fragment interruption advances an incomplete counter group\",\"test\":\"fragmentation_interruption\"},{\"bug\":\"duplicate listener endpoint is accepted\",\"test\":\"duplicate_port\"},{\"bug\":\"exit leaves a listener that cannot be rebound\",\"test\":\"exit_rebind\"},{\"bug\":\"loopback UDP drops or fails datagrams\",\"test\":\"socket_udp_loopback\"},{\"bug\":\"Tokio queue lock or wakeup loses frames\",\"test\":\"tokio_queue_lock_wakeup\"}],\"fault_injection\":{\"duplicate_port\":{\"passed\":true,\"validation_rejected\":true},\"exit_rebind\":{\"passed\":true,\"rebind_after_drop\":true},\"fragmentation_interruption\":{\"callback_calls\":6,\"counter_after_failure\":5,\"passed\":true},\"send_failure\":{\"callback_calls\":1,\"counter_after_failure\":0,\"passed\":true},\"slow_consumer_latest_only\":{\"expected\":\"frame 103 replaces frame 102 while frame 101 is in flight\",\"passed\":true,\"pending_frame_id\":103}},\"fixed_inputs\":{\"frequency_hz\":60,\"m2_frames\":120000,\"m2_payload_bytes\":16,\"m3_fragment_payload_bytes\":1400,\"m3_frames\":1200,\"m3_payload_bytes\":49164,\"queue_frames_per_route\":1200,\"routes\":3,\"socket_udp_datagrams\":3600,\"stdout_policy\":\"single JSON line after the timed region\"},\"harness\":\"m6_benchmark\",\"harness_elapsed_ms\":467.0262,\"passed\":true,\"platform\":\"windows\",\"schema_version\":1,\"transport_and_queue\":{\"socket_udp_loopback\":{\"cpu\":{\"process_cpu_ms\":31.25,\"utilization_percent_of_one_core\":203.88590218696177},\"dropped_datagrams\":0,\"elapsed_ms\":15.3272,\"expected_datagrams\":3600,\"latency_ns\":{\"max\":91900,\"p50\":5900,\"p99\":18300},\"memory\":{\"working_set_delta_bytes\":110592,\"working_set_end_bytes\":6574080,\"working_set_start_bytes\":6463488},\"operations\":3600,\"passed\":true,\"payload_bytes\":16,\"receive_failures\":0,\"received_datagrams\":3600,\"send_failures\":0,\"sent_datagrams\":3600,\"throughput_per_second\":234876.55931937994,\"transport\":\"tokio UDP loopback\"},\"tokio_queue_lock_wakeup\":{\"cpu\":{\"process_cpu_ms\":78.125,\"utilization_percent_of_one_core\":11281.58844765343},\"elapsed_ms\":0.6925,\"frames_per_route\":1200,\"latency_ns\":{\"max\":128700,\"p50\":61500,\"p99\":102100},\"lock_acquisitions_per_frame\":1,\"memory\":{\"working_set_delta_bytes\":98304,\"working_set_end_bytes\":6701056,\"working_set_start_bytes\":6602752},\"operations\":3600,\"passed\":true,\"payload_bytes\":16,\"routes\":3,\"throughput_per_second\":5198555.956678701,\"transport\":\"tokio Mutex<VecDeque> + Notify route-local probe\",\"wakeup\":\"Notify::notify_one\"}},\"uncovered\":[\"No external site network, MTU, packet loss, peer ACK, or wire-level pacing was measured.\",\"The timed M2 path calls transform directly and excludes Tokio FrameQueue lock/wakeup and stdout flush costs.\",\"The Tokio queue probe uses the same Mutex + Notify primitives with route-local queues, but production FrameQueue remains private and is not directly instrumented.\",\"The UDP path is loopback only and does not represent an external network or MTU/loss/peer ACK behavior.\"]}\n",
+      "stdout_tail": "{\"architecture\":\"x86_64\",\"benchmarks\":{\"m2_generic_routes\":{\"checksum\":5535000,\"cpu\":{\"process_cpu_ms\":46.875,\"utilization_percent_of_one_core\":101.72945499054866},\"elapsed_ms\":46.0781,\"frame_latency_scope\":\"all routes for one input frame\",\"frequency_hz\":60,\"latency_ns\":{\"max\":69400,\"p50\":400,\"p99\":600},\"memory\":{\"working_set_delta_bytes\":983040,\"working_set_end_bytes\":5779456,\"working_set_start_bytes\":4796416},\"operations\":360000,\"payload_bytes\":16,\"routes\":3,\"throughput_per_second\":7812822.143274137},\"m3_mapobj_packetizer_helper\":{\"checksum\":22032000,\"cpu\":{\"process_cpu_ms\":375.0,\"utilization_percent_of_one_core\":96.01378911633773},\"elapsed_ms\":390.5689,\"fragment_payload_bytes\":1400,\"fragments_per_frame\":36,\"frame_latency_scope\":\"decode + convert + helper packetize/send for all routes\",\"frequency_hz\":60,\"latency_ns\":{\"max\":598100,\"p50\":330000,\"p99\":471600},\"memory\":{\"working_set_delta_bytes\":-1724416,\"working_set_end_bytes\":5033984,\"working_set_start_bytes\":6758400},\"operations\":3600,\"packets\":129600,\"payload_bytes\":49164,\"routes\":3,\"throughput_per_second\":9217.323755168421}},\"bug_to_test\":[{\"bug\":\"latest-only replaces an in-flight frame\",\"test\":\"slow_consumer_latest_only\"},{\"bug\":\"send failure leaks the packet counter\",\"test\":\"send_failure\"},{\"bug\":\"fragment interruption advances an incomplete counter group\",\"test\":\"fragmentation_interruption\"},{\"bug\":\"duplicate listener endpoint is accepted\",\"test\":\"duplicate_port\"},{\"bug\":\"exit leaves a listener that cannot be rebound\",\"test\":\"exit_rebind\"},{\"bug\":\"loopback UDP drops or fails datagrams\",\"test\":\"socket_udp_loopback\"},{\"bug\":\"Tokio queue lock or wakeup loses frames\",\"test\":\"tokio_queue_lock_wakeup\"}],\"fault_injection\":{\"duplicate_port\":{\"passed\":true,\"validation_rejected\":true},\"exit_rebind\":{\"passed\":true,\"rebind_after_drop\":true},\"fragmentation_interruption\":{\"callback_calls\":6,\"counter_after_failure\":5,\"passed\":true},\"send_failure\":{\"callback_calls\":1,\"counter_after_failure\":0,\"passed\":true},\"slow_consumer_latest_only\":{\"expected\":\"frame 103 replaces frame 102 while frame 101 is in flight\",\"passed\":true,\"pending_frame_id\":103}},\"fixed_inputs\":{\"frequency_hz\":60,\"m2_frames\":120000,\"m2_payload_bytes\":16,\"m3_fragment_payload_bytes\":1400,\"m3_frames\":1200,\"m3_payload_bytes\":49164,\"queue_frames_per_route\":1200,\"routes\":3,\"socket_udp_datagrams\":3600,\"stdout_policy\":\"single JSON line after the timed region\"},\"harness\":\"m6_benchmark\",\"harness_elapsed_ms\":456.28360000000004,\"passed\":true,\"platform\":\"windows\",\"schema_version\":1,\"transport_and_queue\":{\"socket_udp_loopback\":{\"cpu\":{\"process_cpu_ms\":31.25,\"utilization_percent_of_one_core\":210.7215104517869},\"dropped_datagrams\":0,\"elapsed_ms\":14.83,\"expected_datagrams\":3600,\"latency_ns\":{\"max\":107100,\"p50\":6000,\"p99\":20700},\"memory\":{\"working_set_delta_bytes\":122880,\"working_set_end_bytes\":6586368,\"working_set_start_bytes\":6463488},\"operations\":3600,\"passed\":true,\"payload_bytes\":16,\"receive_failures\":0,\"received_datagrams\":3600,\"send_failures\":0,\"sent_datagrams\":3600,\"throughput_per_second\":242751.18004045854,\"transport\":\"tokio UDP loopback\"},\"tokio_queue_lock_wakeup\":{\"cpu\":{\"process_cpu_ms\":0.0,\"utilization_percent_of_one_core\":0.0},\"elapsed_ms\":0.7316,\"frames_per_route\":1200,\"latency_ns\":{\"max\":99300,\"p50\":59900,\"p99\":89300},\"lock_acquisitions_per_frame\":1,\"memory\":{\"working_set_delta_bytes\":32768,\"working_set_end_bytes\":6647808,\"working_set_start_bytes\":6615040},\"operations\":3600,\"passed\":true,\"payload_bytes\":16,\"routes\":3,\"throughput_per_second\":4920721.705850191,\"transport\":\"tokio Mutex<VecDeque> + Notify route-local probe\",\"wakeup\":\"Notify::notify_one\"}},\"uncovered\":[\"No external site network, MTU, packet loss, peer ACK, or wire-level pacing was measured.\",\"The timed M2 path calls transform directly and excludes Tokio FrameQueue lock/wakeup and stdout flush costs.\",\"The Tokio queue probe uses the same Mutex + Notify primitives with route-local queues, but production FrameQueue remains private and is not directly instrumented.\",\"The UDP path is loopback only and does not represent an external network or MTU/loss/peer ACK behavior.\"]}\n",
       "stderr_tail": ""
     }
   ],
@@ -105,52 +105,52 @@
         "checksum": 5535000,
         "cpu": {
           "process_cpu_ms": 46.875,
-          "utilization_percent_of_one_core": 95.5573721365915
+          "utilization_percent_of_one_core": 101.72945499054866
         },
-        "elapsed_ms": 49.054300000000005,
+        "elapsed_ms": 46.0781,
         "frame_latency_scope": "all routes for one input frame",
         "frequency_hz": 60,
         "latency_ns": {
-          "max": 102600,
+          "max": 69400,
           "p50": 400,
-          "p99": 700
+          "p99": 600
         },
         "memory": {
           "working_set_delta_bytes": 983040,
-          "working_set_end_bytes": 5783552,
-          "working_set_start_bytes": 4800512
+          "working_set_end_bytes": 5779456,
+          "working_set_start_bytes": 4796416
         },
         "operations": 360000,
         "payload_bytes": 16,
         "routes": 3,
-        "throughput_per_second": 7338806.180090226
+        "throughput_per_second": 7812822.143274137
       },
       "m3_mapobj_packetizer_helper": {
         "checksum": 22032000,
         "cpu": {
           "process_cpu_ms": 375.0,
-          "utilization_percent_of_one_core": 94.31738983791746
+          "utilization_percent_of_one_core": 96.01378911633773
         },
-        "elapsed_ms": 397.5937,
+        "elapsed_ms": 390.5689,
         "fragment_payload_bytes": 1400,
         "fragments_per_frame": 36,
         "frame_latency_scope": "decode + convert + helper packetize/send for all routes",
         "frequency_hz": 60,
         "latency_ns": {
-          "max": 541700,
-          "p50": 331700,
-          "p99": 475100
+          "max": 598100,
+          "p50": 330000,
+          "p99": 471600
         },
         "memory": {
           "working_set_delta_bytes": -1724416,
-          "working_set_end_bytes": 5038080,
-          "working_set_start_bytes": 6762496
+          "working_set_end_bytes": 5033984,
+          "working_set_start_bytes": 6758400
         },
         "operations": 3600,
         "packets": 129600,
         "payload_bytes": 49164,
         "routes": 3,
-        "throughput_per_second": 9054.469424440076
+        "throughput_per_second": 9217.323755168421
       }
     },
     "bug_to_test": [
@@ -221,7 +221,7 @@
       "stdout_policy": "single JSON line after the timed region"
     },
     "harness": "m6_benchmark",
-    "harness_elapsed_ms": 467.0262,
+    "harness_elapsed_ms": 456.28360000000004,
     "passed": true,
     "platform": "windows",
     "schema_version": 1,
@@ -229,19 +229,19 @@
       "socket_udp_loopback": {
         "cpu": {
           "process_cpu_ms": 31.25,
-          "utilization_percent_of_one_core": 203.88590218696177
+          "utilization_percent_of_one_core": 210.7215104517869
         },
         "dropped_datagrams": 0,
-        "elapsed_ms": 15.3272,
+        "elapsed_ms": 14.83,
         "expected_datagrams": 3600,
         "latency_ns": {
-          "max": 91900,
-          "p50": 5900,
-          "p99": 18300
+          "max": 107100,
+          "p50": 6000,
+          "p99": 20700
         },
         "memory": {
-          "working_set_delta_bytes": 110592,
-          "working_set_end_bytes": 6574080,
+          "working_set_delta_bytes": 122880,
+          "working_set_end_bytes": 6586368,
           "working_set_start_bytes": 6463488
         },
         "operations": 3600,
@@ -251,32 +251,32 @@
         "received_datagrams": 3600,
         "send_failures": 0,
         "sent_datagrams": 3600,
-        "throughput_per_second": 234876.55931937994,
+        "throughput_per_second": 242751.18004045854,
         "transport": "tokio UDP loopback"
       },
       "tokio_queue_lock_wakeup": {
         "cpu": {
-          "process_cpu_ms": 78.125,
-          "utilization_percent_of_one_core": 11281.58844765343
+          "process_cpu_ms": 0.0,
+          "utilization_percent_of_one_core": 0.0
         },
-        "elapsed_ms": 0.6925,
+        "elapsed_ms": 0.7316,
         "frames_per_route": 1200,
         "latency_ns": {
-          "max": 128700,
-          "p50": 61500,
-          "p99": 102100
+          "max": 99300,
+          "p50": 59900,
+          "p99": 89300
         },
         "lock_acquisitions_per_frame": 1,
         "memory": {
-          "working_set_delta_bytes": 98304,
-          "working_set_end_bytes": 6701056,
-          "working_set_start_bytes": 6602752
+          "working_set_delta_bytes": 32768,
+          "working_set_end_bytes": 6647808,
+          "working_set_start_bytes": 6615040
         },
         "operations": 3600,
         "passed": true,
         "payload_bytes": 16,
         "routes": 3,
-        "throughput_per_second": 5198555.956678701,
+        "throughput_per_second": 4920721.705850191,
         "transport": "tokio Mutex<VecDeque> + Notify route-local probe",
         "wakeup": "Notify::notify_one"
       }
@@ -287,7 +287,7 @@
       "The Tokio queue probe uses the same Mutex + Notify primitives with route-local queues, but production FrameQueue remains private and is not directly instrumented.",
       "The UDP path is loopback only and does not represent an external network or MTU/loss/peer ACK behavior."
     ],
-    "source_fingerprint": "22316fab4ec72e06452170578f991bca48f6ba241de84cccf8d561d0e0e8ebf0"
+    "source_fingerprint": "4242b1818f1b46633c277220b6bfb891e72f26a569db17b2f8b3c6aa9facd58e"
   },
   "thresholds": {
     "m2_generic_routes": {
@@ -297,8 +297,8 @@
         "max_p99_ns": 50000
       },
       "observed": {
-        "throughput_per_second": 7338806.180090226,
-        "p99_ns": 700
+        "throughput_per_second": 7812822.143274137,
+        "p99_ns": 600
       }
     },
     "m3_mapobj_packetizer_helper": {
@@ -308,8 +308,8 @@
         "max_p99_ns": 5000000
       },
       "observed": {
-        "throughput_per_second": 9054.469424440076,
-        "p99_ns": 475100
+        "throughput_per_second": 9217.323755168421,
+        "p99_ns": 471600
       }
     },
     "socket_udp_loopback": {
@@ -319,8 +319,8 @@
         "max_p99_ns": 5000000
       },
       "observed": {
-        "throughput_per_second": 234876.55931937994,
-        "p99_ns": 18300
+        "throughput_per_second": 242751.18004045854,
+        "p99_ns": 20700
       }
     },
     "tokio_queue_lock_wakeup": {
@@ -330,8 +330,8 @@
         "max_p99_ns": 5000000
       },
       "observed": {
-        "throughput_per_second": 5198555.956678701,
-        "p99_ns": 102100
+        "throughput_per_second": 4920721.705850191,
+        "p99_ns": 89300
       }
     }
   },
