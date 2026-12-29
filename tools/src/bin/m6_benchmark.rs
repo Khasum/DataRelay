@@ -199,6 +199,9 @@ fn generic_fixture() -> (Config, Vec<u8>) {
         protocol: input_protocol.id.clone(),
         enabled: true,
         fragmentation: None,
+        connection_policy: "parallel".into(),
+        adapter: None,
+        localhost_scope: None,
     };
     let output = Output {
         id: "m2-output-endpoint".into(),
@@ -206,6 +209,8 @@ fn generic_fixture() -> (Config, Vec<u8>) {
         target: "127.0.0.1:19002".into(),
         protocol: output_protocol.id.clone(),
         enabled: true,
+        adapter: None,
+        localhost_scope: None,
     };
     let queue = Queue {
         mode: "fifo".into(),
@@ -244,6 +249,7 @@ fn generic_fixture() -> (Config, Vec<u8>) {
         inputs: vec![input],
         outputs: vec![output],
         routes,
+        deployment: Default::default(),
     };
     let frame = (0..M2_PAYLOAD_BYTES).map(|x| x as u8).collect();
     (config, frame)
@@ -581,6 +587,9 @@ fn fault_injection(raw: &[u8]) -> Value {
         protocol: "m2-input".into(),
         enabled: true,
         fragmentation: None,
+        connection_policy: "parallel".into(),
+        adapter: None,
+        localhost_scope: None,
     });
     config.inputs[0].bind = format!("127.0.0.1:{port}");
     let duplicate_port_passed = datarelay_engine::validate_config(&config).is_err();

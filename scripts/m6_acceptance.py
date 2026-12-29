@@ -237,7 +237,7 @@ def main() -> int:
         "started": started,
         "finished": datetime.now(timezone.utc).isoformat(),
         "branch": "phase/m6-performance",
-        "branch_base": "origin/phase/m3-mapobj-adapter@d973046",
+        "branch_base": "origin/phase/m3-mapobj-adapter@c7d5f23",
         "head": head,
         "fingerprint": fingerprint,
         "platform": {

@@ -517,7 +517,7 @@
       }
     },
     {
-      "name": "adapter_unknown_field_rejected",
+      "name": "adapter_unsupported_value_rejected",
       "valid": false,
       "config": {
         "schema_version": 1,
@@ -566,7 +566,7 @@
               "fixed_bytes": 3
             },
             "protocol": "temp-a@1",
-            "adapter": "generic"
+            "adapter": "unsupported"
           }
         ],
         "outputs": [
@@ -603,7 +603,7 @@
       }
     },
     {
-      "name": "localhost_scope_unknown_field_rejected",
+      "name": "localhost_scope_unsupported_value_rejected",
       "valid": false,
       "config": {
         "schema_version": 1,
@@ -652,7 +652,7 @@
               "fixed_bytes": 3
             },
             "protocol": "temp-a@1",
-            "localhost_scope": "pc"
+            "localhost_scope": "unsupported"
           }
         ],
         "outputs": [
