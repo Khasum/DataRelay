@@ -1,15 +1,15 @@
 {
   "name": "m2-performance-baseline",
   "command": [
-    "C:\\Users\\HK\\Downloads\\khanProject\\DataRelay\\target\\debug\\m2-bench.exe",
+    "C:\\Users\\HK\\orca\\workspaces\\DataRelay\\medusa\\target\\debug\\m2-bench.exe",
     "--iterations",
     "10000",
-    "C:\\Users\\HK\\Downloads\\khanProject\\DataRelay\\target\\debug\\datarelay-engine.exe",
+    "C:\\Users\\HK\\orca\\workspaces\\DataRelay\\medusa\\target\\debug\\datarelay-engine.exe",
     "--config",
     "<temporary-config>"
   ],
-  "started": "2026-12-29T05:27:46.677555+00:00",
-  "finished": "2026-12-29T05:27:47.341623+00:00",
+  "started": "2026-12-29T06:03:49.035085+00:00",
+  "finished": "2026-12-29T06:03:49.603902+00:00",
   "environment": {
     "platform": "win32",
     "python": "3.13.12 | packaged by Anaconda, Inc. | (main, Feb 24 2026, 16:05:56) [MSC v.1942 64 bit (AMD64)]",
@@ -19,15 +19,16 @@
     "samples": 10000,
     "p50_us": 0.6,
     "p99_us": 0.8,
-    "throughput_ops_per_sec": 1488671.2120761008
+    "throughput_ops_per_sec": 1442897.3378544117
   },
   "dispatch_socket": {
     "samples": 2048,
-    "latency_p50_ms": 30.0676,
-    "latency_p99_ms": 64.4744,
-    "throughput_frames_per_sec": 13985.842066467501,
-    "cpu_seconds": 0.234375,
-    "cpu_percent_of_machine": 6.6689691860520846,
+    "latency_p50_ms": 40.6812,
+    "latency_p99_ms": 71.3415,
+    "throughput_frames_per_sec": 18855.85125228948,
+    "cpu_seconds": 0.1875,
+    "cpu_percent_of_machine": 7.19293642131404,
+    "cpu_sampling": "available",
     "received_datagrams": 2048,
     "engine_returncode": 1,
     "engine_lines": 8195

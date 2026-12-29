@@ -2,6 +2,7 @@
 
 import copy
 import json
+import math
 import os
 import queue
 import socket
@@ -18,6 +19,7 @@ BIN_SUFFIX = ".exe" if os.name == "nt" else ""
 ENGINE = ROOT / "target" / "debug" / f"datarelay-engine{BIN_SUFFIX}"
 BENCH = ROOT / "target" / "debug" / f"m2-bench{BIN_SUFFIX}"
 BASE = json.loads((ROOT / "config" / "thermal-demo.json").read_text(encoding="utf-8-sig"))
+CONTROLLED_ENGINE_CODES = {0, 1, -15, 143}
 
 
 def free_port(kind):
@@ -59,6 +61,32 @@ def cpu_seconds(pid):
         return float(value) if value else None
     except (OSError, subprocess.SubprocessError, ValueError):
         return None
+
+
+def cpu_sample_status(cpu_start, cpu_end, wall_seconds):
+    """Return optional CPU metrics without changing the transport gate.
+
+    Windows process accounting is unavailable on some hosts, including the
+    hosted Ubuntu runner.  Missing samples are recorded explicitly and do not
+    fail the 2,048-datagram transport baseline.  When both samples exist,
+    validate the measured values so malformed accounting cannot be reported as
+    a useful benchmark.
+    """
+    if cpu_start is None or cpu_end is None:
+        return None, None, "unavailable"
+    cpu_wall = cpu_end - cpu_start
+    cpu_percent = cpu_wall / wall_seconds / max(1, os.cpu_count() or 1) * 100
+    if (
+        not math.isfinite(cpu_wall)
+        or not math.isfinite(cpu_percent)
+        or cpu_wall < 0
+        or cpu_percent < 0
+        or cpu_percent > 100
+    ):
+        raise RuntimeError(
+            f"invalid CPU sample seconds={cpu_wall!r} percent={cpu_percent!r}"
+        )
+    return cpu_wall, cpu_percent, "available"
 
 
 def percentile(values, quantile):
@@ -158,8 +186,7 @@ def main():
             (received[index][offset][0] - sent_values[offset]) / 1_000_000
             for offset in range(len(sent_values))
         )
-    cpu_wall = cpu_end - cpu_start if cpu_start is not None and cpu_end is not None else None
-    cpu_percent = cpu_wall / wall_seconds / max(1, os.cpu_count() or 1) * 100 if cpu_wall is not None else None
+    cpu_wall, cpu_percent, cpu_sampling = cpu_sample_status(cpu_start, cpu_end, wall_seconds)
     result = {
         "name": "m2-performance-baseline",
         "command": [str(BENCH), "--iterations", "10000", str(ENGINE), "--config", "<temporary-config>"],
@@ -174,12 +201,13 @@ def main():
             "throughput_frames_per_sec": samples / wall_seconds,
             "cpu_seconds": cpu_wall,
             "cpu_percent_of_machine": cpu_percent,
+            "cpu_sampling": cpu_sampling,
             "received_datagrams": received_count,
             "engine_returncode": engine.returncode,
             "engine_lines": len(engine_lines),
         },
         "bottleneck": "End-to-end latency includes TCP send, Engine frame dispatch, FrameQueue, UDP send, and local receive. STATUS JSON plus stdout flush is intentionally present in this M2 baseline and is a measurable serialization/flush cost. CPU sampling uses Get-Process and is null when Windows process accounting is unavailable.",
-        "passed": received_count == samples and engine.returncode in {1, -15, 143},
+        "passed": received_count == samples and engine.returncode in CONTROLLED_ENGINE_CODES,
     }
     path = ROOT / "evidence" / "m2_performance.json"
     path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
