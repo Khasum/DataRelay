@@ -1,0 +1,864 @@
+{
+  "schema_version": 1,
+  "description": "Shared acceptance fixtures consumed by the TypeScript validator and Rust runtime tests. M5 intentionally rejects M4 adapter and localhost_scope fields until an explicit migration.",
+  "cases": [
+    {
+      "name": "baseline_defaults",
+      "valid": true,
+      "config": {
+        "schema_version": 1,
+        "project_id": "thermal-demo",
+        "revision": 1,
+        "protocols": [
+          {
+            "id": "temp-a@1",
+            "bytes": 3,
+            "fields": [
+              {
+                "name": "id",
+                "type": "u8",
+                "offset": 0
+              },
+              {
+                "name": "deci_c",
+                "type": "i16be",
+                "offset": 1
+              }
+            ]
+          },
+          {
+            "id": "meter-x@1",
+            "bytes": 4,
+            "fields": [
+              {
+                "name": "sensor",
+                "type": "u16le",
+                "offset": 0
+              },
+              {
+                "name": "centi_c",
+                "type": "i16le",
+                "offset": 2
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "id": "in1",
+            "mode": "tcp_listen",
+            "bind": "127.0.0.1:15001",
+            "framing": {
+              "fixed_bytes": 3
+            },
+            "protocol": "temp-a@1"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out1",
+            "mode": "udp_send",
+            "target": "127.0.0.1:16001",
+            "protocol": "meter-x@1"
+          }
+        ],
+        "routes": [
+          {
+            "id": "r1",
+            "from": "in1",
+            "to": "out1",
+            "map": {
+              "sensor": {
+                "field": "id"
+              },
+              "centi_c": {
+                "field": "deci_c",
+                "multiply": 10
+              }
+            },
+            "on_overflow": "reject_frame",
+            "queue": {
+              "mode": "fifo",
+              "max_frames": 16,
+              "max_bytes": 4096,
+              "when_full": "drop_newest"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "enabled_false_is_valid",
+      "valid": true,
+      "config": {
+        "schema_version": 1,
+        "project_id": "thermal-demo",
+        "revision": 1,
+        "protocols": [
+          {
+            "id": "temp-a@1",
+            "bytes": 3,
+            "fields": [
+              {
+                "name": "id",
+                "type": "u8",
+                "offset": 0
+              },
+              {
+                "name": "deci_c",
+                "type": "i16be",
+                "offset": 1
+              }
+            ]
+          },
+          {
+            "id": "meter-x@1",
+            "bytes": 4,
+            "fields": [
+              {
+                "name": "sensor",
+                "type": "u16le",
+                "offset": 0
+              },
+              {
+                "name": "centi_c",
+                "type": "i16le",
+                "offset": 2
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "id": "in1",
+            "mode": "tcp_listen",
+            "bind": "127.0.0.1:15001",
+            "framing": {
+              "fixed_bytes": 3
+            },
+            "protocol": "temp-a@1",
+            "enabled": false
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out1",
+            "mode": "udp_send",
+            "target": "127.0.0.1:16001",
+            "protocol": "meter-x@1",
+            "enabled": false
+          }
+        ],
+        "routes": [
+          {
+            "id": "r1",
+            "from": "in1",
+            "to": "out1",
+            "map": {
+              "sensor": {
+                "field": "id"
+              },
+              "centi_c": {
+                "field": "deci_c",
+                "multiply": 10
+              }
+            },
+            "on_overflow": "reject_frame",
+            "queue": {
+              "mode": "fifo",
+              "max_frames": 16,
+              "max_bytes": 4096,
+              "when_full": "drop_newest"
+            },
+            "enabled": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "enabled_must_be_boolean",
+      "valid": false,
+      "config": {
+        "schema_version": 1,
+        "project_id": "thermal-demo",
+        "revision": 1,
+        "protocols": [
+          {
+            "id": "temp-a@1",
+            "bytes": 3,
+            "fields": [
+              {
+                "name": "id",
+                "type": "u8",
+                "offset": 0
+              },
+              {
+                "name": "deci_c",
+                "type": "i16be",
+                "offset": 1
+              }
+            ]
+          },
+          {
+            "id": "meter-x@1",
+            "bytes": 4,
+            "fields": [
+              {
+                "name": "sensor",
+                "type": "u16le",
+                "offset": 0
+              },
+              {
+                "name": "centi_c",
+                "type": "i16le",
+                "offset": 2
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "id": "in1",
+            "mode": "tcp_listen",
+            "bind": "127.0.0.1:15001",
+            "framing": {
+              "fixed_bytes": 3
+            },
+            "protocol": "temp-a@1",
+            "enabled": "false"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out1",
+            "mode": "udp_send",
+            "target": "127.0.0.1:16001",
+            "protocol": "meter-x@1"
+          }
+        ],
+        "routes": [
+          {
+            "id": "r1",
+            "from": "in1",
+            "to": "out1",
+            "map": {
+              "sensor": {
+                "field": "id"
+              },
+              "centi_c": {
+                "field": "deci_c",
+                "multiply": 10
+              }
+            },
+            "on_overflow": "reject_frame",
+            "queue": {
+              "mode": "fifo",
+              "max_frames": 16,
+              "max_bytes": 4096,
+              "when_full": "drop_newest"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "framing_zero_rejected",
+      "valid": false,
+      "config": {
+        "schema_version": 1,
+        "project_id": "thermal-demo",
+        "revision": 1,
+        "protocols": [
+          {
+            "id": "temp-a@1",
+            "bytes": 3,
+            "fields": [
+              {
+                "name": "id",
+                "type": "u8",
+                "offset": 0
+              },
+              {
+                "name": "deci_c",
+                "type": "i16be",
+                "offset": 1
+              }
+            ]
+          },
+          {
+            "id": "meter-x@1",
+            "bytes": 4,
+            "fields": [
+              {
+                "name": "sensor",
+                "type": "u16le",
+                "offset": 0
+              },
+              {
+                "name": "centi_c",
+                "type": "i16le",
+                "offset": 2
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "id": "in1",
+            "mode": "tcp_listen",
+            "bind": "127.0.0.1:15001",
+            "framing": {
+              "fixed_bytes": 0
+            },
+            "protocol": "temp-a@1"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out1",
+            "mode": "udp_send",
+            "target": "127.0.0.1:16001",
+            "protocol": "meter-x@1"
+          }
+        ],
+        "routes": [
+          {
+            "id": "r1",
+            "from": "in1",
+            "to": "out1",
+            "map": {
+              "sensor": {
+                "field": "id"
+              },
+              "centi_c": {
+                "field": "deci_c",
+                "multiply": 10
+              }
+            },
+            "on_overflow": "reject_frame",
+            "queue": {
+              "mode": "fifo",
+              "max_frames": 16,
+              "max_bytes": 4096,
+              "when_full": "drop_newest"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "framing_must_match_protocol",
+      "valid": false,
+      "config": {
+        "schema_version": 1,
+        "project_id": "thermal-demo",
+        "revision": 1,
+        "protocols": [
+          {
+            "id": "temp-a@1",
+            "bytes": 3,
+            "fields": [
+              {
+                "name": "id",
+                "type": "u8",
+                "offset": 0
+              },
+              {
+                "name": "deci_c",
+                "type": "i16be",
+                "offset": 1
+              }
+            ]
+          },
+          {
+            "id": "meter-x@1",
+            "bytes": 4,
+            "fields": [
+              {
+                "name": "sensor",
+                "type": "u16le",
+                "offset": 0
+              },
+              {
+                "name": "centi_c",
+                "type": "i16le",
+                "offset": 2
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "id": "in1",
+            "mode": "tcp_listen",
+            "bind": "127.0.0.1:15001",
+            "framing": {
+              "fixed_bytes": 4
+            },
+            "protocol": "temp-a@1"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out1",
+            "mode": "udp_send",
+            "target": "127.0.0.1:16001",
+            "protocol": "meter-x@1"
+          }
+        ],
+        "routes": [
+          {
+            "id": "r1",
+            "from": "in1",
+            "to": "out1",
+            "map": {
+              "sensor": {
+                "field": "id"
+              },
+              "centi_c": {
+                "field": "deci_c",
+                "multiply": 10
+              }
+            },
+            "on_overflow": "reject_frame",
+            "queue": {
+              "mode": "fifo",
+              "max_frames": 16,
+              "max_bytes": 4096,
+              "when_full": "drop_newest"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "adapter_mode_rejected_at_m5_boundary",
+      "valid": false,
+      "config": {
+        "schema_version": 1,
+        "project_id": "thermal-demo",
+        "revision": 1,
+        "protocols": [
+          {
+            "id": "temp-a@1",
+            "bytes": 3,
+            "fields": [
+              {
+                "name": "id",
+                "type": "u8",
+                "offset": 0
+              },
+              {
+                "name": "deci_c",
+                "type": "i16be",
+                "offset": 1
+              }
+            ]
+          },
+          {
+            "id": "meter-x@1",
+            "bytes": 4,
+            "fields": [
+              {
+                "name": "sensor",
+                "type": "u16le",
+                "offset": 0
+              },
+              {
+                "name": "centi_c",
+                "type": "i16le",
+                "offset": 2
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "id": "in1",
+            "mode": "mapobj_tcp_listen",
+            "bind": "127.0.0.1:15001",
+            "framing": {
+              "fixed_bytes": 3
+            },
+            "protocol": "temp-a@1"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out1",
+            "mode": "udp_send",
+            "target": "127.0.0.1:16001",
+            "protocol": "meter-x@1"
+          }
+        ],
+        "routes": [
+          {
+            "id": "r1",
+            "from": "in1",
+            "to": "out1",
+            "map": {
+              "sensor": {
+                "field": "id"
+              },
+              "centi_c": {
+                "field": "deci_c",
+                "multiply": 10
+              }
+            },
+            "on_overflow": "reject_frame",
+            "queue": {
+              "mode": "fifo",
+              "max_frames": 16,
+              "max_bytes": 4096,
+              "when_full": "drop_newest"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "adapter_unknown_field_rejected",
+      "valid": false,
+      "config": {
+        "schema_version": 1,
+        "project_id": "thermal-demo",
+        "revision": 1,
+        "protocols": [
+          {
+            "id": "temp-a@1",
+            "bytes": 3,
+            "fields": [
+              {
+                "name": "id",
+                "type": "u8",
+                "offset": 0
+              },
+              {
+                "name": "deci_c",
+                "type": "i16be",
+                "offset": 1
+              }
+            ]
+          },
+          {
+            "id": "meter-x@1",
+            "bytes": 4,
+            "fields": [
+              {
+                "name": "sensor",
+                "type": "u16le",
+                "offset": 0
+              },
+              {
+                "name": "centi_c",
+                "type": "i16le",
+                "offset": 2
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "id": "in1",
+            "mode": "tcp_listen",
+            "bind": "127.0.0.1:15001",
+            "framing": {
+              "fixed_bytes": 3
+            },
+            "protocol": "temp-a@1",
+            "adapter": "generic"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out1",
+            "mode": "udp_send",
+            "target": "127.0.0.1:16001",
+            "protocol": "meter-x@1"
+          }
+        ],
+        "routes": [
+          {
+            "id": "r1",
+            "from": "in1",
+            "to": "out1",
+            "map": {
+              "sensor": {
+                "field": "id"
+              },
+              "centi_c": {
+                "field": "deci_c",
+                "multiply": 10
+              }
+            },
+            "on_overflow": "reject_frame",
+            "queue": {
+              "mode": "fifo",
+              "max_frames": 16,
+              "max_bytes": 4096,
+              "when_full": "drop_newest"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "localhost_scope_unknown_field_rejected",
+      "valid": false,
+      "config": {
+        "schema_version": 1,
+        "project_id": "thermal-demo",
+        "revision": 1,
+        "protocols": [
+          {
+            "id": "temp-a@1",
+            "bytes": 3,
+            "fields": [
+              {
+                "name": "id",
+                "type": "u8",
+                "offset": 0
+              },
+              {
+                "name": "deci_c",
+                "type": "i16be",
+                "offset": 1
+              }
+            ]
+          },
+          {
+            "id": "meter-x@1",
+            "bytes": 4,
+            "fields": [
+              {
+                "name": "sensor",
+                "type": "u16le",
+                "offset": 0
+              },
+              {
+                "name": "centi_c",
+                "type": "i16le",
+                "offset": 2
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "id": "in1",
+            "mode": "tcp_listen",
+            "bind": "127.0.0.1:15001",
+            "framing": {
+              "fixed_bytes": 3
+            },
+            "protocol": "temp-a@1",
+            "localhost_scope": "pc"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out1",
+            "mode": "udp_send",
+            "target": "127.0.0.1:16001",
+            "protocol": "meter-x@1"
+          }
+        ],
+        "routes": [
+          {
+            "id": "r1",
+            "from": "in1",
+            "to": "out1",
+            "map": {
+              "sensor": {
+                "field": "id"
+              },
+              "centi_c": {
+                "field": "deci_c",
+                "multiply": 10
+              }
+            },
+            "on_overflow": "reject_frame",
+            "queue": {
+              "mode": "fifo",
+              "max_frames": 16,
+              "max_bytes": 4096,
+              "when_full": "drop_newest"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown_root_field_rejected",
+      "valid": false,
+      "config": {
+        "schema_version": 1,
+        "project_id": "thermal-demo",
+        "revision": 1,
+        "protocols": [
+          {
+            "id": "temp-a@1",
+            "bytes": 3,
+            "fields": [
+              {
+                "name": "id",
+                "type": "u8",
+                "offset": 0
+              },
+              {
+                "name": "deci_c",
+                "type": "i16be",
+                "offset": 1
+              }
+            ]
+          },
+          {
+            "id": "meter-x@1",
+            "bytes": 4,
+            "fields": [
+              {
+                "name": "sensor",
+                "type": "u16le",
+                "offset": 0
+              },
+              {
+                "name": "centi_c",
+                "type": "i16le",
+                "offset": 2
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "id": "in1",
+            "mode": "tcp_listen",
+            "bind": "127.0.0.1:15001",
+            "framing": {
+              "fixed_bytes": 3
+            },
+            "protocol": "temp-a@1"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out1",
+            "mode": "udp_send",
+            "target": "127.0.0.1:16001",
+            "protocol": "meter-x@1"
+          }
+        ],
+        "routes": [
+          {
+            "id": "r1",
+            "from": "in1",
+            "to": "out1",
+            "map": {
+              "sensor": {
+                "field": "id"
+              },
+              "centi_c": {
+                "field": "deci_c",
+                "multiply": 10
+              }
+            },
+            "on_overflow": "reject_frame",
+            "queue": {
+              "mode": "fifo",
+              "max_frames": 16,
+              "max_bytes": 4096,
+              "when_full": "drop_newest"
+            }
+          }
+        ],
+        "__parity_unknown_root": true
+      }
+    },
+    {
+      "name": "unknown_nested_field_rejected",
+      "valid": false,
+      "config": {
+        "schema_version": 1,
+        "project_id": "thermal-demo",
+        "revision": 1,
+        "protocols": [
+          {
+            "id": "temp-a@1",
+            "bytes": 3,
+            "fields": [
+              {
+                "name": "id",
+                "type": "u8",
+                "offset": 0
+              },
+              {
+                "name": "deci_c",
+                "type": "i16be",
+                "offset": 1
+              }
+            ]
+          },
+          {
+            "id": "meter-x@1",
+            "bytes": 4,
+            "fields": [
+              {
+                "name": "sensor",
+                "type": "u16le",
+                "offset": 0
+              },
+              {
+                "name": "centi_c",
+                "type": "i16le",
+                "offset": 2
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "id": "in1",
+            "mode": "tcp_listen",
+            "bind": "127.0.0.1:15001",
+            "framing": {
+              "fixed_bytes": 3
+            },
+            "protocol": "temp-a@1"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "out1",
+            "mode": "udp_send",
+            "target": "127.0.0.1:16001",
+            "protocol": "meter-x@1"
+          }
+        ],
+        "routes": [
+          {
+            "id": "r1",
+            "from": "in1",
+            "to": "out1",
+            "map": {
+              "sensor": {
+                "field": "id"
+              },
+              "centi_c": {
+                "field": "deci_c",
+                "multiply": 10
+              }
+            },
+            "on_overflow": "reject_frame",
+            "queue": {
+              "mode": "fifo",
+              "max_frames": 16,
+              "max_bytes": 4096,
+              "when_full": "drop_newest",
+              "__parity_unknown_nested": true
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

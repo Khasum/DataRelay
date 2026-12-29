@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { cloneConfig, validateConfig } from './schema'
 import { DEFAULT_CONFIG } from './types'
+import parity from '../../config/validation-parity.json'
 
 describe('DataRelay schema', () => {
   it('accepts the M3 thermal configuration', () => {
@@ -26,5 +27,21 @@ describe('DataRelay schema', () => {
     const errors = validateConfig(config).join('\n')
     expect(errors).toContain('queue.when_full: unsupported')
     expect(errors).toContain("missing output field 'centi_c'")
+  })
+
+  it('keeps the shared Rust/TypeScript acceptance fixtures in parity', () => {
+    for (const fixture of parity.cases) {
+      const errors = validateConfig(fixture.config)
+      expect(errors.length > 0, fixture.name).toBe(!fixture.valid)
+    }
+  })
+
+  it('rejects M4 adapter and localhost scope fields until an explicit migration', () => {
+    const adapter = cloneConfig(DEFAULT_CONFIG)
+    ;(adapter.inputs[0] as unknown as Record<string, unknown>).adapter = 'generic'
+    expect(validateConfig(adapter)).toContain('inputs[0].adapter: unknown field')
+    const scope = cloneConfig(DEFAULT_CONFIG)
+    ;(scope.inputs[0] as unknown as Record<string, unknown>).localhost_scope = 'pc'
+    expect(validateConfig(scope)).toContain('inputs[0].localhost_scope: unknown field')
   })
 })

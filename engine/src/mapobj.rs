@@ -299,6 +299,7 @@ pub fn decode_mapobj_header(bytes: &[u8]) -> Result<MapObjHeader, HeaderDecodeEr
     })
 }
 
+#[allow(clippy::chunks_exact_to_as_chunks)]
 fn parse_mapobj_payload(
     frame: &[u8],
     header: MapObjHeader,

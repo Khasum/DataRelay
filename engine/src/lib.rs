@@ -1034,6 +1034,34 @@ pub async fn run_with_paused(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde::Deserialize;
+
+    #[derive(Debug, Deserialize)]
+    struct ParityFixture {
+        cases: Vec<ParityCase>,
+    }
+
+    #[derive(Debug, Deserialize)]
+    struct ParityCase {
+        name: String,
+        valid: bool,
+        config: serde_json::Value,
+    }
+
+    #[test]
+    fn shared_typescript_runtime_validation_fixtures_stay_in_parity() {
+        let fixtures: ParityFixture =
+            serde_json::from_str(include_str!("../../config/validation-parity.json"))
+                .expect("shared parity fixture must be valid JSON");
+        for fixture in fixtures.cases {
+            let accepted = match serde_json::from_value::<Config>(fixture.config) {
+                Ok(config) => validate_config(&config).is_ok(),
+                Err(_) => false,
+            };
+            assert_eq!(accepted, fixture.valid, "parity fixture {}", fixture.name);
+        }
+    }
+
     fn config() -> Config {
         serde_json::from_str(include_str!("../../config/thermal-demo.json")).unwrap()
     }
