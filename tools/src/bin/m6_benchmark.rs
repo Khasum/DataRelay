@@ -12,10 +12,14 @@ use datarelay_engine::{
     transform, Config, Field, Framing, Input, Mapping, Output, Protocol, Queue, Route,
 };
 use serde_json::{json, Value};
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::hint::black_box;
 use std::net::TcpListener;
-use std::time::Instant;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+use tokio::net::UdpSocket;
+use tokio::sync::{Mutex, Notify};
+use tokio::time::timeout;
 
 const M2_FRAMES: usize = 120_000;
 const M3_FRAMES: usize = 1_200;
@@ -24,6 +28,8 @@ const FREQUENCY_HZ: u32 = 60;
 const M2_PAYLOAD_BYTES: usize = 16;
 const M3_PAYLOAD_BYTES: usize = 49_164;
 const M3_FRAGMENT_BYTES: usize = 1_400;
+const SOCKET_DATAGRAMS: usize = M3_FRAMES * ROUTES;
+const QUEUE_FRAMES: usize = M3_FRAMES;
 
 #[derive(Clone, Copy)]
 struct ProcessMetrics {
@@ -123,6 +129,9 @@ fn process_metrics() -> ProcessMetrics {
 }
 
 fn percentile(values: &[u64], percentile: usize) -> u64 {
+    if values.is_empty() {
+        return 0;
+    }
     let mut ordered = values.to_vec();
     ordered.sort_unstable();
     let index = ((ordered.len().saturating_sub(1)) * percentile) / 100;
@@ -349,6 +358,153 @@ fn m3_benchmark(raw: &[u8]) -> Value {
     )
 }
 
+async fn socket_udp_benchmark() -> Value {
+    let receiver = UdpSocket::bind("127.0.0.1:0")
+        .await
+        .expect("loopback UDP receiver binds");
+    let target = receiver.local_addr().expect("receiver has a local address");
+    let sender = UdpSocket::bind("127.0.0.1:0")
+        .await
+        .expect("loopback UDP sender binds");
+    let started = Instant::now();
+    let cpu_start = process_metrics();
+    let receiver_start = started;
+    let receiver_task = tokio::spawn(async move {
+        let mut buffer = [0u8; M2_PAYLOAD_BYTES];
+        let mut latencies = Vec::with_capacity(SOCKET_DATAGRAMS);
+        let mut receive_failures = 0usize;
+        while latencies.len() < SOCKET_DATAGRAMS {
+            match timeout(Duration::from_secs(5), receiver.recv_from(&mut buffer)).await {
+                Ok(Ok((size, _))) if size >= 16 => {
+                    let sent_ns = u64::from_le_bytes(buffer[8..16].try_into().unwrap());
+                    let now_ns = receiver_start.elapsed().as_nanos() as u64;
+                    latencies.push(now_ns.saturating_sub(sent_ns));
+                }
+                Ok(Ok(_)) => receive_failures += 1,
+                Ok(Err(_)) | Err(_) => {
+                    receive_failures += 1;
+                    break;
+                }
+            }
+        }
+        (latencies, receive_failures)
+    });
+    let mut send_failures = 0usize;
+    let mut sent = 0usize;
+    for sequence in 0..SOCKET_DATAGRAMS as u64 {
+        let mut payload = [0u8; M2_PAYLOAD_BYTES];
+        payload[..8].copy_from_slice(&sequence.to_le_bytes());
+        payload[8..16].copy_from_slice(&(started.elapsed().as_nanos() as u64).to_le_bytes());
+        match sender.send_to(&payload, target).await {
+            Ok(M2_PAYLOAD_BYTES) => sent += 1,
+            Ok(_) | Err(_) => send_failures += 1,
+        }
+    }
+    let (latencies, receive_failures) = receiver_task.await.expect("UDP receiver task joins");
+    let received = latencies.len();
+    let cpu_end = process_metrics();
+    metric_json(
+        &latencies,
+        started,
+        cpu_start,
+        cpu_end,
+        received,
+        json!({
+            "transport": "tokio UDP loopback",
+            "payload_bytes": M2_PAYLOAD_BYTES,
+            "expected_datagrams": SOCKET_DATAGRAMS,
+            "sent_datagrams": sent,
+            "received_datagrams": received,
+            "dropped_datagrams": SOCKET_DATAGRAMS.saturating_sub(received),
+            "send_failures": send_failures,
+            "receive_failures": receive_failures,
+            "passed": sent == SOCKET_DATAGRAMS
+                && received == SOCKET_DATAGRAMS
+                && send_failures == 0
+                && receive_failures == 0,
+        }),
+    )
+}
+
+async fn tokio_queue_lock_wakeup_benchmark() -> Value {
+    let started = Instant::now();
+    let cpu_start = process_metrics();
+    let mut producers = Vec::with_capacity(ROUTES);
+    let mut consumers = Vec::with_capacity(ROUTES);
+    for _ in 0..ROUTES {
+        let queue = Arc::new(Mutex::new(VecDeque::<(u64, Vec<u8>)>::new()));
+        let notify = Arc::new(Notify::new());
+        let consumer_queue = Arc::clone(&queue);
+        let consumer_notify = Arc::clone(&notify);
+        let consumer_start = started;
+        consumers.push(tokio::spawn(async move {
+            let mut latencies = Vec::with_capacity(QUEUE_FRAMES);
+            while latencies.len() < QUEUE_FRAMES {
+                let queued = {
+                    let mut guard = consumer_queue.lock().await;
+                    guard.pop_front()
+                };
+                if let Some((queued_ns, _payload)) = queued {
+                    let now_ns = consumer_start.elapsed().as_nanos() as u64;
+                    latencies.push(now_ns.saturating_sub(queued_ns));
+                } else {
+                    consumer_notify.notified().await;
+                }
+            }
+            latencies
+        }));
+        let producer_queue = Arc::clone(&queue);
+        let producer_notify = Arc::clone(&notify);
+        let producer_start = started;
+        producers.push(tokio::spawn(async move {
+            for sequence in 0..QUEUE_FRAMES {
+                let queued_ns = producer_start.elapsed().as_nanos() as u64;
+                let payload = vec![sequence as u8; M2_PAYLOAD_BYTES];
+                let mut guard = producer_queue.lock().await;
+                guard.push_back((queued_ns, payload));
+                drop(guard);
+                producer_notify.notify_one();
+            }
+        }));
+    }
+    for producer in producers {
+        producer.await.expect("Tokio queue producer joins");
+    }
+    let mut latencies = Vec::with_capacity(QUEUE_FRAMES * ROUTES);
+    for consumer in consumers {
+        latencies.extend(consumer.await.expect("Tokio queue consumer joins"));
+    }
+    let cpu_end = process_metrics();
+    let operations = latencies.len();
+    metric_json(
+        &latencies,
+        started,
+        cpu_start,
+        cpu_end,
+        operations,
+        json!({
+            "transport": "tokio Mutex<VecDeque> + Notify route-local probe",
+            "routes": ROUTES,
+            "frames_per_route": QUEUE_FRAMES,
+            "payload_bytes": M2_PAYLOAD_BYTES,
+            "lock_acquisitions_per_frame": 1,
+            "wakeup": "Notify::notify_one",
+            "passed": operations == QUEUE_FRAMES * ROUTES,
+        }),
+    )
+}
+
+fn async_benchmarks() -> Value {
+    tokio::runtime::Runtime::new()
+        .expect("Tokio runtime for socket and queue benchmarks")
+        .block_on(async {
+            json!({
+                "socket_udp_loopback": socket_udp_benchmark().await,
+                "tokio_queue_lock_wakeup": tokio_queue_lock_wakeup_benchmark().await,
+            })
+        })
+}
+
 fn fault_injection(raw: &[u8]) -> Value {
     let mut slow_consumer = LatestOnlyFrames::new();
     let frame_a = m3_frame(raw, 101);
@@ -464,11 +620,17 @@ fn main() {
     let started = Instant::now();
     let m2 = m2_benchmark();
     let m3 = m3_benchmark(&raw);
+    let socket_and_queue = async_benchmarks();
     let faults = fault_injection(&raw);
-    let passed = faults
+    let faults_passed = faults
         .as_object()
         .map(|items| items.values().all(|case| case["passed"] == true))
         .unwrap_or(false);
+    let transport_passed = socket_and_queue
+        .as_object()
+        .map(|items| items.values().all(|case| case["passed"] == true))
+        .unwrap_or(false);
+    let passed = faults_passed && transport_passed;
     let output = json!({
         "schema_version": 1,
         "harness": "m6_benchmark",
@@ -482,16 +644,29 @@ fn main() {
             "m2_payload_bytes": M2_PAYLOAD_BYTES,
             "m3_payload_bytes": M3_PAYLOAD_BYTES,
             "m3_fragment_payload_bytes": M3_FRAGMENT_BYTES,
+            "socket_udp_datagrams": SOCKET_DATAGRAMS,
+            "queue_frames_per_route": QUEUE_FRAMES,
             "stdout_policy": "single JSON line after the timed region"
         },
         "benchmarks": {"m2_generic_routes": m2, "m3_mapobj_packetizer_helper": m3},
+        "transport_and_queue": socket_and_queue,
         "fault_injection": faults,
+        "bug_to_test": [
+            {"bug": "latest-only replaces an in-flight frame", "test": "slow_consumer_latest_only"},
+            {"bug": "send failure leaks the packet counter", "test": "send_failure"},
+            {"bug": "fragment interruption advances an incomplete counter group", "test": "fragmentation_interruption"},
+            {"bug": "duplicate listener endpoint is accepted", "test": "duplicate_port"},
+            {"bug": "exit leaves a listener that cannot be rebound", "test": "exit_rebind"},
+            {"bug": "loopback UDP drops or fails datagrams", "test": "socket_udp_loopback"},
+            {"bug": "Tokio queue lock or wakeup loses frames", "test": "tokio_queue_lock_wakeup"}
+        ],
         "passed": passed,
         "harness_elapsed_ms": started.elapsed().as_secs_f64() * 1_000.0,
         "uncovered": [
             "No external site network, MTU, packet loss, peer ACK, or wire-level pacing was measured.",
             "The timed M2 path calls transform directly and excludes Tokio FrameQueue lock/wakeup and stdout flush costs.",
-            "The timed M3 path exercises decode, conversion, route-local latest-only helper, and packetization, but does not open a real UDP socket."
+            "The Tokio queue probe uses the same Mutex + Notify primitives with route-local queues, but production FrameQueue remains private and is not directly instrumented.",
+            "The UDP path is loopback only and does not represent an external network or MTU/loss/peer ACK behavior."
         ]
     });
     println!(
