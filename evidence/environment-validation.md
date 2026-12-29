@@ -1,53 +1,72 @@
-# DataRelay 环境验收记录
+# DataRelay Environment Validation
 
-记录日期为 2026-12-29，提交分支为 `phase/environment-validation`。本次只新增验收证据，没有修改 Engine 或 Studio 生产源码。
+Recorded on 2026-12-29 on branch `phase/environment-validation`. This commit adds evidence only. Engine and Studio production sources were not changed.
 
-## 结论
+## Outcome
 
-- WSL2 Ubuntu 24.04.3 的默认用户为 `khan`，UID 1000，属于 sudo 组。apt 安装 `rustc` 与 `cargo` 成功，版本均为 1.75.0。工作区 Cargo.lock 为 v4，apt Cargo 1.75.0 对其检查、测试和构建均返回 101。
-- 用户级 rustup 安装器返回 0 并注册 stable，但 rustc/cargo 组件不可用，当前 shim 的版本查询返回 1。未继续并行修复，避免与其他安装进程竞争。
-- Windows M5 工作树为 `cod`，分支 `phase/m5-studio`，提交 `015c39d`。`studio/src-tauri` 首次检查下载 175 个 crates.io crate 行，之后因 `cargo-platform 0.3.5` 要求 rustc 1.97 而当前为 1.96.0 返回 101。只清理该工作树的 `target` 后重试仍返回 101。
-- Orin 已通过 SSH 检查。它是 Jetson AGX Orin Developer Kit，Ubuntu 20.04.6、L4T 35.4.1、arm64/aarch64。没有默认路由，DNS 无法解析 Ubuntu、NVIDIA 或 GitHub 主机。apt 更新在 20 秒超时后返回 124，Git 远端查询返回 128，因此 Rust 安装、clone/fetch、ARM64 构建和 DataRelay 进程验收均被阻塞。
-- Orin 上运行了一个独立 Python TCP 回环，监听 `127.0.0.1:50915`，发送和接收 `DataRelay-loopback`，返回 0。这是标准 socket 检查，不代表 DataRelay，也不代表物理网卡验证。物理 `eth0` 地址记录为 `192.168.16.32/24`，未进行现场网卡流量验收。
+- WSL2 Ubuntu 24.04.3 was confirmed with user `khan`, UID 1000, and sudo membership. apt installed rustc and cargo 1.75.0 successfully. The apt toolchain could not parse this workspace Cargo.lock v4, so check, test, and build each returned 101 with `lock file version 4 requires -Znext-lockfile-bump`.
+- The user-level rustup attempt first reported a transient component conflict. Final WSL verification now shows stable 1.101.0 with rustfmt and clippy available. The M7 worktree passed format, clippy, 36 tests, and build.
+- Windows M5 Studio initially downloaded 175 crates and failed with rustc 1.96.0 because `cargo-platform@0.3.5` required rustc 1.97. After repairing the Windows stable toolchain to rustc and cargo 1.101.0, dependency compatibility passed. The only final failure was the missing `studio/src-tauri/icons/icon.ico` required by tauri-build.
+- Orin is a Jetson AGX Orin Developer Kit running Ubuntu 20.04.6, L4T 35.4.1, and arm64/aarch64. It has no default route and DNS cannot resolve Ubuntu, NVIDIA, or GitHub hosts. apt update timed out with 124 and git remote lookup returned 128, so Rust installation, clone/fetch, ARM64 builds, and DataRelay process checks were blocked.
+- A generic Python TCP loopback on Orin listened at `127.0.0.1:50915`, received `DataRelay-loopback`, and returned 0. This validates only the local TCP stack. It is not a DataRelay check and does not validate the physical `eth0` interface at `192.168.16.32/24`.
 
-## WSL2 证据
+## WSL2 Ubuntu evidence
 
-安装前 `rustc` 和 `cargo` 都以 127 退出并报告 command not found。以 WSL root 运行 `apt-get update` 返回 0，`apt-get install -y rustc cargo` 返回 0。安装后为 `rustc 1.75.0 (82e1608df 2023-12-21)` 和 `cargo 1.75.0`。
+The WSL distribution is `Ubuntu-24.04`, `Ubuntu 24.04.3 LTS`, running as WSL version 2. The default user is `khan` with UID 1000 and groups including `sudo`.
 
-随后在 `/mnt/c/Users/HK/orca/workspaces/DataRelay/bullhead` 使用 `/usr/bin` 的 apt 工具链运行 `cargo check --workspace`、`cargo test --workspace` 和 `cargo build --workspace`，返回码依次为 101、101、101，错误均为 `lock file version 4 requires -Znext-lockfile-bump`。
+Before installation, rustc and cargo were absent and each version command returned 127. Running `apt-get update` as WSL root returned 0. Running `apt-get install -y rustc cargo` as WSL root returned 0. The installed versions were `rustc 1.75.0` and `cargo 1.75.0`.
 
-用户级 rustup 安装命令为 `curl https://sh.rustup.rs -sSf | sh -s -- -y`。安装器返回 0，`rustup show` 返回 0，但 `rustc --version` 和 `cargo --version` 通过 shim 均返回 1，错误是二进制不适用于当前 stable toolchain。
+The apt toolchain was run in the bullhead worktree. `cargo check --workspace`, `cargo test --workspace`, and `cargo build --workspace` returned 101, 101, and 101 because Cargo 1.75.0 requires `-Znext-lockfile-bump` for Cargo.lock v4.
 
-## Windows M5 Studio 证据
+Final user-toolchain verification on Ubuntu-24.04 reports stable `rustc 1.101.0 (4fe83d837 2026-12-22)`, `cargo 1.101.0 (6b5fa4792 2026-12-16)`, rustfmt 1.12.0, and clippy 0.1.101. In the `arapaima` worktree on `phase/m7-release-ci` at commit `f57dd91`, the following commands all returned 0.
 
-工作树路径为 `C:/Users/HK/orca/workspaces/DataRelay/cod`，清单为 `studio/src-tauri/Cargo.toml`。工具链为 `rustc 1.96.0 (ac68faa20 2026-05-25)`、`cargo 1.96.0 (30a34c682 2026-05-25)`，活动工具链是 `stable-x86_64-pc-windows-msvc`，已安装目标是 `x86_64-pc-windows-msvc`。
+```text
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace       # 36 passed, 0 failed
+cargo build --workspace
+```
 
-首次 `cargo check --verbose` 完成 crates.io 下载，共记录 175 个 `Downloaded` 行，随后返回 101。清理 `cod/studio/src-tauri` 的专属 target 返回 0，重试仍返回 101，原因是 `cargo-platform@0.3.5 requires rustc 1.97`。没有删除全局 Cargo registry/cache。
+The complete M7 output is in [wsl-m7-validation.log](wsl-m7-validation.log).
 
-完整日志位于 [studio-cargo-check-full.log](studio-cargo-check-full.log) 和 [studio-cargo-check-clean.log](studio-cargo-check-clean.log)。
+## Windows M5 Studio evidence
 
-## Orin SSH 证据
+The clean worktree is `C:/Users/HK/orca/workspaces/DataRelay/cod` on `phase/m5-studio` at commit `015c39d`. The manifest is `studio/src-tauri/Cargo.toml`.
 
-SSH 目标是 `nvidia@192.168.16.32`，主机名为 `ubuntu`。`nvidia` 用户 UID 1000，属于 sudo 组，但非交互 sudo 返回 1 并提示需要密码。硬件和系统信息如下。
+The first check used rustc and cargo 1.96.0 with target `x86_64-pc-windows-msvc`. It downloaded 175 crates.io entries, then returned 101 because `cargo-platform@0.3.5` required rustc 1.97. Cleaning only `cod/studio/src-tauri/target` returned 0. The retry still returned 101 for the same version requirement. The global Cargo registry and cache were not removed.
 
-| 项目 | 结果 |
+After the stable toolchain repair, `rustc 1.101.0` and `cargo 1.101.0` were usable. The target was cleaned again with return code 0. The final `cargo check --verbose` returned 101 after compiling dependencies. `cargo-platform@0.3.5` compatibility passed. The remaining error was the tauri-build requirement for `studio/src-tauri/icons/icon.ico`.
+
+Read-only inspection found that `studio/src-tauri/icons/icon.ico` does not exist in the M5 worktree. `studio/src-tauri/tauri.conf.json` has no explicit icon path, while its bundle is active. This is the current PR #5 branch content. No icon was fabricated and no Studio code was changed.
+
+Logs are available in [studio-cargo-check-full.log](studio-cargo-check-full.log), [studio-cargo-check-clean.log](studio-cargo-check-clean.log), and [studio-cargo-check-rust101-summary.log](studio-cargo-check-rust101-summary.log).
+
+## Orin SSH evidence
+
+SSH target `nvidia@192.168.16.32` accepted the user-provided password. The host is `ubuntu`. User `nvidia` has UID 1000 and belongs to sudo, but non-interactive sudo returned 1 because a password is required.
+
+| Item | Result |
 | --- | --- |
-| Jetson 型号 | Jetson AGX Orin Developer Kit |
+| Jetson model | Jetson AGX Orin Developer Kit |
 | Ubuntu | Ubuntu 20.04.6 LTS |
-| JetPack/L4T | `nvidia-l4t-core 35.4.1-20230801124926` |
-| 架构 | arm64/aarch64 |
+| L4T | `nvidia-l4t-core 35.4.1-20230801124926` |
+| Architecture | arm64/aarch64 |
 | eth0 | `192.168.16.32/24` |
-| 默认路由 | 无 |
-| rustc/cargo | 均不存在，版本查询返回 127 |
-| apt 更新 | 超时返回 124，DNS 解析失败 |
-| GitHub 远端查询 | 返回 128，无法解析 github.com |
+| Default route | None |
+| rustc and cargo before install | Both absent, version commands returned 127 |
+| apt update | Timed out with 124 and reported temporary DNS failures |
+| GitHub remote lookup | Returned 128 with `Could not resolve host: github.com` |
 
-已通过 SSH 传入源码归档并在 `~/DataRelay-environment-validation` 解包导入，以便区分网络 clone 阻塞与源码可达性。由于 `cargo` 不存在，Engine 和 tools 构建均返回 127。`datarelay-engine --version` 和 `--check-config config/thermal-demo.json` 因二进制不存在均返回 127。M4 acceptance 和物理网卡测试没有冒充执行。
+`git clone` or `git fetch` could not proceed because DNS and routing were unavailable. To preserve a source-side build attempt without calling it a clone, the source archive was transferred over the authenticated SSH connection and imported at `~/DataRelay-environment-validation`.
 
-独立回环的 stdout 是 `listen_addr=127.0.0.1:50915; received=b'DataRelay-loopback'`，stderr 为空，返回码为 0。该回环只证明本机 TCP 栈可用。
+On Orin, `cargo build --manifest-path engine/Cargo.toml` and `cargo build --manifest-path tools/Cargo.toml` each returned 127 because cargo was absent. `datarelay-engine --version` and `datarelay-engine --check-config config/thermal-demo.json` each returned 127 because no binary was produced. M4 acceptance and physical NIC traffic were not run.
 
-## 证据文件
+The independent loopback stdout was `listen_addr=127.0.0.1:50915; received=b'DataRelay-loopback'`, stderr was empty, and the process returned 0. This generic loopback is explicitly excluded from physical NIC and DataRelay acceptance coverage.
 
-- [environment-validation.json](environment-validation.json) 保存结构化结果和每项返回码。
-- [studio-cargo-check-full.log](studio-cargo-check-full.log) 保存 Windows 首次下载和失败输出。
-- [studio-cargo-check-clean.log](studio-cargo-check-clean.log) 保存 target 清理及重试输出。
+## Evidence files
+
+- [environment-validation.json](environment-validation.json) contains structured results and return codes.
+- [wsl-m7-validation.log](wsl-m7-validation.log) contains the successful M7 WSL validation output.
+- [studio-cargo-check-full.log](studio-cargo-check-full.log) contains the first Windows crates.io download and failure output.
+- [studio-cargo-check-clean.log](studio-cargo-check-clean.log) contains the target clean and first retry output.
+- [studio-cargo-check-rust101-summary.log](studio-cargo-check-rust101-summary.log) contains the repaired 1.101 toolchain and final Studio result.
