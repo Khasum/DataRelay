@@ -1,0 +1,6 @@
+=== initial receiver probe (excluded from pass/fail) ===
+command: python3 /home/nvidia/orin-datarelay-receiver.py 192.168.16.32 16001 200 5 /home/nvidia/orin-drelay-recv.jsonl
+stdout: {"direction": "windows_engine_to_orin", "elapsed_ms": 5005.641184, "end_mono_ns": 5267619371968, "expected": 200, "frames_received": 0, "local": "192.168.16.32:16001", "log": "/home/nvidia/orin-drelay-recv.jsonl", "peer": null, "rc": 0, "start_mono_ns": 5264261387840}
+stderr: empty
+process_rc: 0
+interpretation: receiver timed out before the Windows Engine and sender were started. This result is explicitly excluded from the successful DataRelay timing run.

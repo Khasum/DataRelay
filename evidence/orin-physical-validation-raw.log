@@ -1,0 +1,390 @@
+=== timestamp ===
+2023-03-15T16:26:46+00:00
+date_rc=0
+=== ssh_peer_discovery ===
+SSH_CLIENT=192.168.16.34 53183 22
+peer_ipv4=192.168.16.34
+peer_rc=0
+=== identity_and_os ===
+ubuntu
+nvidia
+uid=1000(nvidia) gid=1000(nvidia) groups=1000(nvidia),4(adm),24(cdrom),27(sudo),29(audio),30(dip),44(video),46(plugdev),103(render),113(i2c),116(lpadmin),130(gdm),132(sambashare),996(weston-launch),999(gpio)
+Linux ubuntu 5.10.120-tegra #1 SMP PREEMPT Tue Aug 1 12:32:50 PDT 2023 aarch64 aarch64 aarch64 GNU/Linux
+NAME="Ubuntu"
+VERSION="20.04.6 LTS (Focal Fossa)"
+ID=ubuntu
+ID_LIKE=debian
+PRETTY_NAME="Ubuntu 20.04.6 LTS"
+VERSION_ID="20.04"
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+VERSION_CODENAME=focal
+UBUNTU_CODENAME=focal
+identity_os_rc=0
+=== device_model ===
+Jetson AGX Orin Developer Kit<NUL>
+device_model_rc=0
+=== tool_availability ===
+/usr/sbin/ip
+ip_rc=0
+/usr/sbin/ethtool
+ethtool_rc=0
+/usr/bin/ss
+ss_rc=0
+/usr/bin/ping
+ping_rc=0
+/usr/bin/iperf3
+iperf3_rc=0
+/usr/bin/python3
+python3_rc=0
+cargo_rc=1
+rustc_rc=1
+=== ip_link ===
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+dummy0           DOWN           da:44:02:51:da:93 <BROADCAST,NOARP>
+eth0             UP             3c:6d:66:fb:e5:a2 <BROADCAST,MULTICAST,UP,LOWER_UP>
+wlan0            DOWN           9c:c7:d3:89:99:bb <NO-CARRIER,BROADCAST,MULTICAST,UP>
+l4tbr0           DOWN           e2:86:fc:f9:eb:a1 <BROADCAST,MULTICAST>
+rndis0           DOWN           e2:86:fc:f9:eb:a1 <NO-CARRIER,BROADCAST,MULTICAST,UP>
+usb0             DOWN           e2:86:fc:f9:eb:a3 <NO-CARRIER,BROADCAST,MULTICAST,UP>
+docker0          DOWN           02:42:ff:40:7f:a7 <NO-CARRIER,BROADCAST,MULTICAST,UP>
+ip_br_link_rc=0
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00 promiscuity 0 minmtu 0 maxmtu 0 addrgenmode eui64 numtxqueues 1 numrxqueues 1 gso_max_size 65536 gso_max_segs 65535
+2: dummy0: <BROADCAST,NOARP> mtu 1500 qdisc noop state DOWN mode DEFAULT group default qlen 1000
+    link/ether da:44:02:51:da:93 brd ff:ff:ff:ff:ff:ff promiscuity 0 minmtu 0 maxmtu 0
+    dummy addrgenmode eui64 numtxqueues 1 numrxqueues 1 gso_max_size 65536 gso_max_segs 65535
+3: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 8966 qdisc mq state UP mode DEFAULT group default qlen 1000
+    link/ether 3c:6d:66:fb:e5:a2 brd ff:ff:ff:ff:ff:ff promiscuity 0 minmtu 68 maxmtu 16383 addrgenmode none numtxqueues 10 numrxqueues 10 gso_max_size 65536 gso_max_segs 65535
+4: wlan0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc mq state DOWN mode DORMANT group default qlen 1000
+    link/ether 9c:c7:d3:89:99:bb brd ff:ff:ff:ff:ff:ff promiscuity 0 minmtu 68 maxmtu 1500 addrgenmode none numtxqueues 4 numrxqueues 4 gso_max_size 65536 gso_max_segs 65535
+    altname wlP1p1s0
+5: l4tbr0: <BROADCAST,MULTICAST> mtu 1500 qdisc noop state DOWN mode DEFAULT group default qlen 1000
+    link/ether e2:86:fc:f9:eb:a1 brd ff:ff:ff:ff:ff:ff promiscuity 0 minmtu 68 maxmtu 65535
+    bridge forward_delay 1500 hello_time 200 max_age 2000 ageing_time 30000 stp_state 0 priority 32768 vlan_filtering 0 vlan_protocol 802.1Q bridge_id 8000.e2:86:fc:f9:eb:a1 designated_root 8000.e2:86:fc:f9:eb:a1 root_port 0 root_path_cost 0 topology_change 0 topology_change_detected 0 hello_timer    0.00 tcn_timer    0.00 topology_change_timer    0.00 gc_timer    0.00 vlan_default_pvid 1 vlan_stats_enabled 0 vlan_stats_per_port 0 group_fwd_mask 0 group_address 01:80:c2:00:00:00 mcast_snooping 1 mcast_router 1 mcast_query_use_ifaddr 0 mcast_querier 0 mcast_hash_elasticity 16 mcast_hash_max 4096 mcast_last_member_count 2 mcast_startup_query_count 2 mcast_last_member_interval 100 mcast_membership_interval 26000 mcast_querier_interval 25500 mcast_query_interval 12500 mcast_query_response_interval 1000 mcast_startup_query_interval 3124 mcast_stats_enabled 0 mcast_igmp_version 2 mcast_mld_version 1 nf_call_iptables 0 nf_call_ip6tables 0 nf_call_arptables 0 addrgenmode eui64 numtxqueues 1 numrxqueues 1 gso_max_size 65536 gso_max_segs 65535
+6: rndis0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc pfifo_fast master l4tbr0 state DOWN mode DEFAULT group default qlen 1000
+    link/ether e2:86:fc:f9:eb:a1 brd ff:ff:ff:ff:ff:ff promiscuity 1 minmtu 14 maxmtu 15412
+    bridge_slave state disabled priority 32 cost 100 hairpin off guard off root_block off fastleave off learning on flood on port_id 0x8001 port_no 0x1 designated_port 32769 designated_cost 0 designated_bridge 8000.e2:86:fc:f9:eb:a1 designated_root 8000.e2:86:fc:f9:eb:a1 hold_timer    0.00 message_age_timer    0.00 forward_delay_timer    0.00 topology_change_ack 0 config_pending 0 proxy_arp off proxy_arp_wifi off mcast_router 1 mcast_fast_leave off mcast_flood on mcast_to_unicast off neigh_suppress off group_fwd_mask 0 group_fwd_mask_str 0x0 vlan_tunnel off isolated off addrgenmode eui64 numtxqueues 1 numrxqueues 1 gso_max_size 65536 gso_max_segs 65535
+7: usb0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc pfifo_fast master l4tbr0 state DOWN mode DEFAULT group default qlen 1000
+    link/ether e2:86:fc:f9:eb:a3 brd ff:ff:ff:ff:ff:ff promiscuity 1 minmtu 14 maxmtu 15412
+    bridge_slave state disabled priority 32 cost 100 hairpin off guard off root_block off fastleave off learning on flood on port_id 0x8002 port_no 0x2 designated_port 32770 designated_cost 0 designated_bridge 8000.e2:86:fc:f9:eb:a1 designated_root 8000.e2:86:fc:f9:eb:a1 hold_timer    0.00 message_age_timer    0.00 forward_delay_timer    0.00 topology_change_ack 0 config_pending 0 proxy_arp off proxy_arp_wifi off mcast_router 1 mcast_fast_leave off mcast_flood on mcast_to_unicast off neigh_suppress off group_fwd_mask 0 group_fwd_mask_str 0x0 vlan_tunnel off isolated off addrgenmode eui64 numtxqueues 1 numrxqueues 1 gso_max_size 65536 gso_max_segs 65535
+8: docker0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc noqueue state DOWN mode DEFAULT group default
+    link/ether 02:42:ff:40:7f:a7 brd ff:ff:ff:ff:ff:ff promiscuity 0 minmtu 68 maxmtu 65535
+    bridge forward_delay 1500 hello_time 200 max_age 2000 ageing_time 30000 stp_state 0 priority 32768 vlan_filtering 0 vlan_protocol 802.1Q bridge_id 8000.2:42:ff:40:7f:a7 designated_root 8000.2:42:ff:40:7f:a7 root_port 0 root_path_cost 0 topology_change 0 topology_change_detected 0 hello_timer    0.00 tcn_timer    0.00 topology_change_timer    0.00 gc_timer   27.60 vlan_default_pvid 1 vlan_stats_enabled 0 vlan_stats_per_port 0 group_fwd_mask 0 group_address 01:80:c2:00:00:00 mcast_snooping 1 mcast_router 1 mcast_query_use_ifaddr 0 mcast_querier 0 mcast_hash_elasticity 16 mcast_hash_max 4096 mcast_last_member_count 2 mcast_startup_query_count 2 mcast_last_member_interval 100 mcast_membership_interval 26000 mcast_querier_interval 25500 mcast_query_interval 12500 mcast_query_response_interval 1000 mcast_startup_query_interval 3124 mcast_stats_enabled 0 mcast_igmp_version 2 mcast_mld_version 1 nf_call_iptables 0 nf_call_ip6tables 0 nf_call_arptables 0 addrgenmode eui64 numtxqueues 1 numrxqueues 1 gso_max_size 65536 gso_max_segs 65535
+ip_details_link_rc=0
+=== ip_addr ===
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+dummy0           DOWN
+eth0             UP             192.168.16.32/24
+wlan0            DOWN
+l4tbr0           DOWN
+rndis0           DOWN
+usb0             DOWN
+docker0          DOWN           172.17.0.1/16
+ip_br_addr_rc=0
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host
+       valid_lft forever preferred_lft forever
+2: dummy0: <BROADCAST,NOARP> mtu 1500 qdisc noop state DOWN group default qlen 1000
+    link/ether da:44:02:51:da:93 brd ff:ff:ff:ff:ff:ff
+3: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 8966 qdisc mq state UP group default qlen 1000
+    link/ether 3c:6d:66:fb:e5:a2 brd ff:ff:ff:ff:ff:ff
+    inet 192.168.16.32/24 scope global eth0
+       valid_lft forever preferred_lft forever
+4: wlan0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc mq state DOWN group default qlen 1000
+    link/ether 9c:c7:d3:89:99:bb brd ff:ff:ff:ff:ff:ff
+    altname wlP1p1s0
+5: l4tbr0: <BROADCAST,MULTICAST> mtu 1500 qdisc noop state DOWN group default qlen 1000
+    link/ether e2:86:fc:f9:eb:a1 brd ff:ff:ff:ff:ff:ff
+6: rndis0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc pfifo_fast master l4tbr0 state DOWN group default qlen 1000
+    link/ether e2:86:fc:f9:eb:a1 brd ff:ff:ff:ff:ff:ff
+7: usb0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc pfifo_fast master l4tbr0 state DOWN group default qlen 1000
+    link/ether e2:86:fc:f9:eb:a3 brd ff:ff:ff:ff:ff:ff
+8: docker0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc noqueue state DOWN group default
+    link/ether 02:42:ff:40:7f:a7 brd ff:ff:ff:ff:ff:ff
+    inet 172.17.0.1/16 brd 172.17.255.255 scope global docker0
+       valid_lft forever preferred_lft forever
+ip_addr_rc=0
+=== mtu_per_interface ===
+interface=docker0 mtu=1500
+ mtu_rc=0
+interface=dummy0 mtu=1500
+ mtu_rc=0
+interface=eth0 mtu=8966
+ mtu_rc=0
+interface=l4tbr0 mtu=1500
+ mtu_rc=0
+interface=lo mtu=65536
+ mtu_rc=0
+interface=rndis0 mtu=1500
+ mtu_rc=0
+interface=usb0 mtu=1500
+ mtu_rc=0
+interface=wlan0 mtu=1500
+ mtu_rc=0
+=== routes_ipv4 ===
+169.254.0.0/16 dev eth0 scope link metric 1000
+172.17.0.0/16 dev docker0 proto kernel scope link src 172.17.0.1 linkdown
+192.168.16.0/24 dev eth0 proto kernel scope link src 192.168.16.32
+ip4_route_rc=0
+=== routes_ipv6 ===
+::1 dev lo proto kernel metric 256 pref medium
+ip6_route_rc=0
+=== ethtool_per_interface ===
+--- interface=docker0 ---
+Cannot get wake-on-lan settings: Operation not permitted
+Settings for docker0:
+	Supported ports: [ ]
+	Supported link modes:   Not reported
+	Supported pause frame use: No
+	Supports auto-negotiation: No
+	Supported FEC modes: Not reported
+	Advertised link modes:  Not reported
+	Advertised pause frame use: No
+	Advertised auto-negotiation: No
+	Advertised FEC modes: Not reported
+	Speed: Unknown!
+	Duplex: Unknown! (255)
+	Port: Other
+	PHYAD: 0
+	Transceiver: internal
+	Auto-negotiation: off
+	Link detected: no
+ethtool_docker0_rc=0
+--- interface=dummy0 ---
+Cannot get wake-on-lan settings: Operation not permitted
+Settings for dummy0:
+No data available
+ethtool_dummy0_rc=75
+--- interface=eth0 ---
+Cannot get wake-on-lan settings: Operation not permitted
+Settings for eth0:
+	Supported ports: [ ]
+	Supported link modes:   100baseT/Half 100baseT/Full
+	                        1000baseT/Full
+	                        1000baseKX/Full
+	                        10000baseT/Full
+	                        10000baseKX4/Full
+	                        10000baseKR/Full
+	                        2500baseT/Full
+	                        5000baseT/Full
+	Supported pause frame use: Symmetric Receive-only
+	Supports auto-negotiation: Yes
+	Supported FEC modes: Not reported
+	Advertised link modes:  100baseT/Half 100baseT/Full
+	                        1000baseT/Full
+	                        1000baseKX/Full
+	                        10000baseT/Full
+	                        10000baseKX4/Full
+	                        10000baseKR/Full
+	                        2500baseT/Full
+	                        5000baseT/Full
+	Advertised pause frame use: Symmetric Receive-only
+	Advertised auto-negotiation: Yes
+	Advertised FEC modes: Not reported
+	Link partner advertised link modes:  10baseT/Half 10baseT/Full
+	                                     100baseT/Half 100baseT/Full
+	                                     1000baseT/Full
+	                                     2500baseT/Full
+	Link partner advertised pause frame use: No
+	Link partner advertised auto-negotiation: Yes
+	Link partner advertised FEC modes: Not reported
+	Speed: 2500Mb/s
+	Duplex: Full
+	Port: Twisted Pair
+	PHYAD: 0
+	Transceiver: internal
+	Auto-negotiation: on
+	MDI-X: Unknown
+	Current message level: 0x00000000 (0)
+
+	Link detected: yes
+ethtool_eth0_rc=0
+--- interface=l4tbr0 ---
+Cannot get wake-on-lan settings: Operation not permitted
+Settings for l4tbr0:
+	Supported ports: [ ]
+	Supported link modes:   Not reported
+	Supported pause frame use: No
+	Supports auto-negotiation: No
+	Supported FEC modes: Not reported
+	Advertised link modes:  Not reported
+	Advertised pause frame use: No
+	Advertised auto-negotiation: No
+	Advertised FEC modes: Not reported
+	Speed: Unknown!
+	Duplex: Unknown! (255)
+	Port: Other
+	PHYAD: 0
+	Transceiver: internal
+	Auto-negotiation: off
+	Link detected: no
+ethtool_l4tbr0_rc=0
+--- interface=lo ---
+Cannot get wake-on-lan settings: Operation not permitted
+Settings for lo:
+	Link detected: yes
+ethtool_lo_rc=0
+--- interface=rndis0 ---
+Cannot get wake-on-lan settings: Operation not permitted
+Settings for rndis0:
+	Link detected: no
+ethtool_rndis0_rc=0
+--- interface=usb0 ---
+Cannot get wake-on-lan settings: Operation not permitted
+Settings for usb0:
+	Link detected: no
+ethtool_usb0_rc=0
+--- interface=wlan0 ---
+Cannot get wake-on-lan settings: Operation not permitted
+Settings for wlan0:
+No data available
+ethtool_wlan0_rc=75
+=== ping_peer_100 ===
+PING 192.168.16.34 (192.168.16.34) 56(84) bytes of data.
+64 bytes from 192.168.16.34: icmp_seq=1 ttl=128 time=0.692 ms
+64 bytes from 192.168.16.34: icmp_seq=2 ttl=128 time=0.827 ms
+64 bytes from 192.168.16.34: icmp_seq=3 ttl=128 time=1.12 ms
+64 bytes from 192.168.16.34: icmp_seq=4 ttl=128 time=0.805 ms
+64 bytes from 192.168.16.34: icmp_seq=5 ttl=128 time=0.797 ms
+64 bytes from 192.168.16.34: icmp_seq=6 ttl=128 time=0.769 ms
+64 bytes from 192.168.16.34: icmp_seq=7 ttl=128 time=0.759 ms
+64 bytes from 192.168.16.34: icmp_seq=8 ttl=128 time=1.19 ms
+64 bytes from 192.168.16.34: icmp_seq=9 ttl=128 time=1.17 ms
+64 bytes from 192.168.16.34: icmp_seq=10 ttl=128 time=1.31 ms
+64 bytes from 192.168.16.34: icmp_seq=11 ttl=128 time=1.22 ms
+64 bytes from 192.168.16.34: icmp_seq=12 ttl=128 time=1.46 ms
+64 bytes from 192.168.16.34: icmp_seq=13 ttl=128 time=1.21 ms
+64 bytes from 192.168.16.34: icmp_seq=14 ttl=128 time=1.35 ms
+64 bytes from 192.168.16.34: icmp_seq=15 ttl=128 time=1.33 ms
+64 bytes from 192.168.16.34: icmp_seq=16 ttl=128 time=1.32 ms
+64 bytes from 192.168.16.34: icmp_seq=17 ttl=128 time=1.29 ms
+64 bytes from 192.168.16.34: icmp_seq=18 ttl=128 time=1.31 ms
+64 bytes from 192.168.16.34: icmp_seq=19 ttl=128 time=1.35 ms
+64 bytes from 192.168.16.34: icmp_seq=20 ttl=128 time=1.39 ms
+64 bytes from 192.168.16.34: icmp_seq=21 ttl=128 time=1.33 ms
+64 bytes from 192.168.16.34: icmp_seq=22 ttl=128 time=1.28 ms
+64 bytes from 192.168.16.34: icmp_seq=23 ttl=128 time=1.20 ms
+64 bytes from 192.168.16.34: icmp_seq=24 ttl=128 time=1.37 ms
+64 bytes from 192.168.16.34: icmp_seq=25 ttl=128 time=1.36 ms
+64 bytes from 192.168.16.34: icmp_seq=26 ttl=128 time=1.33 ms
+64 bytes from 192.168.16.34: icmp_seq=27 ttl=128 time=1.32 ms
+64 bytes from 192.168.16.34: icmp_seq=28 ttl=128 time=1.31 ms
+64 bytes from 192.168.16.34: icmp_seq=29 ttl=128 time=1.42 ms
+64 bytes from 192.168.16.34: icmp_seq=30 ttl=128 time=2.33 ms
+64 bytes from 192.168.16.34: icmp_seq=31 ttl=128 time=1.41 ms
+64 bytes from 192.168.16.34: icmp_seq=32 ttl=128 time=1.30 ms
+64 bytes from 192.168.16.34: icmp_seq=33 ttl=128 time=1.40 ms
+64 bytes from 192.168.16.34: icmp_seq=34 ttl=128 time=38.1 ms
+64 bytes from 192.168.16.34: icmp_seq=35 ttl=128 time=49.7 ms
+64 bytes from 192.168.16.34: icmp_seq=36 ttl=128 time=54.9 ms
+64 bytes from 192.168.16.34: icmp_seq=37 ttl=128 time=55.4 ms
+64 bytes from 192.168.16.34: icmp_seq=38 ttl=128 time=55.0 ms
+64 bytes from 192.168.16.34: icmp_seq=39 ttl=128 time=54.6 ms
+64 bytes from 192.168.16.34: icmp_seq=40 ttl=128 time=55.7 ms
+64 bytes from 192.168.16.34: icmp_seq=41 ttl=128 time=56.1 ms
+64 bytes from 192.168.16.34: icmp_seq=42 ttl=128 time=56.8 ms
+64 bytes from 192.168.16.34: icmp_seq=43 ttl=128 time=1.43 ms
+64 bytes from 192.168.16.34: icmp_seq=44 ttl=128 time=1.34 ms
+64 bytes from 192.168.16.34: icmp_seq=45 ttl=128 time=1.26 ms
+64 bytes from 192.168.16.34: icmp_seq=46 ttl=128 time=1.17 ms
+64 bytes from 192.168.16.34: icmp_seq=47 ttl=128 time=1.24 ms
+64 bytes from 192.168.16.34: icmp_seq=48 ttl=128 time=1.20 ms
+64 bytes from 192.168.16.34: icmp_seq=49 ttl=128 time=1.24 ms
+64 bytes from 192.168.16.34: icmp_seq=50 ttl=128 time=1.26 ms
+64 bytes from 192.168.16.34: icmp_seq=51 ttl=128 time=1.18 ms
+64 bytes from 192.168.16.34: icmp_seq=52 ttl=128 time=1.14 ms
+64 bytes from 192.168.16.34: icmp_seq=53 ttl=128 time=1.23 ms
+64 bytes from 192.168.16.34: icmp_seq=54 ttl=128 time=1.18 ms
+64 bytes from 192.168.16.34: icmp_seq=55 ttl=128 time=1.12 ms
+64 bytes from 192.168.16.34: icmp_seq=56 ttl=128 time=0.896 ms
+64 bytes from 192.168.16.34: icmp_seq=57 ttl=128 time=1.29 ms
+64 bytes from 192.168.16.34: icmp_seq=58 ttl=128 time=1.18 ms
+64 bytes from 192.168.16.34: icmp_seq=59 ttl=128 time=1.10 ms
+64 bytes from 192.168.16.34: icmp_seq=60 ttl=128 time=1.10 ms
+64 bytes from 192.168.16.34: icmp_seq=61 ttl=128 time=1.15 ms
+64 bytes from 192.168.16.34: icmp_seq=62 ttl=128 time=1.19 ms
+64 bytes from 192.168.16.34: icmp_seq=63 ttl=128 time=1.24 ms
+64 bytes from 192.168.16.34: icmp_seq=64 ttl=128 time=1.21 ms
+64 bytes from 192.168.16.34: icmp_seq=65 ttl=128 time=1.13 ms
+64 bytes from 192.168.16.34: icmp_seq=66 ttl=128 time=0.818 ms
+64 bytes from 192.168.16.34: icmp_seq=67 ttl=128 time=1.01 ms
+64 bytes from 192.168.16.34: icmp_seq=68 ttl=128 time=0.897 ms
+64 bytes from 192.168.16.34: icmp_seq=69 ttl=128 time=0.791 ms
+64 bytes from 192.168.16.34: icmp_seq=70 ttl=128 time=0.848 ms
+64 bytes from 192.168.16.34: icmp_seq=71 ttl=128 time=1.36 ms
+64 bytes from 192.168.16.34: icmp_seq=72 ttl=128 time=1.26 ms
+64 bytes from 192.168.16.34: icmp_seq=73 ttl=128 time=1.34 ms
+64 bytes from 192.168.16.34: icmp_seq=74 ttl=128 time=1.46 ms
+64 bytes from 192.168.16.34: icmp_seq=75 ttl=128 time=1.35 ms
+64 bytes from 192.168.16.34: icmp_seq=76 ttl=128 time=1.29 ms
+64 bytes from 192.168.16.34: icmp_seq=77 ttl=128 time=1.25 ms
+64 bytes from 192.168.16.34: icmp_seq=78 ttl=128 time=1.10 ms
+64 bytes from 192.168.16.34: icmp_seq=79 ttl=128 time=0.535 ms
+64 bytes from 192.168.16.34: icmp_seq=80 ttl=128 time=0.982 ms
+64 bytes from 192.168.16.34: icmp_seq=81 ttl=128 time=1.06 ms
+64 bytes from 192.168.16.34: icmp_seq=82 ttl=128 time=1.06 ms
+64 bytes from 192.168.16.34: icmp_seq=83 ttl=128 time=0.516 ms
+64 bytes from 192.168.16.34: icmp_seq=84 ttl=128 time=0.858 ms
+64 bytes from 192.168.16.34: icmp_seq=85 ttl=128 time=0.384 ms
+64 bytes from 192.168.16.34: icmp_seq=86 ttl=128 time=0.951 ms
+64 bytes from 192.168.16.34: icmp_seq=87 ttl=128 time=0.647 ms
+64 bytes from 192.168.16.34: icmp_seq=88 ttl=128 time=1.08 ms
+64 bytes from 192.168.16.34: icmp_seq=89 ttl=128 time=1.33 ms
+64 bytes from 192.168.16.34: icmp_seq=90 ttl=128 time=1.33 ms
+64 bytes from 192.168.16.34: icmp_seq=91 ttl=128 time=1.19 ms
+64 bytes from 192.168.16.34: icmp_seq=92 ttl=128 time=1.33 ms
+64 bytes from 192.168.16.34: icmp_seq=93 ttl=128 time=1.25 ms
+64 bytes from 192.168.16.34: icmp_seq=94 ttl=128 time=1.26 ms
+64 bytes from 192.168.16.34: icmp_seq=95 ttl=128 time=1.40 ms
+64 bytes from 192.168.16.34: icmp_seq=96 ttl=128 time=1.40 ms
+64 bytes from 192.168.16.34: icmp_seq=97 ttl=128 time=1.33 ms
+64 bytes from 192.168.16.34: icmp_seq=98 ttl=128 time=1.32 ms
+64 bytes from 192.168.16.34: icmp_seq=99 ttl=128 time=1.21 ms
+64 bytes from 192.168.16.34: icmp_seq=100 ttl=128 time=1.27 ms
+
+--- 192.168.16.34 ping statistics ---
+100 packets transmitted, 100 received, 0% packet loss, time 99308ms
+rtt min/avg/max/mdev = 0.384/5.832/56.847/14.905 ms
+ping_100_rc=0
+=== iperf3_peer_attempt ===
+{
+	"start":	{
+		"connected":	[],
+		"version":	"iperf 3.7",
+		"system_info":	"Linux ubuntu 5.10.120-tegra #1 SMP PREEMPT Tue Aug 1 12:32:50 PDT 2023 aarch64"
+	},
+	"intervals":	[],
+	"end":	{
+	},
+	"error":	"error - unable to connect to server: Connection refused"
+}
+iperf3_peer_rc=1
+=== listeners ===
+Netid  State   Recv-Q  Send-Q   Local Address:Port    Peer Address:Port Process
+udp    UNCONN  0       0              0.0.0.0:55780        0.0.0.0:*
+udp    UNCONN  0       0           127.0.0.53:53           0.0.0.0:*
+udp    UNCONN  0       0              0.0.0.0:111          0.0.0.0:*
+udp    UNCONN  0       0              0.0.0.0:319          0.0.0.0:*
+udp    UNCONN  0       0              0.0.0.0:320          0.0.0.0:*
+udp    UNCONN  0       0              0.0.0.0:5353         0.0.0.0:*
+udp    UNCONN  0       0                    *:57292              *:*
+udp    UNCONN  0       0                    *:111                *:*
+udp    UNCONN  0       0                    *:5353               *:*
+tcp    LISTEN  0       4096           0.0.0.0:111          0.0.0.0:*
+tcp    LISTEN  0       4096     127.0.0.53%lo:53           0.0.0.0:*
+tcp    LISTEN  0       128            0.0.0.0:22           0.0.0.0:*
+tcp    LISTEN  0       100            0.0.0.0:1883         0.0.0.0:*
+tcp    LISTEN  0       4096         127.0.0.1:38851        0.0.0.0:*
+tcp    LISTEN  0       4096              [::]:111             [::]:*
+tcp    LISTEN  0       128               [::]:22              [::]:*
+tcp    LISTEN  0       100               [::]:1883            [::]:*
+tcp    LISTEN  0       4096                 *:9188               *:*     users:(("radar-control-a",pid=1038,fd=3))
+ss_rc=0
+=== end_timestamp ===
+2023-03-15T16:28:25+00:00
