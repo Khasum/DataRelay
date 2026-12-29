@@ -1,4 +1,4 @@
-use std::{env, io, net::SocketAddr, time::Duration};
+use std::{env, io, io::Write, net::SocketAddr, time::Duration};
 use tokio::{net::UdpSocket, time::timeout};
 
 #[tokio::main]
@@ -45,6 +45,7 @@ async fn main() -> io::Result<()> {
         .map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "invalid socket address"))?;
     let socket = UdpSocket::bind(bind).await?;
     println!("READY udp={}", bind);
+    io::stdout().flush()?;
     let mut buf = vec![0u8; 64 * 1024];
     for n in 1..=count {
         let (len, peer) = timeout(
@@ -69,6 +70,7 @@ async fn main() -> io::Result<()> {
                 .collect::<Vec<_>>()
                 .join(" ")
         );
+        io::stdout().flush()?;
     }
     Ok(())
 }

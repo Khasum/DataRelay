@@ -16,12 +16,25 @@ RECV = ROOT / "target" / "debug" / "relay-recv.exe"
 BASE = json.loads((ROOT / "config" / "thermal-demo.json").read_text(encoding="utf-8-sig"))
 
 
+_used_ports = set()
+
+
 def free_port():
-    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    s.bind(("127.0.0.1", 0))
-    p = s.getsockname()[1]
-    s.close()
-    return p
+    # Windows may briefly retain a just-closed endpoint. Retry and avoid
+    # selecting the same numeric port for concurrent TCP/UDP cases.
+    for _ in range(20):
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        try:
+            s.bind(("127.0.0.1", 0))
+            p = s.getsockname()[1]
+        except OSError:
+            continue
+        finally:
+            s.close()
+        if p not in _used_ports:
+            _used_ports.add(p)
+            return p
+    raise RuntimeError("could not select a free loopback port after retries")
 
 
 def reader(proc, out):

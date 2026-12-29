@@ -1,19 +1,36 @@
-use datarelay_engine::{load_config, run};
+use datarelay_engine::{load_config, run_with_paused};
+use std::collections::HashSet;
 use std::path::PathBuf;
 
 #[tokio::main]
 async fn main() {
     let mut args = std::env::args_os().skip(1);
     let mut config: Option<PathBuf> = None;
+    let mut paused_routes = HashSet::new();
+    let mut check_only = false;
     while let Some(arg) = args.next() {
         if arg == "--config" {
             config = args.next().map(PathBuf::from);
+        } else if arg == "--pause" {
+            let Some(route) = args.next() else {
+                eprintln!("error: --pause requires a route id");
+                std::process::exit(2);
+            };
+            paused_routes.insert(route.to_string_lossy().into_owned());
+        } else if arg == "--check-config" {
+            check_only = true;
+            config = args.next().map(PathBuf::from);
+        } else if arg == "--version" {
+            println!("datarelay-engine {}", env!("CARGO_PKG_VERSION"));
+            return;
         } else if arg == "--help" || arg == "-h" {
-            println!("datarelay-engine --config <thermal-demo.json>");
+            println!("datarelay-engine --config <thermal-demo.json> [--pause <route-id> ...]");
+            println!("datarelay-engine --check-config <path>");
+            println!("datarelay-engine --version");
             return;
         } else {
             eprintln!(
-                "error: unknown argument '{}', expected --config <path>",
+                "error: unknown argument '{}', expected --config <path> [--pause <route-id>]",
                 arg.to_string_lossy()
             );
             std::process::exit(2);
@@ -30,7 +47,11 @@ async fn main() {
             std::process::exit(2);
         }
     };
-    if let Err(e) = run(cfg).await {
+    if check_only {
+        println!("CONFIG_OK path={}", path.display());
+        return;
+    }
+    if let Err(e) = run_with_paused(cfg, &paused_routes).await {
         eprintln!("engine stopped: {e}");
         std::process::exit(1);
     }

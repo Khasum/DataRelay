@@ -1,7 +1,7 @@
-use std::{env, io};
+use std::{env, io, io::Write};
 use tokio::{
     io::AsyncWriteExt,
-    net::TcpStream,
+    net::{TcpStream, UdpSocket},
     time::{sleep, Duration},
 };
 
@@ -23,10 +23,11 @@ fn decode_hex(input: &str) -> Result<Vec<u8>, String> {
 async fn main() -> io::Result<()> {
     let args: Vec<String> = env::args().skip(1).collect();
     if args.iter().any(|x| x == "--help" || x == "-h") {
-        println!("relay-send --addr HOST:PORT --chunks HEX[,HEX...] [--chunks ...]");
+        println!("relay-send --addr HOST:PORT --chunks HEX[,HEX...] [--chunks ...] [--udp]");
         return Ok(());
     }
     let mut addr = None;
+    let mut udp = false;
     let mut chunks = Vec::new();
     let mut i = 0;
     while i < args.len() {
@@ -47,6 +48,7 @@ async fn main() -> io::Result<()> {
                     );
                 }
             }
+            "--udp" => udp = true,
             x => {
                 return Err(io::Error::new(
                     io::ErrorKind::InvalidInput,
@@ -63,6 +65,25 @@ async fn main() -> io::Result<()> {
             io::ErrorKind::InvalidInput,
             "at least one --chunks is required",
         ));
+    }
+    if udp {
+        let socket = UdpSocket::bind("0.0.0.0:0").await?;
+        for (n, chunk) in chunks.iter().enumerate() {
+            socket.send_to(chunk, &addr).await?;
+            println!(
+                "sent datagram={} bytes={} hex={}",
+                n + 1,
+                chunk.len(),
+                chunk
+                    .iter()
+                    .map(|b| format!("{b:02X}"))
+                    .collect::<Vec<_>>()
+                    .join(" ")
+            );
+            io::stdout().flush()?;
+            sleep(Duration::from_millis(30)).await;
+        }
+        return Ok(());
     }
     let mut stream = None;
     for _ in 0..50 {
@@ -93,6 +114,7 @@ async fn main() -> io::Result<()> {
                 .collect::<Vec<_>>()
                 .join(" ")
         );
+        io::stdout().flush()?;
         sleep(Duration::from_millis(30)).await;
     }
     Ok(())
