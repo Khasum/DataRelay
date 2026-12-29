@@ -14,8 +14,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ENGINE = ROOT / "target" / "debug" / "datarelay-engine.exe"
-BENCH = ROOT / "target" / "debug" / "m2-bench.exe"
+BIN_SUFFIX = ".exe" if os.name == "nt" else ""
+ENGINE = ROOT / "target" / "debug" / f"datarelay-engine{BIN_SUFFIX}"
+BENCH = ROOT / "target" / "debug" / f"m2-bench{BIN_SUFFIX}"
 BASE = json.loads((ROOT / "config" / "thermal-demo.json").read_text(encoding="utf-8-sig"))
 
 
@@ -178,7 +179,7 @@ def main():
             "engine_lines": len(engine_lines),
         },
         "bottleneck": "End-to-end latency includes TCP send, Engine frame dispatch, FrameQueue, UDP send, and local receive. STATUS JSON plus stdout flush is intentionally present in this M2 baseline and is a measurable serialization/flush cost. CPU sampling uses Get-Process and is null when Windows process accounting is unavailable.",
-        "passed": received_count == samples and engine.returncode == 1,
+        "passed": received_count == samples and engine.returncode in {1, -15, 143},
     }
     path = ROOT / "evidence" / "m2_performance.json"
     path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")

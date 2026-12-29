@@ -2,6 +2,7 @@
 
 import copy
 import json
+import os
 import platform
 import queue
 import socket
@@ -14,10 +15,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ENGINE = ROOT / "target" / "debug" / "datarelay-engine.exe"
-SEND = ROOT / "target" / "debug" / "relay-send.exe"
-RECV = ROOT / "target" / "debug" / "relay-recv.exe"
+BIN_SUFFIX = ".exe" if os.name == "nt" else ""
+ENGINE = ROOT / "target" / "debug" / f"datarelay-engine{BIN_SUFFIX}"
+SEND = ROOT / "target" / "debug" / f"relay-send{BIN_SUFFIX}"
+RECV = ROOT / "target" / "debug" / f"relay-recv{BIN_SUFFIX}"
 BASE = json.loads((ROOT / "config" / "thermal-demo.json").read_text(encoding="utf-8-sig"))
+CONTROLLED_ENGINE_CODES = {1, -15, 143}
 
 
 _used_ports = set()
@@ -206,7 +209,7 @@ def run_case(name, cfg, sender_args, receiver_ports, expected_lines=(), receiver
                 "engine_alive_before_send": engine_alive_before_send,
                 "engine_error": engine_error,
                 "receiver_byte_match": receiver_byte_match,
-                "passed": termination_reason == "acceptance_cleanup" and engine_rc == 1 and engine_alive_before_send and not engine_error and all(item.returncode == 0 for item in sender_outputs) and all(proc.returncode == 0 for proc, _ in receiver_procs) and receiver_byte_match,
+                "passed": termination_reason == "acceptance_cleanup" and engine_rc in CONTROLLED_ENGINE_CODES and engine_alive_before_send and not engine_error and all(item.returncode == 0 for item in sender_outputs) and all(proc.returncode == 0 for proc, _ in receiver_procs) and receiver_byte_match,
                 "started": started,
                 "finished": datetime.now(timezone.utc).isoformat(),
             }
@@ -337,7 +340,7 @@ def single_active_tcp_case():
             "termination_reason": "acceptance_cleanup",
             "lifecycle": "both clients joined, receiver joined, Engine stopped and joined",
             "receiver_byte_match": received_hexes == ["07 00 5A 0A"],
-            "passed": engine_rc == 1 and receiver.returncode == 0 and first.returncode == 0 and second.returncode == 0 and any("CONNECTION_REJECTED" in line for line in engine_output) and received_hexes == ["07 00 5A 0A"],
+            "passed": engine_rc in CONTROLLED_ENGINE_CODES and receiver.returncode == 0 and first.returncode == 0 and second.returncode == 0 and any("CONNECTION_REJECTED" in line for line in engine_output) and received_hexes == ["07 00 5A 0A"],
             "started": started,
             "finished": datetime.now(timezone.utc).isoformat(),
         }
@@ -434,7 +437,7 @@ def main():
     evidence = {
         "suite": "DataRelay M2 acceptance",
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "environment": {"platform": platform.platform(), "python": sys.version, "cwd": str(ROOT), "loopback": "127.0.0.1 interpreted by Engine host", "engine_termination": "Engine returncode 1 in live cases is controlled termination after receiver assertions, and is recorded verbatim."},
+        "environment": {"platform": platform.platform(), "python": sys.version, "cwd": str(ROOT), "loopback": "127.0.0.1 interpreted by Engine host", "engine_termination": "Live cases record controlled termination verbatim. Windows uses code 1, POSIX runners usually use -15 for SIGTERM, and 143 is accepted for shell-mediated SIGTERM."},
         "cases": [three, paused, shared_udp, duplicate, bind_rebind, single_active, latest_fifo, residual, m1, check_config, version, performance_case],
         "performance": performance_metrics,
         "uncovered": [

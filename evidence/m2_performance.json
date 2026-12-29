@@ -8,8 +8,8 @@
     "--config",
     "<temporary-config>"
   ],
-  "started": "2026-12-29T05:22:24.819746+00:00",
-  "finished": "2026-12-29T05:22:25.455089+00:00",
+  "started": "2026-12-29T05:27:46.677555+00:00",
+  "finished": "2026-12-29T05:27:47.341623+00:00",
   "environment": {
     "platform": "win32",
     "python": "3.13.12 | packaged by Anaconda, Inc. | (main, Feb 24 2026, 16:05:56) [MSC v.1942 64 bit (AMD64)]",
@@ -19,15 +19,15 @@
     "samples": 10000,
     "p50_us": 0.6,
     "p99_us": 0.8,
-    "throughput_ops_per_sec": 1477672.3704820168
+    "throughput_ops_per_sec": 1488671.2120761008
   },
   "dispatch_socket": {
     "samples": 2048,
-    "latency_p50_ms": 36.0382,
-    "latency_p99_ms": 69.1533,
-    "throughput_frames_per_sec": 17949.796662564204,
-    "cpu_seconds": 0.171875,
-    "cpu_percent_of_machine": 6.276695355994105,
+    "latency_p50_ms": 30.0676,
+    "latency_p99_ms": 64.4744,
+    "throughput_frames_per_sec": 13985.842066467501,
+    "cpu_seconds": 0.234375,
+    "cpu_percent_of_machine": 6.6689691860520846,
     "received_datagrams": 2048,
     "engine_returncode": 1,
     "engine_lines": 8195

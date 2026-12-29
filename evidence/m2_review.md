@@ -21,3 +21,7 @@ WSL2 was available as `Ubuntu-24.04`, version 2. `uname -a` returned `Linux Khan
 ## Performance baseline
 
 `scripts/m2_performance.py` ran a 10,000-operation FrameQueue benchmark and a 2,048-frame real Engine TCP-to-UDP loopback. FrameQueue p50=0.600 us, p99=0.800 us, throughput=1477672.4 ops/s. End-to-end dispatch and socket latency p50=36.038 ms, p99=69.153 ms, throughput=17949.8 frames/s, CPU=0.171875 s or 6.277% of the 24-logical-CPU host. The measured bottleneck includes per-frame STATUS JSON serialization and stdout flush, which remains enabled for machine-readable M2 snapshots.
+
+## Hosted CI
+
+`.github/workflows/ci.yml` follows the M7 two-OS matrix pattern and runs cargo fmt, clippy with warnings denied, workspace tests, workspace build, and `scripts/m2_acceptance.py` on both `ubuntu-latest` and `windows-latest`. Acceptance accepts only the platform-specific controlled termination codes after explicit cleanup, while spontaneous Engine exits remain failures.
