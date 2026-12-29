@@ -1,0 +1,69 @@
+timestamp=2023-03-15T17:59:26+00:00
+fmt_rc=0
+    Checking pin-project-lite v0.2.19
+    Checking bytes v1.12.2
+    Checking itoa v1.0.19
+    Checking memchr v2.8.4
+    Checking libc v0.2.192
+    Checking serde_core v1.0.230
+    Checking zmij v1.0.23
+    Checking thiserror v2.0.27
+    Checking errno v0.3.15
+    Checking mio v1.2.6
+    Checking socket2 v0.6.7
+    Checking signal-hook-registry v1.4.9
+    Checking tokio v1.55.1
+    Checking serde v1.0.230
+    Checking serde_json v1.0.157
+    Checking datarelay-engine v0.1.0 (/home/nvidia/DataRelay-engine-cli-natural-exit/engine)
+    Checking datarelay-tools v0.1.0 (/home/nvidia/DataRelay-engine-cli-natural-exit/tools)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.34s
+clippy_rc=0
+   Compiling datarelay-engine v0.1.0 (/home/nvidia/DataRelay-engine-cli-natural-exit/engine)
+   Compiling datarelay-tools v0.1.0 (/home/nvidia/DataRelay-engine-cli-natural-exit/tools)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.19s
+     Running unittests src/lib.rs (target/debug/build/datarelay-engine/9f03bb733f33f290/out/datarelay_engine-9f03bb733f33f290)
+
+running 4 tests
+test tests::chunks_wait_and_contiguous ... ok
+test tests::invalid_config_path_error ... ok
+test tests::golden_positive_and_negative ... ok
+test tests::overflow_rejected ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/datarelay-engine/7447596a59e4e713/out/datarelay_engine-7447596a59e4e713)
+
+running 5 tests
+test tests::invalid_arguments_keep_exit_code_two ... ok
+test tests::parses_check_config_command ... ok
+test tests::parses_config_and_run_for_ms ... ok
+test tests::parses_version_command ... ok
+test tests::config_check_exit_codes_cover_success_and_failure ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/relay-recv.rs (target/debug/build/datarelay-tools/c48dedcedc4e7ac0/out/relay_recv-c48dedcedc4e7ac0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/relay-send.rs (target/debug/build/datarelay-tools/24785411f0158047/out/relay_send-24785411f0158047)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests datarelay_engine
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+test_rc=0
+   Compiling datarelay-engine v0.1.0 (/home/nvidia/DataRelay-engine-cli-natural-exit/engine)
+   Compiling datarelay-tools v0.1.0 (/home/nvidia/DataRelay-engine-cli-natural-exit/tools)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.15s
+build_rc=0
+end_timestamp=2023-03-15T17:59:34+00:00

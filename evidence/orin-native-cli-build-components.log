@@ -1,0 +1,84 @@
+timestamp=2023-03-15T17:58:43+00:00
+tar: rustfmt-1.101.0-aarch64-unknown-linux-gnu/rustfmt-preview/share/doc/rustfmt/LICENSE-APACHE: time stamp 2026-12-22 21:43:38 is 119072694.83820384 s in the future
+tar: rustfmt-1.101.0-aarch64-unknown-linux-gnu/LICENSE-APACHE: time stamp 2026-12-22 21:43:38 is 119072694.837963136 s in the future
+tar: rustfmt-1.101.0-aarch64-unknown-linux-gnu/rustfmt-preview/share/doc/rustfmt/LICENSE-MIT: time stamp 2026-12-22 21:43:38 is 119072694.837904896 s in the future
+tar: rustfmt-1.101.0-aarch64-unknown-linux-gnu/LICENSE-MIT: time stamp 2026-12-22 21:43:38 is 119072694.837866048 s in the future
+tar: rustfmt-1.101.0-aarch64-unknown-linux-gnu/rustfmt-preview/share/doc/rustfmt/README.md: time stamp 2026-12-22 21:43:38 is 119072694.837781504 s in the future
+tar: rustfmt-1.101.0-aarch64-unknown-linux-gnu/README.md: time stamp 2026-12-22 21:43:38 is 119072694.837727424 s in the future
+tar: rustfmt-1.101.0-aarch64-unknown-linux-gnu/builder-config: time stamp 2026-12-22 21:43:38 is 119072694.837676864 s in the future
+tar: rustfmt-1.101.0-aarch64-unknown-linux-gnu/install.sh: time stamp 2026-12-22 21:43:38 is 119072694.83760272 s in the future
+tar: rustfmt-1.101.0-aarch64-unknown-linux-gnu/git-commit-hash: time stamp 2026-12-22 21:43:38 is 119072694.837562656 s in the future
+tar: rustfmt-1.101.0-aarch64-unknown-linux-gnu/rustfmt-preview/manifest.in: time stamp 2026-12-22 21:43:38 is 119072694.83752496 s in the future
+tar: rustfmt-1.101.0-aarch64-unknown-linux-gnu/rust-installer-version: time stamp 2026-12-22 21:43:38 is 119072694.837487424 s in the future
+tar: rustfmt-1.101.0-aarch64-unknown-linux-gnu/version: time stamp 2026-12-22 21:43:38 is 119072694.837443808 s in the future
+tar: rustfmt-1.101.0-aarch64-unknown-linux-gnu/git-commit-info: time stamp 2026-12-22 21:43:38 is 119072694.83740352 s in the future
+tar: rustfmt-1.101.0-aarch64-unknown-linux-gnu/components: time stamp 2026-12-22 21:43:38 is 119072694.837363648 s in the future
+tar: rustfmt-1.101.0-aarch64-unknown-linux-gnu/rustfmt-preview/bin/cargo-fmt: time stamp 2026-12-22 21:43:38 is 119072694.796866144 s in the future
+tar: rustfmt-1.101.0-aarch64-unknown-linux-gnu/rustfmt-preview/bin/rustfmt: time stamp 2026-12-22 21:43:38 is 119072694.710986048 s in the future
+extract rustfmt-1.101.0-aarch64-unknown-linux-gnu.tar.xz rc=0
+tar: clippy-1.101.0-aarch64-unknown-linux-gnu/LICENSE-APACHE: time stamp 2026-12-22 21:43:38 is 119072694.70432432 s in the future
+tar: clippy-1.101.0-aarch64-unknown-linux-gnu/clippy-preview/share/doc/clippy/LICENSE-APACHE: time stamp 2026-12-22 21:43:38 is 119072694.704048288 s in the future
+tar: clippy-1.101.0-aarch64-unknown-linux-gnu/LICENSE-MIT: time stamp 2026-12-22 21:43:38 is 119072694.703966912 s in the future
+tar: clippy-1.101.0-aarch64-unknown-linux-gnu/clippy-preview/share/doc/clippy/LICENSE-MIT: time stamp 2026-12-22 21:43:38 is 119072694.703908512 s in the future
+tar: clippy-1.101.0-aarch64-unknown-linux-gnu/README.md: time stamp 2026-12-22 21:43:38 is 119072694.70382368 s in the future
+tar: clippy-1.101.0-aarch64-unknown-linux-gnu/clippy-preview/share/doc/clippy/README.md: time stamp 2026-12-22 21:43:38 is 119072694.703732576 s in the future
+tar: clippy-1.101.0-aarch64-unknown-linux-gnu/builder-config: time stamp 2026-12-22 21:43:38 is 119072694.703659168 s in the future
+tar: clippy-1.101.0-aarch64-unknown-linux-gnu/install.sh: time stamp 2026-12-22 21:43:38 is 119072694.703208 s in the future
+tar: clippy-1.101.0-aarch64-unknown-linux-gnu/git-commit-hash: time stamp 2026-12-22 21:43:38 is 119072694.703141408 s in the future
+tar: clippy-1.101.0-aarch64-unknown-linux-gnu/clippy-preview/manifest.in: time stamp 2026-12-22 21:43:38 is 119072694.703088448 s in the future
+tar: clippy-1.101.0-aarch64-unknown-linux-gnu/rust-installer-version: time stamp 2026-12-22 21:43:38 is 119072694.703036896 s in the future
+tar: clippy-1.101.0-aarch64-unknown-linux-gnu/version: time stamp 2026-12-22 21:43:38 is 119072694.70298624 s in the future
+tar: clippy-1.101.0-aarch64-unknown-linux-gnu/git-commit-info: time stamp 2026-12-22 21:43:38 is 119072694.702931808 s in the future
+tar: clippy-1.101.0-aarch64-unknown-linux-gnu/clippy-preview/bin/clippy-driver: time stamp 2026-12-22 21:43:38 is 119072694.471660672 s in the future
+tar: clippy-1.101.0-aarch64-unknown-linux-gnu/components: time stamp 2026-12-22 21:43:38 is 119072694.471483648 s in the future
+tar: clippy-1.101.0-aarch64-unknown-linux-gnu/clippy-preview/bin/cargo-clippy: time stamp 2026-12-22 21:43:38 is 119072694.464575744 s in the future
+extract clippy-1.101.0-aarch64-unknown-linux-gnu.tar.xz rc=0
+install: creating uninstall script at /home/nvidia/.local/rust-1.101.0/lib/rustlib/uninstall.sh
+install: installing component 'clippy-preview'
+
+    clippy installed.
+
+install extracted-components/clippy-1.101.0-aarch64-unknown-linux-gnu rc=0
+install: creating uninstall script at /home/nvidia/.local/rust-1.101.0/lib/rustlib/uninstall.sh
+install: installing component 'rustfmt-preview'
+
+    rustfmt installed.
+
+install extracted-components/rustfmt-1.101.0-aarch64-unknown-linux-gnu rc=0
+/home/nvidia/.local/rust-1.101.0/bin/cargo-fmt
+cargo_fmt_path_rc=0
+/home/nvidia/.local/rust-1.101.0/bin/cargo-clippy
+cargo_clippy_path_rc=0
+`cargo metadata` exited with an error: error: could not find `Cargo.toml` in `/home/nvidia/rust-offline` or any parent directory
+
+This utility formats all bin and lib files of the current crate using rustfmt.
+
+Usage: cargo fmt [OPTIONS] [-- <rustfmt_options>...]
+
+Arguments:
+  [rustfmt_options]...  Options passed to rustfmt
+
+Options:
+  -q, --quiet
+          No output printed to stdout
+  -v, --verbose
+          Use verbose output
+      --version
+          Print rustfmt version and exit
+  -p, --package <package>...
+          Specify package to format
+      --manifest-path <manifest-path>
+          Specify path to Cargo.toml
+      --message-format <message-format>
+          Specify message-format: short|human
+      --all
+          Format all packages, and also their local path-based dependencies
+      --check
+          Run rustfmt in check mode
+  -h, --help
+          Print help
+
+fmt_rc=1
+error: could not find `Cargo.toml` in `/home/nvidia/rust-offline` or any parent directory
+clippy_rc=101
+end_timestamp=2023-03-15T17:58:44+00:00

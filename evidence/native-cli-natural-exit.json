@@ -1,0 +1,107 @@
+﻿{
+    "schema":  "DataRelay native CLI natural exit validation v1",
+    "recorded_date":  "2026-12-29",
+    "branch":  "phase/engine-cli-natural-exit",
+    "source_commit":  "71e8b79fbdc0c758483303e4843aa429850ee71d",
+    "production_logic_modified":  true,
+    "device":  {
+                   "target":  "nvidia@192.168.16.32",
+                   "model":  "Jetson AGX Orin Developer Kit",
+                   "os":  "Ubuntu 20.04.6 LTS",
+                   "architecture":  "aarch64-unknown-linux-gnu",
+                   "rustc":  "rustc 1.101.0 (4fe83d837 2026-12-22)",
+                   "cargo":  "cargo 1.101.0 (6b5fa4792 2026-12-16)",
+                   "llvm":  "23.1.8"
+               },
+    "component_install":  {
+                              "method":  "official Rust 1.101.0 ARM64 tarballs downloaded on Windows and installed offline",
+                              "rustfmt_sha256":  "81B1C4CF297B644533B65293958893F240C77A68C283F4CEE33380EF9C7A7A1E",
+                              "rustfmt_bytes":  2335184,
+                              "clippy_sha256":  "E52F6B3B312C23A1FAD7F714AA98FC3B3622347C484F0036FE93D513ADF6ED2A",
+                              "clippy_bytes":  3873708,
+                              "rustfmt_install_rc":  0,
+                              "clippy_install_rc":  0,
+                              "initial_fmt_rc":  101,
+                              "initial_clippy_rc":  101,
+                              "initial_failure":  "base ARM64 tarballs lacked cargo-fmt and cargo-clippy",
+                              "final_component_log":  "evidence/orin-native-cli-build-components.log"
+                          },
+    "windows":  {
+                    "version_rc":  0,
+                    "check_valid_rc":  0,
+                    "check_invalid_rc":  2,
+                    "run_for_ms":  250,
+                    "run_rc":  0,
+                    "raw":  "evidence/orin-native-cli-windows.log"
+                },
+    "orin_quality":  {
+                         "fmt_rc":  0,
+                         "clippy_rc":  0,
+                         "test_rc":  0,
+                         "build_rc":  0,
+                         "test_count":  9,
+                         "initial_build_log":  "evidence/orin-native-cli-build-initial.log",
+                         "final_build_log":  "evidence/orin-native-cli-final-build.log"
+                     },
+    "orin_cli":  {
+                     "binary":  "/home/nvidia/DataRelay-engine-cli-natural-exit/target/debug/datarelay-engine",
+                     "version":  {
+                                     "command":  "datarelay-engine --version",
+                                     "stdout":  "datarelay-engine 0.1.0",
+                                     "rc":  0
+                                 },
+                     "check_valid":  {
+                                         "command":  "datarelay-engine --check-config config/thermal-demo.json",
+                                         "stdout_prefix":  "configuration valid:",
+                                         "rc":  0
+                                     },
+                     "check_invalid":  {
+                                           "command":  "datarelay-engine --check-config /tmp/orin-invalid-config.json",
+                                           "stderr_prefix":  "configuration invalid: configuration rejected:",
+                                           "rc":  2
+                                       },
+                     "raw":  "evidence/orin-native-cli-runtime.log"
+                 },
+    "natural_shutdown":  {
+                             "timeout":  {
+                                             "command":  "datarelay-engine --config config/thermal-demo.json --run-for-ms 400",
+                                             "pid":  26409,
+                                             "stdout":  "LISTENING, READY, SHUTDOWN reason=timeout run_for_ms=Some(400)",
+                                             "stderr":  "empty",
+                                             "rc":  0
+                                         },
+                             "immediate_rebind":  {
+                                                      "pid":  26428,
+                                                      "rc":  0,
+                                                      "stdout":  "LISTENING, READY, SHUTDOWN reason=timeout run_for_ms=Some(100)",
+                                                      "port":  "127.0.0.1:15001",
+                                                      "result":  "no_listener_after_timeout and second bind succeeded"
+                                                  },
+                             "sigterm":  {
+                                             "command":  "kill -TERM pid",
+                                             "pid":  26446,
+                                             "kill_rc":  0,
+                                             "stdout":  "LISTENING, READY, SHUTDOWN reason=SIGTERM",
+                                             "stderr":  "empty",
+                                             "rc":  0
+                                         },
+                             "process_tree":  "ps showed one datarelay-engine process with PPID 26325; no child task remained",
+                             "port_release":  "ss reported no_listener_after_timeout, no_listener_after_rebind, no_listener_after_sigterm",
+                             "forced_kill_used":  false
+                         },
+    "raw_files":  [
+                      "evidence/orin-native-cli-runtime.log",
+                      "evidence/orin-native-cli-windows.log",
+                      "evidence/orin-native-cli-build-initial.log",
+                      "evidence/orin-native-cli-build-components.log",
+                      "evidence/orin-native-cli-final-build.log",
+                      "evidence/orin-rust-offline-install.log",
+                      "evidence/orin-rust-offline-install.sh"
+                  ],
+    "limitations":  [
+                        "Orin system clock is stale and reports 2023-03-15 while recording host is 2026-12-29.",
+                        "Initial Orin run showed missing fmt/clippy (rc 101) and a terminal first-character glitch in the shell transcript; component installation and corrected final rerun are retained.",
+                        "The natural-exit test uses the loopback thermal-demo config on Orin and validates lifecycle/port semantics, not physical NIC throughput.",
+                        "No forced process termination was used in the final timeout or SIGTERM tests."
+                    ]
+}
