@@ -1,0 +1,31 @@
+﻿=== versions ===
+rustc 1.96.0 (ac68faa20 2026-05-25)
+rustc_rc=0
+cargo 1.96.0 (30a34c682 2026-05-25)
+cargo_rc=0
+stable-x86_64-pc-windows-msvc (default)
+rustup_rc=0
+x86_64-pc-windows-msvc
+target_list_rc=0
+=== cargo check retry after target clean ===
+cargo :      Removed 0 files
+所在位置 行:2 字符: 986
++ ... sh-Location "$p\studio\src-tauri"; cargo clean --verbose 2>&1 | Out-F ...
++                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (     Removed 0 files:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+cargo_clean_rc=0
+cargo : error: rustc 1.96.0 is not supported by the following package:
+所在位置 行:2 字符: 1169
++ ... lPath $log -Append -Encoding utf8; cargo check --verbose 2>&1 | Out-F ...
++                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (error: rustc 1....lowing package::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  cargo-platform@0.3.5 requires rustc 1.97
+Either upgrade rustc or select compatible dependency versions with
+`cargo update <name>@<current-ver> --precise <compatible-ver>`
+where `<compatible-ver>` is the latest version supporting rustc 1.96.0
+
+cargo_check_retry_rc=101

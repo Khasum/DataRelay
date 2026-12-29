@@ -1,0 +1,83 @@
+LIFECYCLE_BEGIN bin=/home/nvidia/DataRelay-cli-final/target/debug/datarelay-engine config=/home/nvidia/DataRelay-cli-final/config/thermal-demo.json port=15001
+CASE=version RC=0
+version_STDOUT<<
+datarelay-engine 0.1.0
+version_STDOUT>>
+version_STDERR<<
+version_STDERR>>
+version_RC=0
+ASSERT_PASS version rc=0
+ASSERT_PASS version contains=datarelay-engine
+CASE=check_valid RC=0
+check_valid_STDOUT<<
+CONFIG_OK path=/home/nvidia/DataRelay-cli-final/config/thermal-demo.json
+check_valid_STDOUT>>
+check_valid_STDERR<<
+check_valid_STDERR>>
+check_valid_RC=0
+ASSERT_PASS check_valid rc=0
+ASSERT_PASS check_valid contains=CONFIG_OK
+CASE=check_invalid RC=2
+check_invalid_STDOUT<<
+check_invalid_STDOUT>>
+check_invalid_STDERR<<
+configuration rejected: config JSON: missing field `project_id` at line 1 column 21
+check_invalid_STDERR>>
+check_invalid_RC=2
+ASSERT_PASS check_invalid rc=2
+ASSERT_PASS check_invalid contains=configuration rejected
+CASE=timeout RC=0
+timeout_STDOUT<<
+ROUTE_REGISTERED route_id=r1 input_id=in1 bind=127.0.0.1:15001 output_id=out1 target=127.0.0.1:16001 input_scope=engine-host-loopback target_scope=engine-host-loopback queue_mode=fifo max_frames=16 max_bytes=4096 state=running
+LISTENING input_id=in1 mode=tcp_listen bind=127.0.0.1:15001 scope=engine-host-loopback subscribers=1
+LISTENING tcp=127.0.0.1:15001 udp_target=127.0.0.1:16001 project=thermal-demo revision=1
+TASKS_INITIALIZED
+READY
+STATUS {"route_id":"r1","state":"running","input_id":"in1","bind":"127.0.0.1:15001","output_id":"out1","target":"127.0.0.1:16001","received":0,"accepted":0,"rejected":0,"sent":0,"frame_sent":0,"packet_sent":0,"dropped":0,"queue_full":0,"frame_replaced":0,"parse_errors":0,"send_failures":0,"queue_depth":0,"last_error":null}
+SHUTDOWN_SIGNAL signal=timeout
+SHUTDOWN_BEGIN reason=signal-or-timeout
+SHUTDOWN_COMPLETE joined=true
+timeout_STDOUT>>
+timeout_STDERR<<
+timeout_STDERR>>
+timeout_RC=0
+ASSERT_PASS timeout rc=0
+ASSERT_PASS timeout contains=SHUTDOWN_COMPLETE joined=true
+ASSERT_PASS port_15001 released
+CASE=rebind RC=0
+rebind_STDOUT<<
+ROUTE_REGISTERED route_id=r1 input_id=in1 bind=127.0.0.1:15001 output_id=out1 target=127.0.0.1:16001 input_scope=engine-host-loopback target_scope=engine-host-loopback queue_mode=fifo max_frames=16 max_bytes=4096 state=running
+LISTENING input_id=in1 mode=tcp_listen bind=127.0.0.1:15001 scope=engine-host-loopback subscribers=1
+LISTENING tcp=127.0.0.1:15001 udp_target=127.0.0.1:16001 project=thermal-demo revision=1
+TASKS_INITIALIZED
+READY
+STATUS {"route_id":"r1","state":"running","input_id":"in1","bind":"127.0.0.1:15001","output_id":"out1","target":"127.0.0.1:16001","received":0,"accepted":0,"rejected":0,"sent":0,"frame_sent":0,"packet_sent":0,"dropped":0,"queue_full":0,"frame_replaced":0,"parse_errors":0,"send_failures":0,"queue_depth":0,"last_error":null}
+SHUTDOWN_SIGNAL signal=timeout
+SHUTDOWN_BEGIN reason=signal-or-timeout
+SHUTDOWN_COMPLETE joined=true
+rebind_STDOUT>>
+rebind_STDERR<<
+rebind_STDERR>>
+rebind_RC=0
+ASSERT_PASS rebind rc=0
+ASSERT_PASS rebind contains=SHUTDOWN_COMPLETE joined=true
+ASSERT_PASS port_15001 released
+CASE=sigterm PID=33370 KILL_RC=0 RC=0
+sigterm_STDOUT<<
+ROUTE_REGISTERED route_id=r1 input_id=in1 bind=127.0.0.1:15001 output_id=out1 target=127.0.0.1:16001 input_scope=engine-host-loopback target_scope=engine-host-loopback queue_mode=fifo max_frames=16 max_bytes=4096 state=running
+LISTENING input_id=in1 mode=tcp_listen bind=127.0.0.1:15001 scope=engine-host-loopback subscribers=1
+LISTENING tcp=127.0.0.1:15001 udp_target=127.0.0.1:16001 project=thermal-demo revision=1
+TASKS_INITIALIZED
+READY
+STATUS {"route_id":"r1","state":"running","input_id":"in1","bind":"127.0.0.1:15001","output_id":"out1","target":"127.0.0.1:16001","received":0,"accepted":0,"rejected":0,"sent":0,"frame_sent":0,"packet_sent":0,"dropped":0,"queue_full":0,"frame_replaced":0,"parse_errors":0,"send_failures":0,"queue_depth":0,"last_error":null}
+SHUTDOWN_SIGNAL signal=SIGTERM
+SHUTDOWN_BEGIN reason=signal-or-timeout
+SHUTDOWN_COMPLETE joined=true
+sigterm_STDOUT>>
+sigterm_STDERR<<
+sigterm_STDERR>>
+ASSERT_PASS sigterm_kill rc=0
+ASSERT_PASS sigterm rc=0
+ASSERT_PASS sigterm_shutdown_markers
+ASSERT_PASS port_15001 released
+LIFECYCLE_RESULT=PASS

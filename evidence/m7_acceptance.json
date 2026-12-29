@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "started": "2026-12-29T06:14:43.897384+00:00",
+  "finished": "2026-12-29T06:14:54.521723+00:00",
+  "commit": "1e29b7b1214f8a039753e201dea5e712437c4137",
+  "host": {
+    "system": "Windows",
+    "release": "11",
+    "machine": "AMD64"
+  },
+  "checks": [
+    {
+      "label": "cargo_fmt_check",
+      "command": [
+        "C:\\Users\\HK\\.cargo\\bin\\cargo.EXE",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "returncode": 0,
+      "duration_seconds": 0.258,
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "label": "cargo_clippy_deny_warnings",
+      "command": [
+        "C:\\Users\\HK\\.cargo\\bin\\cargo.EXE",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "returncode": 0,
+      "duration_seconds": 1.157,
+      "stdout_tail": "",
+      "stderr_tail": "    Checking datarelay-engine v0.1.0 (C:\\Users\\HK\\orca\\workspaces\\DataRelay\\arapaima\\engine)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.97s\n"
+    },
+    {
+      "label": "cargo_test_workspace",
+      "command": [
+        "C:\\Users\\HK\\.cargo\\bin\\cargo.EXE",
+        "test",
+        "--workspace"
+      ],
+      "returncode": 0,
+      "duration_seconds": 3.623,
+      "stdout_tail": "apobj::tests::legacy_push_signature_returns_result_and_header_err ... ok\ntest tests::single_active_tcp_policy_is_valid_and_udp_rejects_it ... ok\ntest tests::overflow_rejected ... ok\ntest tests::mapobj_deployment_schema_validates_and_exposes_scopes ... ok\ntest tests::route_localhost_scopes_must_match ... ok\ntest tests::tcp_and_mapobj_same_bind_are_conflicting_endpoints ... ok\ntest mapobj::tests::segmented_valid_bad_header_then_following_frame_reports_prior_events_and_closes ... ok\ntest tests::mapobj_framing_must_be_header_derived_and_adapter_explicit ... ok\ntest tests::udp_fixed_bytes_respects_datagram_limit ... ok\ntest tests::udp_fragmentation_is_explicitly_rejected ... ok\ntest mapobj::tests::failed_send_discards_unsent_counter_group ... ok\ntest mapobj::tests::rust_packetizer_matches_all_frozen_datagrams_byte_for_byte ... ok\ntest mapobj::tests::latest_only_keeps_newest_unstarted_frame_after_send_failure ... ok\ntest mapobj::tests::two_runtime_routes_keep_packet_counters_isolated ... ok\ntest mapobj::tests::packetizer_has_route_local_counters_and_golden_sizes ... ok\n\ntest result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n\nrunning 5 tests\ntest tests::parses_check_config_command ... ok\ntest tests::parses_m7_pause_status_and_bounded_run ... ok\ntest tests::parses_version_command ... ok\ntest tests::rejects_invalid_bounded_run_and_unknown_argument ... ok\ntest tests::requires_config_for_run ... ok\n\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+      "stderr_tail": "   Compiling datarelay-engine v0.1.0 (C:\\Users\\HK\\orca\\workspaces\\DataRelay\\arapaima\\engine)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.82s\n     Running unittests src\\lib.rs (target\\debug\\build\\datarelay-engine/5c211309169d4d4e\\out\\datarelay_engine-5c211309169d4d4e.exe)\n     Running unittests src\\main.rs (target\\debug\\build\\datarelay-engine/d991158118e47645\\out\\datarelay_engine-d991158118e47645.exe)\n     Running unittests src\\bin\\m2-bench.rs (target\\debug\\build\\datarelay-engine/d04059f98bcd765c\\out\\m2_bench-d04059f98bcd765c.exe)\n     Running unittests src\\bin\\relay-recv.rs (target\\debug\\build\\datarelay-tools/90290200bd7702e5\\out\\relay_recv-90290200bd7702e5.exe)\n     Running unittests src\\bin\\relay-send.rs (target\\debug\\build\\datarelay-tools/2ec4eb0196afbab1\\out\\relay_send-2ec4eb0196afbab1.exe)\n   Doc-tests datarelay_engine\n"
+    },
+    {
+      "label": "cargo_build_workspace",
+      "command": [
+        "C:\\Users\\HK\\.cargo\\bin\\cargo.EXE",
+        "build",
+        "--workspace"
+      ],
+      "returncode": 0,
+      "duration_seconds": 1.007,
+      "stdout_tail": "",
+      "stderr_tail": "   Compiling datarelay-engine v0.1.0 (C:\\Users\\HK\\orca\\workspaces\\DataRelay\\arapaima\\engine)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.93s\n"
+    },
+    {
+      "label": "studio_npm_ci",
+      "command": [
+        "C:\\Program Files\\nodejs\\npm.CMD",
+        "ci",
+        "--prefix",
+        "studio"
+      ],
+      "returncode": 0,
+      "duration_seconds": 2.517,
+      "stdout_tail": "\nadded 1 package, and audited 2 packages in 2s\n\nfound 0 vulnerabilities\n",
+      "stderr_tail": ""
+    },
+    {
+      "label": "studio_npm_test",
+      "command": [
+        "C:\\Program Files\\nodejs\\npm.CMD",
+        "test",
+        "--prefix",
+        "studio"
+      ],
+      "returncode": 0,
+      "duration_seconds": 0.469,
+      "stdout_tail": "\n> datarelay-studio@0.1.0 test\n> node --test test/*.test.mjs\n\n\u2714 releaseLabel formats a validated release identifier (0.4356ms)\n\u2714 releaseLabel rejects invalid metadata (0.2494ms)\n\u2139 tests 2\n\u2139 suites 0\n\u2139 pass 2\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 82.428\n",
+      "stderr_tail": ""
+    },
+    {
+      "label": "studio_npm_typecheck",
+      "command": [
+        "C:\\Program Files\\nodejs\\npm.CMD",
+        "run",
+        "typecheck",
+        "--prefix",
+        "studio"
+      ],
+      "returncode": 0,
+      "duration_seconds": 0.683,
+      "stdout_tail": "\n> datarelay-studio@0.1.0 typecheck\n> tsc --noEmit\n\n",
+      "stderr_tail": ""
+    },
+    {
+      "label": "studio_npm_build",
+      "command": [
+        "C:\\Program Files\\nodejs\\npm.CMD",
+        "run",
+        "build",
+        "--prefix",
+        "studio"
+      ],
+      "returncode": 0,
+      "duration_seconds": 0.671,
+      "stdout_tail": "\n> datarelay-studio@0.1.0 build\n> tsc\n\n",
+      "stderr_tail": ""
+    },
+    {
+      "label": "configuration_validation",
+      "command": [
+        "C:\\Users\\HK\\miniconda3\\python.exe",
+        "scripts/m7_validate.py"
+      ],
+      "returncode": 0,
+      "duration_seconds": 0.24,
+      "stdout_tail": "M7_CONFIG_VALIDATED examples=2 schema_negative_cases=4 runtime_negative_cases=8 M7_ENVIRONMENT_VALIDATED native_frames=200 physical_frames=200 raw_artifacts=58 physical_engine=windows tauri=False\n",
+      "stderr_tail": ""
+    }
+  ],
+  "verified_matrix": {
+    "local": [
+      "Windows"
+    ],
+    "ci_declared": [
+      "ubuntu-latest",
+      "windows-latest"
+    ]
+  },
+  "unverified": [
+    "GitHub-hosted Ubuntu and Windows jobs were not executed locally",
+    "native Orin ARM64 build, systemd behavior, physical NIC reachability, MTU, packet loss, and production timing"
+  ],
+  "historical_evidence": {
+    "m2": "evidence/m2_acceptance.json",
+    "m3": "evidence/m3_acceptance.json",
+    "m4": "evidence/m4_acceptance.json",
+    "m4_commit": "d0f26e8 (includes 7a6db70 shutdown/scope fixes)",
+    "m5": "phase/m5-studio@d973046 (no field evidence present on M4 base)",
+    "m6_branch": "phase/m6-performance:evidence/m6_acceptance.json",
+    "environment_validation": "phase/environment-validation@4fe7958",
+    "orin_native": "evidence/orin-native-engine-10gbe.json",
+    "orin_physical": "evidence/orin-physical-validation.json"
+  },
+  "environment_validation": {
+    "validated_by": "scripts/m7_validate.py",
+    "native_orin_engine_frames": 200,
+    "physical_link_frames": 200,
+    "physical_link_engine": "Windows Engine with external Orin Python sender/receiver",
+    "tauri_native": false,
+    "raw_artifacts_checked": true
+  },
+  "config_integrity": {
+    "thermal_demo": {
+      "sha256": "7afff747e687a6fe8f650d44b34b0ab38b57c185b2c8d6410ea47df5343219d4",
+      "git_blob_sha1": "088fa12fbaff5920ceb6c20de4e54586d5eee023",
+      "bytes": 1101
+    },
+    "m4_sanitized": {
+      "sha256": "eaa4c3b7298dc3f62b9de197c78691701621099d4759d07c5b0efc4454a771cb",
+      "git_blob_sha1": "62cc6b332ab2a3980ff5c00e551c5abb4271f6dd",
+      "bytes": 2101
+    },
+    "schema": {
+      "sha256": "378ef1184880d8884cb56218d551d3c1d6ed66e680daf443a4a54cde80617b71",
+      "git_blob_sha1": "c811dad5378e0825b3be02c23b7c76f381ae4470",
+      "bytes": 4751
+    }
+  },
+  "passed": true
+}

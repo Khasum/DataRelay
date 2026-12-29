@@ -1,0 +1,207 @@
+{
+    "schema":  "DataRelay environment validation v1",
+    "recorded_date":  "2026-12-29",
+    "branch":  "phase/environment-validation",
+    "scope":  "Environment evidence only. Engine and Studio production sources were not modified.",
+    "wsl2":  {
+                 "distribution":  "Ubuntu-24.04",
+                 "pretty_name":  "Ubuntu 24.04.3 LTS",
+                 "wsl_version":  2,
+                 "user":  "khan",
+                 "uid":  1000,
+                 "groups":  [
+                                "khan",
+                                "adm",
+                                "cdrom",
+                                "sudo",
+                                "dip",
+                                "plugdev",
+                                "users"
+                            ],
+                 "sudo_noninteractive_before_install_rc":  1,
+                 "sudo_noninteractive_before_install_stderr":  "sudo: a password is required",
+                 "before_install":  {
+                                        "rustc_stdout_stderr":  "bash: rustc: command not found",
+                                        "rustc_rc":  127,
+                                        "cargo_stdout_stderr":  "bash: cargo: command not found",
+                                        "cargo_rc":  127
+                                    },
+                 "apt_install":  {
+                                     "run_as":  "root via wsl.exe -u root",
+                                     "apt_update_rc":  0,
+                                     "apt_install_command":  "apt-get install -y rustc cargo",
+                                     "apt_install_rc":  0,
+                                     "rustc":  "rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball)",
+                                     "cargo":  "cargo 1.75.0",
+                                     "post_install_rustc_rc":  0,
+                                     "post_install_cargo_rc":  0
+                                 },
+                 "rustup_user_install":  {
+                                             "user":  "khan",
+                                             "command":  "curl https://sh.rustup.rs -sSf | sh -s -- -y",
+                                             "installer_rc":  0,
+                                             "result":  "Initial user rustup attempt reported incomplete components during a concurrent installation. Final WSL verification now has stable 1.101.0 with rustfmt and clippy available, and M7 workspace validation passes.",
+                                             "rustup_show_rc":  0,
+                                             "rustc_shim_rc":  1,
+                                             "cargo_shim_rc":  1,
+                                             "failure":  "the rustc/cargo binary is not applicable to the stable toolchain",
+                                             "note":  "The final user toolchain state was rechecked after the transient installation conflict. Apt 1.75 remains available via /usr/bin for the earlier lock-v4 failure record."
+                                         },
+                 "workspace_build":  {
+                                         "workspace":  "C:/Users/HK/orca/workspaces/DataRelay/bullhead",
+                                         "cargo_lock_version":  4,
+                                         "rustc":  "1.75.0",
+                                         "cargo":  "1.75.0",
+                                         "cargo_check_rc":  101,
+                                         "cargo_test_rc":  101,
+                                         "cargo_build_rc":  101,
+                                         "stderr":  "lock file version 4 requires -Znext-lockfile-bump"
+                                     },
+                 "final_user_rustup_verification":  {
+                                                        "toolchain":  "stable-x86_64-unknown-linux-gnu",
+                                                        "rustup_show_rc":  0,
+                                                        "rustc":  "rustc 1.101.0 (4fe83d837 2026-12-22)",
+                                                        "cargo":  "cargo 1.101.0 (6b5fa4792 2026-12-16)",
+                                                        "rustfmt":  "rustfmt 1.12.0-stable (4fe83d837d 2026-12-22)",
+                                                        "clippy":  "clippy 0.1.101 (4fe83d837d 2026-12-22)",
+                                                        "source":  "WSL Ubuntu-24.04 current user toolchain after repair"
+                                                    },
+                 "m7_release_ci_validation":  {
+                                                  "worktree":  "C:/Users/HK/orca/workspaces/DataRelay/arapaima",
+                                                  "branch":  "phase/m7-release-ci",
+                                                  "commit":  "f57dd91",
+                                                  "cargo_fmt_rc":  0,
+                                                  "cargo_clippy_rc":  0,
+                                                  "cargo_test_rc":  0,
+                                                  "tests_passed":  36,
+                                                  "cargo_build_rc":  0,
+                                                  "log":  "evidence/wsl-m7-validation.log"
+                                              }
+             },
+    "windows_m5_studio":  {
+                              "worktree":  "C:/Users/HK/orca/workspaces/DataRelay/cod",
+                              "branch":  "phase/m5-studio",
+                              "commit":  "015c39d",
+                              "manifest":  "studio/src-tauri/Cargo.toml",
+                              "rustc":  "rustc 1.101.0 (4fe83d837 2026-12-22)",
+                              "cargo":  "cargo 1.101.0 (6b5fa4792 2026-12-16)",
+                              "active_toolchain":  "stable-x86_64-pc-windows-msvc (default)",
+                              "installed_target":  "x86_64-pc-windows-msvc",
+                              "crates_io":  {
+                                                "downloaded_crate_lines":  175,
+                                                "result":  "crates.io downloads completed before version compatibility resolution"
+                                            },
+                              "cargo_check_initial_rc":  101,
+                              "cargo_clean_rc":  0,
+                              "cargo_check_retry_rc":  101,
+                              "cache_scope":  "Only cod/studio/src-tauri target was cleaned. Global Cargo registry/cache was not removed.",
+                              "rustup_update_attempt":  {
+                                                            "command":  "rustup update stable",
+                                                            "rc":  1,
+                                                            "stderr":  "failed to install rust-docs component due non-empty stable share directories (os error 145)",
+                                                            "post_update_rustc_rc":  1,
+                                                            "post_update_cargo":  "cargo 1.101.0"
+                                                        },
+                              "isolated_toolchain_attempt":  {
+                                                                 "command":  "rustup toolchain install 1.101.0-x86_64-pc-windows-msvc --profile minimal",
+                                                                 "rc":  1,
+                                                                 "stderr":  "component download failed for rustc because downloaded file rename reported missing file (os error 2)"
+                                                             },
+                              "repair":  {
+                                             "uninstall_stable_rc":  0,
+                                             "install_stable_minimal_rc":  1,
+                                             "installed_toolchain":  "stable-x86_64-pc-windows-msvc rustc 1.101.0",
+                                             "self_update_stderr":  "rustup self-update failed with os error 2",
+                                             "final_rustc_rc":  0,
+                                             "final_cargo_rc":  0
+                                         },
+                              "cargo_clean_final_rc":  0,
+                              "cargo_check_final_rc":  101,
+                              "cargo_platform_compatibility":  "passed with rustc 1.101.0",
+                              "failure":  "Initial rustc 1.96 check failed because cargo-platform@0.3.5 required 1.97. After repaired stable 1.101.0, dependency compatibility passed but the Studio build script failed because studio/src-tauri/icons/icon.ico is absent.",
+                              "logs":  [
+                                           "evidence/studio-cargo-check-full.log",
+                                           "evidence/studio-cargo-check-clean.log",
+                                           "evidence/studio-cargo-check-rust101-summary.log"
+                                       ],
+                              "tauri_icon_boundary":  {
+                                                          "worktree":  "C:/Users/HK/orca/workspaces/DataRelay/cod",
+                                                          "branch":  "phase/m5-studio",
+                                                          "head_commit":  "015c39d",
+                                                          "icon_path":  "studio/src-tauri/icons/icon.ico",
+                                                          "icon_exists":  false,
+                                                          "tauri_conf_references_icon_path":  false,
+                                                          "tauri_conf_path":  "studio/src-tauri/tauri.conf.json",
+                                                          "tauri_conf_bundle_active":  true,
+                                                          "determination":  "PR #5 current branch content contains no icon.ico and tauri.conf.json has no explicit icon path. tauri-build nevertheless applies the Windows resource default and fails on the absent icon."
+                                                      }
+                          },
+    "orin":  {
+                 "ssh_target":  "nvidia@192.168.16.32",
+                 "ssh_auth":  "password supplied by user",
+                 "hostname":  "ubuntu",
+                 "user":  "nvidia",
+                 "uid":  1000,
+                 "groups_include_sudo":  true,
+                 "sudo_noninteractive_rc":  1,
+                 "sudo_noninteractive_stderr":  "sudo: a password is required",
+                 "jetson_model":  "Jetson AGX Orin Developer Kit",
+                 "kernel":  "Linux 5.10.120-tegra aarch64",
+                 "ubuntu":  "Ubuntu 20.04.6 LTS (Focal Fossa)",
+                 "l4t_core":  "35.4.1-20230801124926",
+                 "architecture":  "arm64/aarch64",
+                 "rustc_before_install":  {
+                                              "rc":  127,
+                                              "stderr":  "-bash: rustc: command not found"
+                                          },
+                 "cargo_before_install":  {
+                                              "rc":  127,
+                                              "stderr":  "-bash: cargo: command not found"
+                                          },
+                 "apt_and_network":  {
+                                         "interface_address":  "eth0 192.168.16.32/24",
+                                         "default_route":  false,
+                                         "apt_update_timeout_rc":  124,
+                                         "apt_stderr":  "Temporary failure resolving ports.ubuntu.com and repo.download.nvidia.com",
+                                         "github_dns_timeout_rc":  124,
+                                         "git_ls_remote_rc":  128,
+                                         "git_ls_remote_stderr":  "Could not resolve host: github.com",
+                                         "blocker":  "No default route and DNS resolution unavailable on the Orin LAN."
+                                     },
+                 "source_fetch":  {
+                                      "clone_or_fetch":  "git clone/fetch attempted and blocked",
+                                      "fallback":  "Source archive transferred over the authenticated SSH connection to ~/DataRelay-environment-validation",
+                                      "fallback_import_commit":  "d4c5ae9",
+                                      "archive_not_used_as_clone_evidence":  true
+                                  },
+                 "build_and_processes":  {
+                                             "cargo_build_engine_rc":  127,
+                                             "cargo_build_tools_rc":  127,
+                                             "cargo_build_stderr":  "-bash: cargo: command not found",
+                                             "engine_version_rc":  127,
+                                             "engine_version_stderr":  "./target/debug/datarelay-engine: No such file or directory",
+                                             "engine_check_config_rc":  127,
+                                             "engine_check_config_stderr":  "./target/debug/datarelay-engine: No such file or directory",
+                                             "physical_nic_validation":  "not run",
+                                             "m4_acceptance":  "not run because ARM64 build could not start"
+                                         },
+                 "independent_loopback":  {
+                                              "kind":  "standard Python socket check, not DataRelay",
+                                              "bind_address":  "127.0.0.1",
+                                              "port":  50915,
+                                              "stdout":  "listen_addr=127.0.0.1:50915; received=b\u0027DataRelay-loopback\u0027",
+                                              "stderr":  "",
+                                              "rc":  0,
+                                              "coverage_statement":  "This validates only local TCP loopback. It does not validate the physical eth0 interface or DataRelay Engine."
+                                          },
+                 "untested":  [
+                                  "ARM64 Engine build",
+                                  "ARM64 tools build",
+                                  "DataRelay --version",
+                                  "DataRelay --check-config",
+                                  "physical NIC traffic",
+                                  "M4 acceptance"
+                              ]
+             },
+    "production_logic_changes":  false
+}

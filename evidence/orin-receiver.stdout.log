@@ -1,0 +1,1 @@
+{"direction": "windows_engine_to_orin", "elapsed_ms": 3357.984128, "end_mono_ns": 5267619371968, "expected": 200, "frames_received": 200, "local": "192.168.16.32:16001", "log": "/home/nvidia/orin-drelay-recv.jsonl", "peer": "192.168.16.34:53190", "rc": 0, "start_mono_ns": 5264261387840}

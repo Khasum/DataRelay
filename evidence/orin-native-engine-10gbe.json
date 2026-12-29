@@ -1,0 +1,283 @@
+﻿{
+    "schema":  "DataRelay Orin native Engine 10GbE validation v1",
+    "recorded_date":  "2026-12-29",
+    "recorded_at":  "2026-12-29T11:35:54.4512586+08:00",
+    "branch":  "phase/environment-validation",
+    "source_commit":  "cd074c524bec43529f224e02a43f900945e610ec",
+    "production_logic_modified":  false,
+    "device":  {
+                   "ssh_target":  "nvidia@192.168.16.32",
+                   "hostname":  "ubuntu",
+                   "model":  "Jetson AGX Orin Developer Kit",
+                   "os":  "Ubuntu 20.04.6 LTS (Focal Fossa)",
+                   "kernel":  "5.10.120-tegra",
+                   "architecture":  "aarch64/arm64",
+                   "system_clock_note":  "Orin SSH logs report 2023-03-15 while Windows recording date is 2026-12-29"
+               },
+    "interfaces":  {
+                       "orin_eth0":  {
+                                         "name":  "eth0",
+                                         "address":  "192.168.16.32/24",
+                                         "state":  "UP,LOWER_UP",
+                                         "mtu":  8966,
+                                         "ipv4":  "192.168.16.32/24",
+                                         "ipv6":  [
+
+                                                  ],
+                                         "sysfs_speed_mbps":  10000,
+                                         "sysfs_duplex":  "full",
+                                         "ethtool_speed":  "10000Mb/s",
+                                         "ethtool_duplex":  "Full",
+                                         "auto_negotiation":  "on",
+                                         "link_detected":  true,
+                                         "link_partner_advertised":  [
+                                                                         "10000baseT/Full"
+                                                                     ],
+                                         "ethtool_rc":  0,
+                                         "default_route":  false
+                                     },
+                       "windows_peer":  {
+                                            "name":  "Ethernet 13",
+                                            "description":  "Marvell AQtion 10Gbit Network Adapter",
+                                            "address":  "192.168.16.33",
+                                            "link_speed":  "10 Gbps",
+                                            "state":  "Up",
+                                            "role":  "Windows peer for Orin eth0"
+                                        },
+                       "windows_other":  {
+                                             "name":  "Ethernet 3 / Ethernet 4",
+                                             "description":  "Realtek 2.5GbE adapters",
+                                             "stale_address":  "192.168.16.34 on disconnected Ethernet 4",
+                                             "tested":  false
+                                         },
+                       "other_orin_up_physical":  [
+                                                      "none; wlan0 is DOWN/NO-CARRIER"
+                                                  ]
+                   },
+    "routing_and_mtu":  {
+                            "orin_ipv4_routes":  [
+                                                     "169.254.0.0/16 dev eth0",
+                                                     "192.168.16.0/24 dev eth0 src 192.168.16.32",
+                                                     "172.17.0.0/16 dev docker0 linkdown"
+                                                 ],
+                            "orin_ipv6_routes":  [
+                                                     "::1 dev lo"
+                                                 ],
+                            "default_ipv4_route":  false,
+                            "default_ipv6_route":  false,
+                            "peer":  "192.168.16.33",
+                            "ping_100":  {
+                                             "command":  "ping -c 100 -W 1 192.168.16.33",
+                                             "direction":  "Orin eth0 -\u003e Windows 10GbE peer",
+                                             "rc":  0,
+                                             "sent":  100,
+                                             "received":  100,
+                                             "loss_pct":  0,
+                                             "rtt_min_ms":  0.677,
+                                             "rtt_avg_ms":  1.303,
+                                             "rtt_max_ms":  1.704
+                                         },
+                            "df_jumbo":  {
+                                             "command":  "ping -M do -s N 192.168.16.33",
+                                             "payload_8900_rc":  0,
+                                             "payload_8938_rc":  0,
+                                             "payload_8940_rc":  1,
+                                             "payload_8966_rc":  1,
+                                             "payload_8972_rc":  1,
+                                             "max_icmp_payload":  8938,
+                                             "max_ip_packet":  8966,
+                                             "note":  "Orin eth0 MTU 8966. Payload 8940 and above failed locally with message too long."
+                                         },
+                            "path_asymmetry":  "Windows ping -f -l 8972 to Orin had previously succeeded, but Orin outbound DF max is 8966 MTU. Reported tests do not claim a 9000-byte bidirectional path."
+                        },
+    "rust_install":  {
+                         "host":  "aarch64-unknown-linux-gnu",
+                         "method":  "offline official Rust 1.101.0 tarballs downloaded on Windows",
+                         "apt_update_rc":  124,
+                         "apt_failure":  "DNS resolution failures to ports.ubuntu.com and repo.download.nvidia.com",
+                         "static_rust_headers_rc":  0,
+                         "install_prefix":  "/home/nvidia/.local/rust-1.101.0",
+                         "rustc":  "rustc 1.101.0 (4fe83d837 2026-12-22)",
+                         "cargo":  "cargo 1.101.0 (6b5fa4792 2026-12-16)",
+                         "llvm":  "23.1.8",
+                         "package_install_rcs":  {
+                                                     "cargo":  0,
+                                                     "rust_std":  0,
+                                                     "rustc":  0
+                                                 },
+                         "sha256":  {
+                                        "cargo":  "4FCFEADF7D1BF075A53FC34F2AA9BBECB8E31EB67B94703238B7C74CE6583DD8",
+                                        "rust_std":  "DAB6C2EAD08407A4C2AB2B28939811CAA30D52D5119EF514F38CBEF621748926",
+                                        "rustc":  "ACCC191A7172350B5E14938F3469E56EABD61BE07633546DBD7D8191D226A16A"
+                                    },
+                         "raw_log":  "evidence/orin-rust-offline-install.log",
+                         "install_script":  "evidence/orin-rust-offline-install.sh"
+                     },
+    "native_build":  {
+                         "source_commit":  "cd074c5",
+                         "command":  "cargo build --workspace --offline --verbose",
+                         "rc":  0,
+                         "duration_s":  11.93,
+                         "target":  "native aarch64-unknown-linux-gnu",
+                         "failed_online_attempt_rc":  101,
+                         "online_failure":  "crates.io/index DNS unavailable",
+                         "raw_log":  "evidence/orin-native-cargo-build-offline.log"
+                     },
+    "cli_capability":  {
+                           "version_command":  "target/debug/datarelay-engine --version",
+                           "version_rc":  2,
+                           "version_stderr":  "unknown argument \u0027--version\u0027, expected --config \u003cpath\u003e",
+                           "check_config_command":  "target/debug/datarelay-engine --check-config config/thermal-demo.json",
+                           "check_config_rc":  2,
+                           "check_config_stderr":  "unknown argument \u0027--check-config\u0027, expected --config \u003cpath\u003e",
+                           "help_commands_rc":  0,
+                           "note":  "Engine CLI accepts --config only. Native tests started with --config and did not treat unsupported flags as validation passes.",
+                           "raw_log":  "evidence/orin-native-version-check.log"
+                       },
+    "datarelay":  {
+                      "config_cross":  "evidence/orin-native-10gbe-cross-config.json",
+                      "config_loopback":  "evidence/orin-native-loopback-config.json",
+                      "input_frame_bytes":  3,
+                      "output_frame_bytes":  4,
+                      "transform":  "id u8 -\u003e sensor u16le, deci_c i16be * 10 -\u003e centi_c i16le",
+                      "cross_10gbe":  {
+                                          "direction":  "Windows 192.168.16.33 Python sender -\u003e Orin native Engine 192.168.16.32:15001 -\u003e Windows 192.168.16.33 UDP receiver:16001",
+                                          "engine_ready":  "LISTENING tcp=192.168.16.32:15001 udp_target=192.168.16.33:16001",
+                                          "frames_sent":  200,
+                                          "frames_received":  200,
+                                          "matched":  200,
+                                          "sequences":  "0..199 contiguous",
+                                          "loss_count":  0,
+                                          "crc_bad_count":  0,
+                                          "p50_us":  1343.3,
+                                          "p99_us":  2301.5,
+                                          "min_us":  812,
+                                          "max_us":  2325.6,
+                                          "sender_rc":  0,
+                                          "receiver_rc":  0,
+                                          "engine_termination":  "forced SIGTERM after 200 frames",
+                                          "engine_kill_rc":  0,
+                                          "engine_wait_rc":  127,
+                                          "engine_natural_exit_rc":  null,
+                                          "engine_stderr":  "empty",
+                                          "clock_basis":  "same Windows monotonic clock in sender and receiver",
+                                          "analysis":  "evidence/orin-native-cross-analysis.json"
+                                      },
+                      "loopback_control":  {
+                                               "direction":  "Orin native Engine 127.0.0.1 TCP-\u003eUDP",
+                                               "frames_sent":  200,
+                                               "frames_received":  200,
+                                               "matched":  200,
+                                               "sequences":  "0..199 contiguous",
+                                               "loss_count":  0,
+                                               "crc_bad_count":  0,
+                                               "p50_us":  662.528,
+                                               "p99_us":  1420.864,
+                                               "min_us":  138.944,
+                                               "max_us":  1496,
+                                               "sender_rc":  0,
+                                               "receiver_rc":  0,
+                                               "engine_termination":  "forced after sender",
+                                               "analysis":  "evidence/orin-native-loop-analysis.json",
+                                               "physical_link_claim":  false
+                                           },
+                      "raw_logs":  [
+                                       "evidence/orin-native-cross-launch.log",
+                                       "evidence/orin-native-cross-engine.log",
+                                       "evidence/orin-native-cross-send.stdout.log",
+                                       "evidence/orin-native-cross-send.stderr.log",
+                                       "evidence/orin-native-cross-send.jsonl",
+                                       "evidence/orin-native-cross-recv.stdout.log",
+                                       "evidence/orin-native-cross-recv.stderr.log",
+                                       "evidence/orin-native-cross-recv.jsonl",
+                                       "evidence/orin-native-cross-analysis.json",
+                                       "evidence/orin-native-loopback-run.log",
+                                       "evidence/orin-native-loop-engine.stdout.log",
+                                       "evidence/orin-native-loop-engine.stderr.log",
+                                       "evidence/orin-native-loop-send.stdout.log",
+                                       "evidence/orin-native-loop-send.jsonl",
+                                       "evidence/orin-native-loop-recv.stdout.log",
+                                       "evidence/orin-native-loop-recv.jsonl",
+                                       "evidence/orin-native-loop-analysis.json"
+                                   ]
+                  },
+    "iperf3":  {
+                   "tool":  "iperf3 3.16 client on WSL/Windows, server on Orin",
+                   "tcp":  {
+                               "direction":  "Windows/WSL 192.168.16.33 -\u003e Orin 192.168.16.32",
+                               "command":  "iperf3 -c 192.168.16.32 -t 10 -P 4 -J",
+                               "rc":  0,
+                               "sent_gbps":  9.853636095,
+                               "received_gbps":  9.81550263,
+                               "retransmits":  1,
+                               "raw_json":  "evidence/iperf3-10gbe-tcp.json",
+                               "server_log":  "evidence/orin-iperf3-tcp-server.log"
+                           },
+                   "udp":  {
+                               "direction":  "Windows/WSL 192.168.16.33 -\u003e Orin 192.168.16.32",
+                               "command":  "iperf3 -c 192.168.16.32 -u -b 8G -l 8900 -t 10 -J",
+                               "rc":  0,
+                               "target_gbps":  8,
+                               "sent_gbps":  6.651218827,
+                               "received_gbps":  6.652637305,
+                               "packets":  934189,
+                               "lost_packets":  0,
+                               "loss_pct":  0,
+                               "jitter_ms":  0.014429,
+                               "raw_json":  "evidence/iperf3-10gbe-udp.json",
+                               "server_log":  "evidence/orin-iperf3-udp-server.log"
+                           },
+                   "note":  "Tests are unidirectional Windows/WSL to Orin. No reverse-direction claim is made."
+               },
+    "raw_files":  [
+                      "evidence/orin-native-engine-10gbe-baseline.log",
+                      "evidence/orin-10gbe-peer.log",
+                      "evidence/orin-10gbe-peer.sh",
+                      "evidence/orin-10gbe-df-sizes.log",
+                      "evidence/orin-10gbe-df-sizes.sh",
+                      "evidence/orin-rust-offline-install.log",
+                      "evidence/orin-rust-offline-install.sh",
+                      "evidence/orin-native-build.sh",
+                      "evidence/orin-native-cargo-build.log",
+                      "evidence/orin-cargo-offline-extract.sh",
+                      "evidence/orin-native-build-offline.sh",
+                      "evidence/orin-native-cargo-build-offline.log",
+                      "evidence/orin-native-version-check.sh",
+                      "evidence/orin-native-version-check.log",
+                      "evidence/orin-native-loopback-config.json",
+                      "evidence/orin-native-10gbe-cross-config.json",
+                      "evidence/orin-native-loopback-run.sh",
+                      "evidence/orin-native-loopback-run.log",
+                      "evidence/orin-native-cross-launch.sh",
+                      "evidence/orin-native-cross-launch.log",
+                      "evidence/orin-native-cross-stop.sh",
+                      "evidence/orin-native-cross-engine.log",
+                      "evidence/orin-native-cross-send.stdout.log",
+                      "evidence/orin-native-cross-send.jsonl",
+                      "evidence/orin-native-cross-recv.stdout.log",
+                      "evidence/orin-native-cross-recv.jsonl",
+                      "evidence/analyze-native-cross.py",
+                      "evidence/orin-native-cross-analysis.json",
+                      "evidence/analyze-native-loop.py",
+                      "evidence/orin-native-loop-analysis.json",
+                      "evidence/orin-iperf3-tcp-server.sh",
+                      "evidence/orin-iperf3-tcp-launch.log",
+                      "evidence/orin-iperf3-tcp-server.log",
+                      "evidence/orin-iperf3-udp-server.sh",
+                      "evidence/orin-iperf3-udp-launch.log",
+                      "evidence/orin-iperf3-udp-server.log",
+                      "evidence/iperf3-wsl-route.log",
+                      "evidence/iperf3-10gbe-tcp.json",
+                      "evidence/iperf3-10gbe-udp.json"
+                  ],
+    "limitations":  [
+                        "Orin has no default IPv4 route and only ::1 IPv6 route in the capture; tests use the directly connected 192.168.16.0/24 peer.",
+                        "Orin apt and direct Rust network access failed due DNS, so official Rust 1.101.0 ARM64 packages were downloaded on Windows and installed offline.",
+                        "iperf3 measurements are Windows/WSL 192.168.16.33 to Orin 192.168.16.32 only.",
+                        "The 127.0.0.1 loopback result is a control and is not a physical NIC result.",
+                        "The native Engine is a long-running listener. It was forcibly terminated after the 200-frame run, so no natural Engine exit code exists. launch/kill/wait results are retained.",
+                        "Engine does not implement --version or --check-config. Both return 2 with unknown argument. Startup readiness and --config execution are the validation path.",
+                        "The cross sender and receiver are Python external tools on Windows. The Engine itself is the native aarch64 Orin binary.",
+                        "No production source files were modified."
+                    ]
+}

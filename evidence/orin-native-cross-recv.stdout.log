@@ -1,0 +1,1 @@
+{"direction": "windows_engine_to_orin", "elapsed_ms": 2572.7472, "end_mono_ns": 7036249018600, "expected": 200, "frames_received": 200, "local": "192.168.16.33:16001", "log": "evidence\\orin-native-cross-recv.jsonl", "peer": "192.168.16.32:55721", "rc": 0, "start_mono_ns": 7033676271400}
