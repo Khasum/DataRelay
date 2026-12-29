@@ -1,8 +1,8 @@
 {
   "milestone": "M5 Studio",
-  "branch": "fix/pr5-principles",
-  "started": "2026-12-29T05:39:57.650283+00:00",
-  "finished": "2026-12-29T05:40:43.226656+00:00",
+  "branch": "phase/m5-studio",
+  "started": "2026-12-29T05:45:13.944639+00:00",
+  "finished": "2026-12-29T05:45:54.173440+00:00",
   "icon": {
     "path": "studio\\src-tauri\\icons\\icon.ico",
     "bytes": 4286,
@@ -11,8 +11,8 @@
   },
   "msi": {
     "path": "studio\\src-tauri\\target\\release\\bundle\\msi\\DataRelay Studio_0.1.0_x64_en-US.msi",
-    "bytes": 2920448,
-    "sha256": "524C8FF1281AEA051024F5FB4D665DC4F4D031C82C8DB9881EB394236B3423AE"
+    "bytes": 2949120,
+    "sha256": "1B3EB9A300D4A7AB9F02BDD4E11322539871D8B0230D93FCB7EC058BDC5032FA"
   },
   "commands": [
     {
