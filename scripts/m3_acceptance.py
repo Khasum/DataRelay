@@ -97,6 +97,24 @@ def main() -> int:
             "--",
             "--nocapture",
         ],
+        [
+            "cargo",
+            "test",
+            "-p",
+            "datarelay-engine",
+            "packetizer_fragment_boundaries_are_exact",
+            "--",
+            "--nocapture",
+        ],
+        [
+            "cargo",
+            "test",
+            "-p",
+            "datarelay-engine",
+            "real_tcp_udp_loopback_fragment_send_and_timing",
+            "--",
+            "--nocapture",
+        ],
         ["cargo", "build", "--workspace"],
         ["python", "scripts/m2_acceptance.py"],
     ]
@@ -114,11 +132,15 @@ def main() -> int:
         "golden_file_sha256": hashlib.sha256(GOLDEN.read_bytes()).hexdigest(),
     }
     rust_output_hash = None
+    loopback_elapsed_ns = None
     for result in results:
         output = result["stdout_tail"] + result["stderr_tail"]
         marker = "M3_RUST_GOLDEN_SHA256="
         if marker in output:
             rust_output_hash = output.split(marker, 1)[1].splitlines()[0].strip()
+        loopback_marker = "M3_LOOPBACK_ELAPSED_NS="
+        if loopback_marker in output:
+            loopback_elapsed_ns = int(output.split(loopback_marker, 1)[1].splitlines()[0].strip())
     evidence = {
         "schema_version": 1,
         "started": started,
@@ -129,6 +151,12 @@ def main() -> int:
         "frozen_vectors": fingerprints,
         "golden_bytes": deterministic_golden(first),
         "rust_output_sha256": rust_output_hash,
+        "loopback": {
+            "tcp_to_udp": "127.0.0.1 loopback listener/client and UDP receiver",
+            "elapsed_ns": loopback_elapsed_ns,
+            "fragment_sizes": [1428, 192],
+            "mtu_boundary_test": "packetizer_fragment_boundaries_are_exact",
+        },
         "automated_cases": [
             "legacy push Result signature and exhaustive two-variant public event matching",
             "segmented TCP reads",
@@ -148,8 +176,8 @@ def main() -> int:
     EVIDENCE_JSON.write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     EVIDENCE_MD.write_text(
         "# M3 MapObj adapter review\n\n"
-        "The adapter is isolated in `engine/src/mapobj.rs`. It preserves the legacy `push` Result signature while `push_report` and `push_events` expose accumulated events plus header error and connection-closed state. It decodes a fixed 64-byte TCP header, preserves `FrameEnvelope` boundaries and separate sample/send times, validates CRC/length/packet numbering, converts explicit MapObj fields to a fixed 49,164-byte FVUss payload, and packetizes one complete frame per route without interleaving. Header failures are connection-fatal. Semantic-invalid frames are reported as drop events so the decoder can continue with the next frame.\n\n"
-        "The frozen vector and `docs/mapobj-golden.json` hashes plus the Rust-produced SHA-256 are recorded in `m3_acceptance.json`. The Rust golden test compares all 36 datagrams byte-for-byte against the checked-in vectors. Automated Rust tests cover segmented reads, both error classes, filtering, limits, zero-fill, fragmentation, latest-only A/B/C behavior, send failure, and route isolation. `scripts/m2_acceptance.py` covers thermal-demo regression, CLI compatibility, bind failure, and rebind.\n\n"
+        "The adapter is isolated in `engine/src/mapobj.rs`. It preserves the legacy `push` Result signature while `push_report` and `push_events` expose accumulated events plus header error and connection-closed state. Decoding stores the parsed MapObj in its FrameEnvelope, so conversion consumes that result without a second header/payload parse, covered by `decode_then_convert_uses_one_parse_result`. It decodes a fixed 64-byte TCP header, preserves `FrameEnvelope` boundaries and separate sample/send times, validates CRC/length/packet numbering, converts explicit MapObj fields to a fixed 49,164-byte FVUss payload, and packetizes one complete frame per route without interleaving. Header failures are connection-fatal. Semantic-invalid frames are reported as drop events so the decoder can continue with the next frame.\n\n"
+        "The frozen vector and `docs/mapobj-golden.json` hashes plus the Rust-produced SHA-256 are recorded in `m3_acceptance.json`. The Rust golden test compares all 36 datagrams byte-for-byte against the checked-in vectors. A real localhost TCP client/server to UDP receiver test records elapsed time and validates 1,428/192-byte datagrams, while a dedicated boundary test covers exact, one-under, one-over, and final-payload lengths. Automated Rust tests cover segmented reads, both error classes, filtering, limits, zero-fill, fragmentation, latest-only A/B/C behavior, send failure, and route isolation. `scripts/m2_acceptance.py` covers thermal-demo regression, CLI compatibility, bind failure, and rebind.\n\n"
         "Uncovered items are real site networking, MTU/loss/timing/peer ACK validation, Studio, and plugin-style mappings. No performance redesign was attempted.\n",
         encoding="utf-8",
     )
