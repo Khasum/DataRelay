@@ -172,7 +172,7 @@ def main() -> int:
         ],
         "uncovered": [
             "No Studio or plugin field mapping was added.",
-            "No real site network, MTU, loss, peer ACK, or timing validation was run.",
+            "No real site network, physical MTU enforcement, loss, peer ACK, or site timing validation was run; localhost timing is recorded above.",
             "The M3 adapter remains a library layer. Generic M2 CLI/config/check-config/version behavior is unchanged and verified with thermal-demo.",
         ],
     }
