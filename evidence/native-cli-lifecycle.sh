@@ -15,7 +15,6 @@ record() {
     set +e
     "$@" >"$TMP/$name.stdout" 2>"$TMP/$name.stderr"
     local rc=$?
-    set -e
     printf 'CASE=%s RC=%s\n' "$name" "$rc"
     printf '%s_STDOUT<<\n' "$name"
     cat "$TMP/$name.stdout"
@@ -95,7 +94,6 @@ kill -TERM "$pid"
 kill_rc=$?
 wait "$pid"
 sigterm_rc=$?
-set -e
 printf 'CASE=sigterm PID=%s KILL_RC=%s RC=%s\n' "$pid" "$kill_rc" "$sigterm_rc"
 printf 'sigterm_STDOUT<<\n'
 cat "$TMP/sigterm.stdout"
