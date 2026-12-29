@@ -2,7 +2,7 @@
     "schema":  "DataRelay native CLI natural exit validation v1",
     "recorded_date":  "2026-12-29",
     "branch":  "phase/engine-cli-natural-exit",
-    "source_commit":  "71e8b79fbdc0c758483303e4843aa429850ee71d",
+    "source_commit":  "5ea88cb928475f24540a9d499f1744187038f9a4",
     "production_logic_modified":  true,
     "device":  {
                    "target":  "nvidia@192.168.16.32",

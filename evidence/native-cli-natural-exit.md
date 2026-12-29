@@ -1,7 +1,7 @@
-﻿# Native CLI and natural shutdown validation
+# Native CLI and natural shutdown validation
 
 - Branch `phase/engine-cli-natural-exit`
-- Engine source commit `71e8b79fbdc0c758483303e4843aa429850ee71d`
+- Engine source commit `5ea88cb928475f24540a9d499f1744187038f9a4`
 - Target `nvidia@192.168.16.32`, Jetson AGX Orin Developer Kit, Ubuntu 20.04.6, `aarch64-unknown-linux-gnu`
 - Production Engine logic was intentionally changed for CLI compatibility and lifecycle shutdown. No Studio logic was changed.
 
