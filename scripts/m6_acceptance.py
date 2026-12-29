@@ -175,7 +175,8 @@ def verify_pr(pr_number: str) -> int:
     if result.returncode == 0:
         try:
             pr = json.loads(result.stdout)
-            checks["pr_body_matches_generated"] = pr.get("body") == expected_body
+            actual_body = str(pr.get("body", "")).replace("\r\n", "\n")
+            checks["pr_body_matches_generated"] = actual_body == expected_body
             checks["pr_base_matches"] = pr.get("baseRefName") == "phase/m3-mapobj-adapter"
             checks["pr_head_matches"] = pr.get("headRefName") == "phase/m6-performance"
             checks["pr_is_open"] = pr.get("state") == "OPEN"
