@@ -1,0 +1,85 @@
+﻿=== m7 WSL toolchain ===
+stable-x86_64-unknown-linux-gnu (default)
+rustup_rc=0
+rustc 1.101.0 (4fe83d837 2026-12-22)
+rustc_rc=0
+cargo 1.101.0 (6b5fa4792 2026-12-16)
+cargo_rc=0
+rustfmt 1.12.0-stable (4fe83d837d 2026-12-22)
+rustfmt_rc=0
+clippy 0.1.101 (4fe83d837d 2026-12-22)
+clippy_rc=0
+=== m7 workspace ===
+cargo_fmt_rc=0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.90s
+cargo_clippy_rc=0
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.81s
+     Running unittests src/lib.rs (target/debug/build/datarelay-engine/6ef9aed4df9d0670/out/datarelay_engine-6ef9aed4df9d0670)
+
+running 36 tests
+test mapobj::tests::orientation_near_negative_zero_normalizes_to_35999 ... ok
+test mapobj::tests::crc_mismatch_is_a_bad_header ... ok
+test mapobj::tests::packet_no_mismatch_is_a_bad_header ... ok
+test mapobj::tests::length_mismatch_is_a_bad_header ... ok
+test tests::chunks_wait_and_contiguous ... ok
+test mapobj::tests::total_packet_count_mismatch_is_a_bad_header ... ok
+test mapobj::tests::bad_header_is_connection_fatal ... ok
+test mapobj::tests::filtering_limit_and_zero_fill_are_explicit ... ok
+test mapobj::tests::object_iteration_preserves_declared_count ... ok
+test mapobj::tests::legacy_public_event_enum_remains_exhaustive_for_two_variants ... ok
+test mapobj::tests::fixture_header_and_segmented_decode ... ok
+test mapobj::tests::semantic_invalid_frame_is_dropped_and_next_frame_is_decoded ... ok
+test mapobj::tests::segmented_valid_bad_header_then_following_frame_reports_prior_events_and_closes ... ok
+test mapobj::tests::legacy_push_signature_returns_result_and_header_err ... ok
+test tests::route_localhost_scopes_must_match ... ok
+test tests::overflow_rejected ... ok
+test tests::tcp_and_mapobj_same_bind_are_conflicting_endpoints ... ok
+test tests::udp_fixed_bytes_respects_datagram_limit ... ok
+test tests::udp_fragmentation_is_explicitly_rejected ... ok
+test tests::mapobj_framing_must_be_header_derived_and_adapter_explicit ... ok
+test tests::bogus_localhost_scope_is_rejected ... ok
+test tests::mapobj_route_rejects_fifo_queue ... ok
+test tests::invalid_config_path_error ... ok
+test tests::duplicate_listener_endpoint_is_rejected ... ok
+test tests::localhost_scope_allows_wsl2_and_rejects_engine_host ... ok
+test tests::mapobj_deployment_schema_validates_and_exposes_scopes ... ok
+test tests::golden_positive_and_negative ... ok
+test tests::backpressure_is_rejected_instead_of_dropping ... ok
+test tests::fifo_remains_bounded_by_frames_and_bytes ... ok
+test tests::latest_only_replaces_at_max_bytes_boundary ... ok
+test tests::latest_only_is_one_frame_with_variable_lengths_and_strict_bytes ... ok
+test mapobj::tests::failed_send_discards_unsent_counter_group ... ok
+test mapobj::tests::rust_packetizer_matches_all_frozen_datagrams_byte_for_byte ... ok
+test mapobj::tests::two_runtime_routes_keep_packet_counters_isolated ... ok
+test mapobj::tests::latest_only_keeps_newest_unstarted_frame_after_send_failure ... ok
+test mapobj::tests::packetizer_has_route_local_counters_and_golden_sizes ... ok
+
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/main.rs (target/debug/build/datarelay-engine/aa78e6ddf8fc5975/out/datarelay_engine-aa78e6ddf8fc5975)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/relay-recv.rs (target/debug/build/datarelay-tools/b5ccfe4f1a984fa2/out/relay_recv-b5ccfe4f1a984fa2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/relay-send.rs (target/debug/build/datarelay-tools/e6b4ddd5c8a91b19/out/relay_send-e6b4ddd5c8a91b19)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests datarelay_engine
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cargo_test_rc=0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.63s
+cargo_build_rc=0
