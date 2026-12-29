@@ -12,7 +12,7 @@ On Windows use `powershell -ExecutionPolicy Bypass -File scripts/start-m4.ps1`. 
 
 WSL2 without Rust can run the checked-in Windows binary through the host, run `python scripts/m4_acceptance.py` after a Windows build, and inspect configuration and evidence. It cannot prove an Orin ARM64 build, native systemd behavior, physical NIC reachability, MTU, packet loss, or production timing. Those boundaries are recorded in `evidence/m4_acceptance.json`.
 
-Rollback is a stopped-process operation. Save the current evidence and config, stop the service or process, check that all ports are free, switch the checkout to the previous release tag or `phase/m3-mapobj-adapter@d973046`, run `cargo build --workspace` where Rust is available, run `--check-config`, and start the previous binary. Do not merge the M4 PR while review is open.
+Rollback is a stopped-process operation. Save the current evidence and config, stop the service or process, check that all ports are free, switch the checkout to the previous release tag or `phase/m3-mapobj-adapter@b50abad`, run `cargo build --workspace` where Rust is available, run `--check-config`, and start the previous binary. Do not merge the M4 PR while review is open.
 
 Measured acceptance records exact fragment count, datagram sizes, sequence continuity, packet counters, hashes, process output, and exit codes. No performance multiplier is claimed without a benchmark.
 
