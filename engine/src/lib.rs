@@ -1172,3 +1172,6 @@ mod tests {
         assert!(matches!(q.push(vec![2]).await, PushOutcome::Full));
     }
 }
+
+#[doc = "M3 MapObj adapter"]
+pub mod mapobj;

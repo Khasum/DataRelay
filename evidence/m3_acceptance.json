@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "started": "2026-12-29T05:47:35.266951+00:00",
+  "finished": "2026-12-29T05:47:40.127046+00:00",
+  "branch_base": "origin/phase/m2-runtime@b4d0bff",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "returncode": 0,
+      "stdout_tail": "",
+      "stderr_tail": ""
+    },
+    {
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "returncode": 0,
+      "stdout_tail": "",
+      "stderr_tail": "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.26s\n"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--workspace"
+      ],
+      "returncode": 0,
+      "stdout_tail": "\nrunning 32 tests\ntest mapobj::tests::orientation_near_negative_zero_normalizes_to_35999 ... ok\ntest mapobj::tests::crc_mismatch_is_a_bad_header ... ok\ntest mapobj::tests::decode_then_convert_uses_one_parse_result ... ok\ntest mapobj::tests::bad_header_is_connection_fatal ... ok\ntest tests::golden_positive_and_negative ... ok\ntest mapobj::tests::legacy_public_event_enum_remains_exhaustive_for_two_variants ... ok\ntest mapobj::tests::fixture_header_and_segmented_decode ... ok\ntest mapobj::tests::filtering_limit_and_zero_fill_are_explicit ... ok\ntest mapobj::tests::length_mismatch_is_a_bad_header ... ok\ntest tests::chunks_wait_and_contiguous ... ok\ntest mapobj::tests::legacy_push_signature_returns_result_and_header_err ... ok\ntest tests::backpressure_is_rejected_instead_of_dropping ... ok\ntest tests::fifo_remains_bounded_by_frames_and_bytes ... ok\ntest mapobj::tests::total_packet_count_mismatch_is_a_bad_header ... ok\ntest mapobj::tests::packet_no_mismatch_is_a_bad_header ... ok\ntest tests::duplicate_listener_endpoint_is_rejected ... ok\ntest tests::invalid_config_path_error ... ok\ntest tests::overflow_rejected ... ok\ntest tests::latest_only_is_one_frame_with_variable_lengths_and_strict_bytes ... ok\ntest mapobj::tests::semantic_invalid_frame_is_dropped_and_next_frame_is_decoded ... ok\ntest tests::single_active_tcp_policy_is_valid_and_udp_rejects_it ... ok\ntest tests::latest_only_replaces_at_max_bytes_boundary ... ok\ntest tests::udp_fixed_bytes_respects_datagram_limit ... ok\ntest tests::udp_fragmentation_is_explicitly_rejected ... ok\ntest mapobj::tests::segmented_valid_bad_header_then_following_frame_reports_prior_events_and_closes ... ok\ntest mapobj::tests::failed_send_discards_unsent_counter_group ... ok\ntest mapobj::tests::rust_packetizer_matches_all_frozen_datagrams_byte_for_byte ... ok\ntest mapobj::tests::two_runtime_routes_keep_packet_counters_isolated ... ok\ntest mapobj::tests::real_tcp_udp_loopback_fragment_send_and_timing ... ok\ntest mapobj::tests::latest_only_keeps_newest_unstarted_frame_after_send_failure ... ok\ntest mapobj::tests::packetizer_has_route_local_counters_and_golden_sizes ... ok\ntest mapobj::tests::packetizer_fragment_boundaries_are_exact ... ok\n\ntest result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 1 test\ntest legacy_frame_envelope_literal_and_destructure_compile ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+      "stderr_tail": "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s\n     Running unittests src\\lib.rs (target\\debug\\build\\datarelay-engine/5c211309169d4d4e\\out\\datarelay_engine-5c211309169d4d4e.exe)\n     Running unittests src\\main.rs (target\\debug\\build\\datarelay-engine/d991158118e47645\\out\\datarelay_engine-d991158118e47645.exe)\n     Running unittests src\\bin\\m2-bench.rs (target\\debug\\build\\datarelay-engine/d04059f98bcd765c\\out\\m2_bench-d04059f98bcd765c.exe)\n     Running tests\\mapobj_frame_envelope_compat.rs (target\\debug\\build\\datarelay-engine/907463dbe650a1b3\\out\\mapobj_frame_envelope_compat-907463dbe650a1b3.exe)\n     Running unittests src\\bin\\relay-recv.rs (target\\debug\\build\\datarelay-tools/90290200bd7702e5\\out\\relay_recv-90290200bd7702e5.exe)\n     Running unittests src\\bin\\relay-send.rs (target\\debug\\build\\datarelay-tools/2ec4eb0196afbab1\\out\\relay_send-2ec4eb0196afbab1.exe)\n   Doc-tests datarelay_engine\n"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "datarelay-engine",
+        "rust_packetizer_matches_all_frozen_datagrams_byte_for_byte",
+        "--",
+        "--nocapture"
+      ],
+      "returncode": 0,
+      "stdout_tail": "\nrunning 1 test\nM3_RUST_GOLDEN_SHA256=2007018ba1a435b585e3f09b11f0af8e912dec35d7b7f7188c7bd1fe7b5966aa\ntest mapobj::tests::rust_packetizer_matches_all_frozen_datagrams_byte_for_byte ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.01s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s\n\n",
+      "stderr_tail": "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s\n     Running unittests src\\lib.rs (target\\debug\\build\\datarelay-engine/5c211309169d4d4e\\out\\datarelay_engine-5c211309169d4d4e.exe)\n     Running unittests src\\main.rs (target\\debug\\build\\datarelay-engine/d991158118e47645\\out\\datarelay_engine-d991158118e47645.exe)\n     Running unittests src\\bin\\m2-bench.rs (target\\debug\\build\\datarelay-engine/d04059f98bcd765c\\out\\m2_bench-d04059f98bcd765c.exe)\n     Running tests\\mapobj_frame_envelope_compat.rs (target\\debug\\build\\datarelay-engine/907463dbe650a1b3\\out\\mapobj_frame_envelope_compat-907463dbe650a1b3.exe)\n"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "datarelay-engine",
+        "packetizer_fragment_boundaries_are_exact",
+        "--",
+        "--nocapture"
+      ],
+      "returncode": 0,
+      "stdout_tail": "\nrunning 1 test\ntest mapobj::tests::packetizer_fragment_boundaries_are_exact ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.02s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s\n\n",
+      "stderr_tail": "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s\n     Running unittests src\\lib.rs (target\\debug\\build\\datarelay-engine/5c211309169d4d4e\\out\\datarelay_engine-5c211309169d4d4e.exe)\n     Running unittests src\\main.rs (target\\debug\\build\\datarelay-engine/d991158118e47645\\out\\datarelay_engine-d991158118e47645.exe)\n     Running unittests src\\bin\\m2-bench.rs (target\\debug\\build\\datarelay-engine/d04059f98bcd765c\\out\\m2_bench-d04059f98bcd765c.exe)\n     Running tests\\mapobj_frame_envelope_compat.rs (target\\debug\\build\\datarelay-engine/907463dbe650a1b3\\out\\mapobj_frame_envelope_compat-907463dbe650a1b3.exe)\n"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "datarelay-engine",
+        "real_tcp_udp_loopback_fragment_send_and_timing",
+        "--",
+        "--nocapture"
+      ],
+      "returncode": 0,
+      "stdout_tail": "\nrunning 1 test\nM3_LOOPBACK_ELAPSED_NS=3516300\ntest mapobj::tests::real_tcp_udp_loopback_fragment_send_and_timing ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.01s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s\n\n",
+      "stderr_tail": "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s\n     Running unittests src\\lib.rs (target\\debug\\build\\datarelay-engine/5c211309169d4d4e\\out\\datarelay_engine-5c211309169d4d4e.exe)\n     Running unittests src\\main.rs (target\\debug\\build\\datarelay-engine/d991158118e47645\\out\\datarelay_engine-d991158118e47645.exe)\n     Running unittests src\\bin\\m2-bench.rs (target\\debug\\build\\datarelay-engine/d04059f98bcd765c\\out\\m2_bench-d04059f98bcd765c.exe)\n     Running tests\\mapobj_frame_envelope_compat.rs (target\\debug\\build\\datarelay-engine/907463dbe650a1b3\\out\\mapobj_frame_envelope_compat-907463dbe650a1b3.exe)\n"
+    },
+    {
+      "command": [
+        "cargo",
+        "build",
+        "--workspace"
+      ],
+      "returncode": 0,
+      "stdout_tail": "",
+      "stderr_tail": "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s\n"
+    },
+    {
+      "command": [
+        "python",
+        "scripts/m2_acceptance.py"
+      ],
+      "returncode": 0,
+      "stdout_tail": "     \"C:\\\\Users\\\\HK\\\\miniconda3\\\\python.exe\",\n        \"scripts/m2_performance.py\"\n      ],\n      \"input\": null,\n      \"output\": {\n        \"stdout\": \"{\\n  \\\"name\\\": \\\"m2-performance-baseline\\\",\\n  \\\"command\\\": [\\n    \\\"C:\\\\\\\\Users\\\\\\\\HK\\\\\\\\orca\\\\\\\\workspaces\\\\\\\\DataRelay\\\\\\\\polyp\\\\\\\\target\\\\\\\\debug\\\\\\\\m2-bench.exe\\\",\\n    \\\"--iterations\\\",\\n    \\\"10000\\\",\\n    \\\"C:\\\\\\\\Users\\\\\\\\HK\\\\\\\\orca\\\\\\\\workspaces\\\\\\\\DataRelay\\\\\\\\polyp\\\\\\\\target\\\\\\\\debug\\\\\\\\datarelay-engine.exe\\\",\\n    \\\"--config\\\",\\n    \\\"<temporary-config>\\\"\\n  ],\\n  \\\"started\\\": \\\"2026-12-29T05:47:39.479225+00:00\\\",\\n  \\\"finished\\\": \\\"2026-12-29T05:47:40.066607+00:00\\\",\\n  \\\"environment\\\": {\\n    \\\"platform\\\": \\\"win32\\\",\\n    \\\"python\\\": \\\"3.13.12 | packaged by Anaconda, Inc. | (main, Feb 24 2026, 16:05:56) [MSC v.1942 64 bit (AMD64)]\\\",\\n    \\\"cpu_count\\\": 24\\n  },\\n  \\\"frame_queue\\\": {\\n    \\\"samples\\\": 10000,\\n    \\\"p50_us\\\": 0.6,\\n    \\\"p99_us\\\": 1.3,\\n    \\\"throughput_ops_per_sec\\\": 1193673.5302894658\\n  },\\n  \\\"dispatch_socket\\\": {\\n    \\\"samples\\\": 2048,\\n    \\\"latency_p50_ms\\\": 33.6181,\\n    \\\"latency_p99_ms\\\": 60.1687,\\n    \\\"throughput_frames_per_sec\\\": 18749.771121069924,\\n    \\\"cpu_seconds\\\": 0.15625,\\n    \\\"cpu_percent_of_machine\\\": 5.960391718886669,\\n    \\\"received_datagrams\\\": 2048,\\n    \\\"engine_returncode\\\": 1,\\n    \\\"engine_lines\\\": 8195\\n  },\\n  \\\"bottleneck\\\": \\\"End-to-end latency includes TCP send, Engine frame dispatch, FrameQueue, UDP send, and local receive. STATUS JSON plus stdout flush is intentionally present in this M2 baseline and is a measurable serialization/flush cost. CPU sampling uses Get-Process and is null when Windows process accounting is unavailable.\\\",\\n  \\\"passed\\\": true\\n}\\n\",\n        \"stderr\": \"\"\n      },\n      \"returncode\": 0,\n      \"passed\": true,\n      \"started\": \"2026-12-29T05:47:39.420596+00:00\",\n      \"finished\": \"2026-12-29T05:47:40.074111+00:00\"\n    }\n  ],\n  \"performance\": {\n    \"name\": \"m2-performance-baseline\",\n    \"command\": [\n      \"C:\\\\Users\\\\HK\\\\orca\\\\workspaces\\\\DataRelay\\\\polyp\\\\target\\\\debug\\\\m2-bench.exe\",\n      \"--iterations\",\n      \"10000\",\n      \"C:\\\\Users\\\\HK\\\\orca\\\\workspaces\\\\DataRelay\\\\polyp\\\\target\\\\debug\\\\datarelay-engine.exe\",\n      \"--config\",\n      \"<temporary-config>\"\n    ],\n    \"started\": \"2026-12-29T05:47:39.479225+00:00\",\n    \"finished\": \"2026-12-29T05:47:40.066607+00:00\",\n    \"environment\": {\n      \"platform\": \"win32\",\n      \"python\": \"3.13.12 | packaged by Anaconda, Inc. | (main, Feb 24 2026, 16:05:56) [MSC v.1942 64 bit (AMD64)]\",\n      \"cpu_count\": 24\n    },\n    \"frame_queue\": {\n      \"samples\": 10000,\n      \"p50_us\": 0.6,\n      \"p99_us\": 1.3,\n      \"throughput_ops_per_sec\": 1193673.5302894658\n    },\n    \"dispatch_socket\": {\n      \"samples\": 2048,\n      \"latency_p50_ms\": 33.6181,\n      \"latency_p99_ms\": 60.1687,\n      \"throughput_frames_per_sec\": 18749.771121069924,\n      \"cpu_seconds\": 0.15625,\n      \"cpu_percent_of_machine\": 5.960391718886669,\n      \"received_datagrams\": 2048,\n      \"engine_returncode\": 1,\n      \"engine_lines\": 8195\n    },\n    \"bottleneck\": \"End-to-end latency includes TCP send, Engine frame dispatch, FrameQueue, UDP send, and local receive. STATUS JSON plus stdout flush is intentionally present in this M2 baseline and is a measurable serialization/flush cost. CPU sampling uses Get-Process and is null when Windows process accounting is unavailable.\",\n    \"passed\": true\n  },\n  \"uncovered\": [\n    \"MapObj semantic frame-header validation, CRC, application-layer fragmentation, Clock injection, packet-level/frame-level success split, target filtering, quantity limits, and zero-fill remain outside M2 runtime scope and are recorded here rather than silently treated as passing.\",\n    \"backpressure is intentionally rejected by validate_config because M2 implements drop_newest only.\",\n    \"The acceptance script exercises latest-only and FIFO through the Rust regression test because a live sender cannot deterministically outrun a local UDP worker without an artificial delay.\"\n  ]\n}\n",
+      "stderr_tail": ""
+    }
+  ],
+  "passed": true,
+  "frozen_vectors": {
+    "file_sha256": "3531d03f7beae23260721be444701f1f50b3a698c475daa4f42b2c64b0be2d17",
+    "mapobj.valid_single_raw_sha256": "7ec422a77aac8678b35eed2a55afe9fbeacd77948df1438ce2c83b8ac93a8e1e",
+    "golden_file_sha256": "ea4b07b45d0a47e57ec0ef3befe528bf7425e5f7e79bc9ea99d6802c08d3408b"
+  },
+  "golden_bytes": {
+    "payload_sha256": "c857bcc2ae6a3a21b8c6e882efc292bd68c19f82abf1a7f8da7b36b75a3fc321",
+    "datagram_count": 36,
+    "datagram_sizes": [
+      1428,
+      192
+    ],
+    "first_datagram_header_hex": "aa55010200000700000000000000000000007805000001002400",
+    "first_datagram_sha256": "b0a4c2a63227d7535cff2522c7445ebf19df588bcf7e9c233a67d2aa45db939a",
+    "last_datagram_sha256": "88b5b7c8d5d0aa2378bbd37d21fde442e3eba8c07897728ae09f5c34fe0171fb",
+    "first_datagram_crc16_le_hex": "f2ba",
+    "last_datagram_crc16_le_hex": "d5fb"
+  },
+  "rust_output_sha256": "2007018ba1a435b585e3f09b11f0af8e912dec35d7b7f7188c7bd1fe7b5966aa",
+  "loopback": {
+    "tcp_to_udp": "127.0.0.1 loopback listener/client and UDP receiver",
+    "elapsed_ns": 3516300,
+    "fragment_sizes": [
+      1428,
+      192
+    ],
+    "mtu_boundary_test": "packetizer_fragment_boundaries_are_exact"
+  },
+  "automated_cases": [
+    "legacy push Result signature and exhaustive two-variant public event matching",
+    "decode then convert uses one parse result",
+    "segmented TCP reads",
+    "bad header is connection-fatal",
+    "semantic-invalid frame followed by valid frame",
+    "target filtering, cm-to-mm conversion, fixed zero-fill, and 36-fragment golden bytes",
+    "A/B/C latest-only replacement with first-fragment send failure and residual cleanup",
+    "independent packet counters for two RuntimeRoute instances",
+    "real TCP/UDP localhost loopback with elapsed-time measurement",
+    "fragment payload boundary sizes around the 1,400-byte limit",
+    "M2 bind failure followed by successful rebind"
+  ],
+  "uncovered": [
+    "No Studio or plugin field mapping was added.",
+    "No real site network, physical MTU enforcement, loss, peer ACK, or site timing validation was run; localhost timing is recorded above.",
+    "The M3 adapter remains a library layer. Generic M2 CLI/config/check-config/version behavior is unchanged and verified with thermal-demo."
+  ]
+}
