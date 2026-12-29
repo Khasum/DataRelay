@@ -36,6 +36,14 @@ describe('DataRelay schema', () => {
     }
   })
 
+  it('rejects hostnames and out-of-range socket ports', () => {
+    for (const fixtureName of ['localhost_address_rejected', 'dns_address_rejected', 'port_zero_rejected', 'port_too_large_rejected']) {
+      const fixture = parity.cases.find((item) => item.name === fixtureName)
+      expect(fixture, fixtureName).toBeDefined()
+      expect(validateConfig(fixture!.config).length, fixtureName).toBeGreaterThan(0)
+    }
+  })
+
   it('rejects M4 adapter and localhost scope fields until an explicit migration', () => {
     const adapter = cloneConfig(DEFAULT_CONFIG)
     ;(adapter.inputs[0] as unknown as Record<string, unknown>).adapter = 'generic'

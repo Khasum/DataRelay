@@ -1062,6 +1062,27 @@ mod tests {
         }
     }
 
+    #[test]
+    fn socket_address_constraints_reject_hostnames_and_invalid_ports() {
+        let mut c = config();
+        c.inputs[0].bind = "localhost:15001".into();
+        let error = validate_config(&c).unwrap_err().to_string();
+        assert!(error.contains("invalid socket address"), "{error}");
+
+        c.inputs[0].bind = "relay.example.com:15001".into();
+        let error = validate_config(&c).unwrap_err().to_string();
+        assert!(error.contains("invalid socket address"), "{error}");
+
+        c.inputs[0].bind = "127.0.0.1:0".into();
+        let error = validate_config(&c).unwrap_err().to_string();
+        assert!(error.contains("port 0 is not allowed"), "{error}");
+
+        c.inputs[0].bind = "127.0.0.1:15001".into();
+        c.outputs[0].target = "127.0.0.1:65536".into();
+        let error = validate_config(&c).unwrap_err().to_string();
+        assert!(error.contains("invalid socket address"), "{error}");
+    }
+
     fn config() -> Config {
         serde_json::from_str(include_str!("../../config/thermal-demo.json")).unwrap()
     }

@@ -100,9 +100,10 @@ function validateEndpointShape(value: JsonObject, path: string, allowed: readonl
 }
 
 function socketError(path: string, value: string): string | undefined {
-  const match = /^(?:[\w.-]+|\[[0-9a-fA-F:]+\]):(\d+)$/.exec(value.trim())
+  const match = /^(?:(\d{1,3}(?:\.\d{1,3}){3})|\[([0-9a-fA-F:]+)\]):(\d+)$/.exec(value.trim())
   if (!match) return `${path}: invalid socket address`
-  const port = Number(match[1])
+  if (match[1] && match[1].split('.').some((octet) => Number(octet) > 255)) return `${path}: invalid socket address`
+  const port = Number(match[3])
   if (port < 1 || port > 65535) return `${path}: port must be 1..65535`
   return undefined
 }
