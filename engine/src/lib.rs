@@ -6,12 +6,13 @@ use std::{
     net::SocketAddr,
     path::Path,
     sync::Arc,
+    time::Instant,
 };
 use thiserror::Error;
 use tokio::{
     io::AsyncReadExt,
     net::{TcpListener, TcpStream, UdpSocket},
-    sync::{Mutex, Notify},
+    sync::{Mutex, Notify, Semaphore},
 };
 
 #[derive(Debug, Error)]
@@ -25,6 +26,10 @@ pub enum EngineError {
 }
 fn enabled_by_default() -> bool {
     true
+}
+
+fn default_connection_policy() -> String {
+    "parallel".into()
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -65,6 +70,8 @@ pub struct Input {
     pub enabled: bool,
     #[serde(default)]
     pub fragmentation: Option<String>,
+    #[serde(default = "default_connection_policy")]
+    pub connection_policy: String,
 }
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -239,6 +246,21 @@ pub fn validate_config(c: &Config) -> Result<(), EngineError> {
             errors.push(format!(
                 "{p}.mode: unsupported '{}', M2 supports tcp_listen and udp_listen",
                 input.mode
+            ));
+        }
+        if input.mode == "tcp_listen"
+            && input.connection_policy != "parallel"
+            && input.connection_policy != "single-active"
+        {
+            errors.push(format!(
+                "{p}.connection_policy: unsupported '{}', M2 supports parallel and single-active",
+                input.connection_policy
+            ));
+        }
+        if input.mode == "udp_listen" && input.connection_policy != "parallel" {
+            errors.push(format!(
+                "{p}.connection_policy: '{}' is only valid for tcp_listen",
+                input.connection_policy
             ));
         }
         if input.framing.fixed_bytes == 0 {
@@ -508,6 +530,14 @@ struct FrameQueue {
     inner: Mutex<QueueInner>,
     notify: Notify,
 }
+
+#[derive(Debug, Serialize)]
+pub struct QueueBenchmark {
+    pub samples: usize,
+    pub p50_us: f64,
+    pub p99_us: f64,
+    pub throughput_ops_per_sec: f64,
+}
 #[derive(Default)]
 struct QueueInner {
     frames: VecDeque<Vec<u8>>,
@@ -573,6 +603,37 @@ impl FrameQueue {
     }
     async fn depth(&self) -> usize {
         self.inner.lock().await.frames.len()
+    }
+}
+
+pub async fn benchmark_frame_queue(samples: usize) -> QueueBenchmark {
+    let samples = samples.max(1);
+    let queue = FrameQueue::new(Queue {
+        mode: "fifo".into(),
+        max_frames: 1,
+        max_bytes: 64,
+        when_full: "drop_newest".into(),
+    });
+    let mut durations = Vec::with_capacity(samples);
+    let started = Instant::now();
+    for index in 0..samples {
+        let operation_started = Instant::now();
+        let frame = vec![(index & 0xff) as u8, 0x01, 0x09];
+        let outcome = queue.push(frame).await;
+        debug_assert!(matches!(outcome, PushOutcome::Accepted));
+        let _ = queue.pop().await;
+        durations.push(operation_started.elapsed().as_nanos());
+    }
+    durations.sort_unstable();
+    let percentile = |quantile: f64| {
+        let index = ((durations.len() - 1) as f64 * quantile).round() as usize;
+        durations[index] as f64 / 1_000.0
+    };
+    QueueBenchmark {
+        samples,
+        p50_us: percentile(0.50),
+        p99_us: percentile(0.99),
+        throughput_ops_per_sec: samples as f64 / started.elapsed().as_secs_f64(),
     }
 }
 struct RuntimeRoute {
@@ -794,14 +855,31 @@ async fn tcp_input_loop(
     routes: Vec<Arc<RuntimeRoute>>,
     protocols: Arc<Vec<Protocol>>,
 ) -> Result<(), EngineError> {
+    let active_connection =
+        (input.connection_policy == "single-active").then(|| Arc::new(Semaphore::new(1)));
     loop {
         let (stream, peer) = listener.accept().await?;
+        let permit = if let Some(limiter) = &active_connection {
+            match limiter.clone().try_acquire_owned() {
+                Ok(permit) => Some(permit),
+                Err(_) => {
+                    println!(
+                        "CONNECTION_REJECTED input={} peer={} reason=single-active",
+                        input.id, peer
+                    );
+                    continue;
+                }
+            }
+        } else {
+            None
+        };
         println!("CONNECTED input={} peer={peer}", input.id);
         let r = routes.clone();
         let i = input.clone();
         let p = protocols.clone();
         tokio::spawn(async move {
             handle_tcp_connection(stream, peer, i, r, p).await;
+            drop(permit);
         });
     }
 }
@@ -1025,6 +1103,16 @@ mod tests {
         c.inputs[0].framing.fixed_bytes = 65_508;
         let e = validate_config(&c).unwrap_err().to_string();
         assert!(e.contains("UDP datagram payload limit 65507"));
+    }
+
+    #[test]
+    fn single_active_tcp_policy_is_valid_and_udp_rejects_it() {
+        let mut c = config();
+        c.inputs[0].connection_policy = "single-active".into();
+        validate_config(&c).unwrap();
+        c.inputs[0].mode = "udp_listen".into();
+        let e = validate_config(&c).unwrap_err().to_string();
+        assert!(e.contains("only valid for tcp_listen"));
     }
     #[tokio::test]
     async fn latest_only_is_one_frame_with_variable_lengths_and_strict_bytes() {

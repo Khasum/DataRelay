@@ -71,7 +71,7 @@ def finish_process(proc, lines):
     return proc.returncode
 
 
-def build_config(input_mode, input_port, output_ports, paused=None):
+def build_config(input_mode, input_port, output_ports, paused=None, connection_policy="parallel"):
     cfg = copy.deepcopy(BASE)
     cfg["inputs"] = [
         {
@@ -80,6 +80,7 @@ def build_config(input_mode, input_port, output_ports, paused=None):
             "bind": f"127.0.0.1:{input_port}",
             "framing": {"fixed_bytes": 3},
             "protocol": "temp-a@1",
+            "connection_policy": connection_policy,
         }
     ]
     cfg["outputs"] = []
@@ -287,6 +288,61 @@ def bind_failure_rebind_case():
         }
 
 
+def single_active_tcp_case():
+    started = datetime.now(timezone.utc).isoformat()
+    tcp = free_port()
+    output_port = free_port(socket.SOCK_DGRAM)
+    cfg = build_config("tcp_listen", tcp, [output_port], connection_policy="single-active")
+    receiver = None
+    engine = None
+    receiver_lines = queue.Queue()
+    engine_lines = queue.Queue()
+    client_code = (
+        "import socket,time; s=socket.create_connection(('127.0.0.1',%d)); "
+        "s.sendall(bytes.fromhex('070109')); time.sleep(1.0); s.close()" % tcp
+    )
+    with tempfile.TemporaryDirectory(prefix="datarelay-single-active-") as directory:
+        path = Path(directory) / "config.json"
+        path.write_text(json.dumps(cfg), encoding="utf-8")
+        receiver = subprocess.Popen(
+            [str(RECV), "--bind", f"127.0.0.1:{output_port}", "--count", "1", "--timeout-ms", "10000"],
+            cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace"
+        )
+        receiver._m2_lines = []
+        threading.Thread(target=drain, args=(receiver, receiver_lines), daemon=True).start()
+        wait_line(receiver, receiver_lines, "READY")
+        engine = subprocess.Popen(
+            [str(ENGINE), "--config", str(path)],
+            cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace"
+        )
+        engine._m2_lines = []
+        threading.Thread(target=drain, args=(engine, engine_lines), daemon=True).start()
+        wait_line(engine, engine_lines, "READY")
+        first = subprocess.Popen([sys.executable, "-c", client_code], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        wait_line(engine, engine_lines, "CONNECTED")
+        second = subprocess.Popen([sys.executable, "-c", client_code], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        first.wait(timeout=4)
+        second.wait(timeout=4)
+        receiver.wait(timeout=12)
+        receiver_output = list(receiver_lines.queue) + list(receiver._m2_lines)
+        engine_rc = finish_process(engine, engine_lines)
+        engine_output = list(engine._m2_lines)
+        received_hexes = [line.split(" hex=", 1)[1] for line in receiver_output if " hex=" in line]
+        return {
+            "name": "single-active-tcp",
+            "command": {"engine": [str(ENGINE), "--config", str(path)], "clients": [client_code, client_code]},
+            "input": cfg,
+            "output": {"engine": engine_output, "receiver": receiver_output},
+            "returncode": {"engine": engine_rc, "receiver": receiver.returncode, "clients": [first.returncode, second.returncode]},
+            "termination_reason": "acceptance_cleanup",
+            "lifecycle": "both clients joined, receiver joined, Engine stopped and joined",
+            "receiver_byte_match": received_hexes == ["07 00 5A 0A"],
+            "passed": engine_rc == 1 and receiver.returncode == 0 and first.returncode == 0 and second.returncode == 0 and any("CONNECTION_REJECTED" in line for line in engine_output) and received_hexes == ["07 00 5A 0A"],
+            "started": started,
+            "finished": datetime.now(timezone.utc).isoformat(),
+        }
+
+
 def run_command_case(name, command):
     started = datetime.now(timezone.utc).isoformat()
     result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -336,6 +392,7 @@ def main():
     )
     duplicate = invalid_duplicate_case()
     bind_rebind = bind_failure_rebind_case()
+    single_active = single_active_tcp_case()
     latest_fifo = run_command_case(
         "latest-only-replacement-and-fifo-limit",
         ["cargo", "test", "--workspace", "latest_only_", "--", "--nocapture"],
@@ -369,13 +426,19 @@ def main():
         [str(ENGINE), "--check-config", "config/thermal-demo.json"],
     )
     version = run_command_case("version-compatibility", [str(ENGINE), "--version"])
+    performance_case = run_command_case("m2-performance-baseline", [sys.executable, "scripts/m2_performance.py"])
+    performance_metrics = None
+    performance_path = ROOT / "evidence" / "m2_performance.json"
+    if performance_path.exists():
+        performance_metrics = json.loads(performance_path.read_text(encoding="utf-8"))
     evidence = {
         "suite": "DataRelay M2 acceptance",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "environment": {"platform": platform.platform(), "python": sys.version, "cwd": str(ROOT), "loopback": "127.0.0.1 interpreted by Engine host", "engine_termination": "Engine returncode 1 in live cases is controlled termination after receiver assertions, and is recorded verbatim."},
-        "cases": [three, paused, shared_udp, duplicate, bind_rebind, latest_fifo, residual, m1, check_config, version],
+        "cases": [three, paused, shared_udp, duplicate, bind_rebind, single_active, latest_fifo, residual, m1, check_config, version, performance_case],
+        "performance": performance_metrics,
         "uncovered": [
-            "MapObj semantic frame-header validation, CRC, application-layer fragmentation, Clock injection, packet-level/frame-level success split, and single-active TCP link constraints remain outside M2 runtime scope and are recorded here rather than silently treated as passing.",
+            "MapObj semantic frame-header validation, CRC, application-layer fragmentation, Clock injection, packet-level/frame-level success split, target filtering, quantity limits, and zero-fill remain outside M2 runtime scope and are recorded here rather than silently treated as passing.",
             "backpressure is intentionally rejected by validate_config because M2 implements drop_newest only.",
             "The acceptance script exercises latest-only and FIFO through the Rust regression test because a live sender cannot deterministically outrun a local UDP worker without an artificial delay."
         ],

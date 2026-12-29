@@ -44,13 +44,14 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 cargo build --workspace
 python scripts/m2_acceptance.py
+python scripts/m2_performance.py
 ```
 
 ## 配置规则
 
 M1 支持 tcp_listen + framing.fixed_bytes 输入和 udp_send 输出。M2 的 queue.when_full 只支持 drop_newest，backpressure 会在校验阶段明确拒绝。latest-only 始终最多保留一帧，max_bytes 在替换前后都严格限制。UDP fixed_bytes 上限为 65507 字节，与 64 KiB 接收缓冲和 UDP 最大 datagram payload 一致。协议字段支持 u8、i8、u16le/be、i16le/be、u32le/be、i32le/be。字段偏移、宽度、重叠、引用、端口、固定长度、ID、队列参数和未知关键字段在监听前检查。映射按 raw * multiply + add 在 i128 中计算，再检查目标整数范围。on_overflow 当前只接受 reject_frame，溢出帧计数增加且不发送，后续帧继续处理。
 
-M2 仍不实现 TCP 输出、长度字段组帧、分隔符、浮点、位域、管理 API、Studio、远程发布以及 MapObj 的语义帧头、CRC、时间校验、单活 TCP 约束和应用层分片。未覆盖项写入 evidence/m2_acceptance.json。
+M2 仍不实现 TCP 输出、长度字段组帧、分隔符、浮点、位域、管理 API、Studio、远程发布以及 MapObj 的语义帧头、CRC、时间校验、目标过滤、数量上限、补零和应用层分片。TCP 输入可通过 connection_policy=single-active 限制为单活连接。未覆盖项写入 evidence/m2_acceptance.json。
 
 ## 热样例
 
