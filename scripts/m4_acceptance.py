@@ -397,6 +397,22 @@ def main() -> int:
     m2 = run_process([sys.executable, "scripts/m2_acceptance.py"], timeout=60)
     if m2_original is not None:
         m2_evidence.write_bytes(m2_original)
+    performance_command = run_process([sys.executable, "scripts/m4_performance.py"], timeout=120)
+    performance_path = ROOT / "evidence" / "m4_performance.json"
+    performance_evidence = (
+        json.loads(performance_path.read_text(encoding="utf-8"))
+        if performance_path.exists()
+        else {"passed": False, "error": "performance evidence missing"}
+    )
+    network_command = run_process([
+        sys.executable, "scripts/m4_network_boundary.py", "--config", str(CONFIG),
+    ], timeout=30)
+    network_path = ROOT / "evidence" / "m4_network_boundary.json"
+    network_evidence = (
+        json.loads(network_path.read_text(encoding="utf-8"))
+        if network_path.exists()
+        else {"passed": False, "error": "network boundary evidence missing"}
+    )
     for path in route_configs:
         if path.exists():
             path.unlink()
@@ -416,11 +432,15 @@ def main() -> int:
     passed &= not bind_case["failed_ready"] and bind_case["failed_returncode"] != 0 and bind_case["recovered_ready"]
     passed &= cases[6]["passed"]
     passed &= m2["returncode"] == 0
+    passed &= performance_command["returncode"] == 0 and performance_evidence.get("passed", False)
+    passed &= network_command["returncode"] == 0 and network_evidence.get("passed", False)
     evidence = {
         "schema_version": 2, "started": started, "finished": datetime.now(timezone.utc).isoformat(),
         "branch_base": "origin/phase/m3-mapobj-adapter@d973046", "commit": commit,
         "config_sha256": config_hash, "processes": ["engine", "m4_sender.py", "m4_receiver.py"],
-        "cases": cases, "m2_regression": m2, "passed": bool(passed),
+        "cases": cases, "m2_regression": m2, "performance_command": performance_command,
+        "performance_baseline": performance_evidence, "network_boundary_command": network_command,
+        "network_boundary": network_evidence, "passed": bool(passed),
         "historical_notes": [
             "An initial manual loopback observed 7/36 datagrams because per-fragment STATUS output blocked the undrained stdout pipe. packet_sent is now updated in memory and emitted once after a complete frame.",
             "Acceptance process readers use UTF-8 replacement so localized Windows bind errors are retained without crashing evidence collection.",
@@ -433,13 +453,14 @@ def main() -> int:
         "performance": {"exact_datagram_count": 36, "fragment_payload_bytes": 1400,
                         "first_datagram_bytes": 1428, "last_datagram_bytes": 192,
                         "frame_sent_definition": "one only after all 36 UDP sends succeed",
-                        "packet_sent_definition": "one per successful UDP datagram", "benchmark_claim": "none"},
+                        "packet_sent_definition": "one per successful UDP datagram", "benchmark_claim": "none",
+                        "baseline_file": "evidence/m4_performance.json"},
     }
     EVIDENCE.write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     REVIEW.write_text(
         "# M4 runtime deployment review\n\n"
         f"Base commit `d973046`, implementation commit `{commit}`. The acceptance now creates an independent config for each of the three actual route IDs and starts separate engine, sender, and receiver processes for each. Every route captures 36 FVUss datagrams and compares every byte after using the runtime send timestamp, recording sequence continuity, packet counters, SHA-256, process tree, stdout, stderr, exit code, and port state.\n\n"
-        "Shutdown uses one wait path for ctrl-c, Unix SIGTERM, and deterministic timeout. It notifies the shared shutdown object, drains and joins every registered task, aborts only a task that exceeds the join timeout, and prints SHUTDOWN_COMPLETE joined=true. Acceptance proves graceful timeout exit code zero and immediate TCP port rebind. Scope validation rejects bogus localhost_scope values and route input/output scope mismatches, with Rust tests and a check-config negative case.\n\n"
+        "Shutdown uses one wait path for ctrl-c, Unix SIGTERM, and deterministic timeout. It notifies the shared shutdown object, drains and joins every registered task, aborts only a task that exceeds the join timeout, and prints SHUTDOWN_COMPLETE joined=true. Acceptance proves graceful timeout exit code zero and immediate TCP port rebind. Scope validation rejects bogus localhost_scope values and route input/output scope mismatches, with Rust tests and a check-config negative case. The linked `m4_performance.json` records p50/p99 latency and Engine CPU seconds for all three routes from twenty measured frames after three warmups.\n\n"
         "M2 and M3 regressions remain part of the final command set. No performance multiplier is claimed without a benchmark.\n",
         encoding="utf-8",
     )
