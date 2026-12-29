@@ -1,0 +1,37 @@
+timestamp=2023-03-15T18:00:24+00:00
+binary=/home/nvidia/DataRelay-engine-cli-natural-exit/target/debug/datarelay-engine
+=== version ===
+version_rc=0
+version_stdout=datarelay-engine 0.1.0
+version_stderr==== check-valid ===
+check_valid_rc=0
+check_valid_stdout=configuration valid: /home/nvidia/DataRelay-engine-cli-natural-exit/config/thermal-demo.json
+check_valid_stderr==== check-invalid ===
+check_invalid_rc=2
+check_invalid_stdout=check_invalid_stderr=configuration invalid: configuration rejected: config JSON: missing field `project_id` at line 1 column 21
+=== run-for-ms ===
+timeout_pid=26409
+    PID    PPID STAT CMD
+  26409   26325 Sl   /home/nvidia/DataRelay-engine-cli-natural-exit/target/debug/datarelay-engine --config /home/nvidia/DataRelay-engine-cli-natural-exit/config/thermal-demo.json --run-for-ms 400
+timeout_rc=0
+timeout_stdout=LISTENING tcp=127.0.0.1:15001 udp_target=127.0.0.1:16001 project=thermal-demo revision=1
+READY
+SHUTDOWN reason=timeout run_for_ms=Some(400)
+timeout_stderr=no_listener_after_timeout
+=== immediate-rebind ===
+rebind_pid=26428 rebind_rc=0
+rebind_stdout=LISTENING tcp=127.0.0.1:15001 udp_target=127.0.0.1:16001 project=thermal-demo revision=1
+READY
+SHUTDOWN reason=timeout run_for_ms=Some(100)
+rebind_stderr=no_listener_after_rebind
+=== sigterm ===
+sigterm_pid=26446
+    PID    PPID STAT CMD
+  26446   26325 Sl   /home/nvidia/DataRelay-engine-cli-natural-exit/target/debug/datarelay-engine --config /home/nvidia/DataRelay-engine-cli-natural-exit/config/thermal-demo.json
+kill_term_rc=0
+sigterm_rc=0
+sigterm_stdout=LISTENING tcp=127.0.0.1:15001 udp_target=127.0.0.1:16001 project=thermal-demo revision=1
+READY
+SHUTDOWN reason=SIGTERM
+sigterm_stderr=no_listener_after_sigterm
+end_timestamp=2023-03-15T18:00:25+00:00

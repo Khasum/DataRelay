@@ -1,0 +1,9 @@
+﻿timestamp=2026-12-29T04:25:36.5719475Z source_commit=71e8b79 === version === rc=0 stdout=datarelay-engine 0.1.0 stderr= === check-valid === rc=0 stdout=configuration valid: config/thermal-demo.json stderr= === check-invalid === rc=2 stdout= stderr=datarelay-engine.exe : configuration invalid: configuration rejected: config JSON: missing field `project_id` at line 1
+ column 21
+所在位置 行:2 字符: 787
++ ... sion":99}'; & .\target\debug\datarelay-engine.exe --check-config $bad ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (configuration i...ine 1 column 21:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError === run-for-ms === rc=0 stdout=LISTENING tcp=127.0.0.1:15001 udp_target=127.0.0.1:16001 project=thermal-demo revision=1
+READY
+SHUTDOWN reason=timeout run_for_ms=Some(250) stderr=
