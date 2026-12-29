@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "started": "2026-12-29T05:32:21.789811+00:00",
+  "config": "C:\\Users\\HK\\orca\\workspaces\\DataRelay\\medusa\\config\\m4-three-link-sanitized.json",
+  "execute": false,
+  "checks": [
+    {
+      "kind": "input",
+      "id": "mapobj-pc",
+      "endpoint": "127.0.0.1:19003",
+      "dns_or_local_resolution": {
+        "status": "pass",
+        "addresses": [
+          "127.0.0.1"
+        ]
+      },
+      "tcp_reachability": {
+        "status": "planned"
+      }
+    },
+    {
+      "kind": "input",
+      "id": "mapobj-orin-a",
+      "endpoint": "127.0.0.1:19013",
+      "dns_or_local_resolution": {
+        "status": "pass",
+        "addresses": [
+          "127.0.0.1"
+        ]
+      },
+      "tcp_reachability": {
+        "status": "planned"
+      }
+    },
+    {
+      "kind": "input",
+      "id": "mapobj-orin-b",
+      "endpoint": "127.0.0.1:19023",
+      "dns_or_local_resolution": {
+        "status": "pass",
+        "addresses": [
+          "127.0.0.1"
+        ]
+      },
+      "tcp_reachability": {
+        "status": "planned"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "fvuss-pc",
+      "endpoint": "127.0.0.1:11018",
+      "dns_or_local_resolution": {
+        "status": "pass",
+        "addresses": [
+          "127.0.0.1"
+        ]
+      },
+      "mtu_probe": {
+        "command": [
+          "ping",
+          "-n",
+          "1",
+          "-w",
+          "1500",
+          "-f",
+          "-l",
+          "1400",
+          "127.0.0.1"
+        ],
+        "executed": false,
+        "status": "planned"
+      },
+      "udp_delivery": {
+        "status": "manual_capture_required",
+        "reason": "UDP sendto has no delivery acknowledgement",
+        "next_step": "capture at the configured peer and compare all 36 datagrams, CRC16, sequence 1..36, and packet counters"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "fvuss-orin-a",
+      "endpoint": "127.0.0.1:11028",
+      "dns_or_local_resolution": {
+        "status": "pass",
+        "addresses": [
+          "127.0.0.1"
+        ]
+      },
+      "mtu_probe": {
+        "command": [
+          "ping",
+          "-n",
+          "1",
+          "-w",
+          "1500",
+          "-f",
+          "-l",
+          "1400",
+          "127.0.0.1"
+        ],
+        "executed": false,
+        "status": "planned"
+      },
+      "udp_delivery": {
+        "status": "manual_capture_required",
+        "reason": "UDP sendto has no delivery acknowledgement",
+        "next_step": "capture at the configured peer and compare all 36 datagrams, CRC16, sequence 1..36, and packet counters"
+      }
+    },
+    {
+      "kind": "output",
+      "id": "fvuss-orin-b",
+      "endpoint": "127.0.0.1:11038",
+      "dns_or_local_resolution": {
+        "status": "pass",
+        "addresses": [
+          "127.0.0.1"
+        ]
+      },
+      "mtu_probe": {
+        "command": [
+          "ping",
+          "-n",
+          "1",
+          "-w",
+          "1500",
+          "-f",
+          "-l",
+          "1400",
+          "127.0.0.1"
+        ],
+        "executed": false,
+        "status": "planned"
+      },
+      "udp_delivery": {
+        "status": "manual_capture_required",
+        "reason": "UDP sendto has no delivery acknowledgement",
+        "next_step": "capture at the configured peer and compare all 36 datagrams, CRC16, sequence 1..36, and packet counters"
+      }
+    }
+  ],
+  "interface_inventory": {
+    "command": [
+      "ipconfig",
+      "/all"
+    ],
+    "executed": false,
+    "status": "planned"
+  },
+  "passed": true,
+  "boundary": "A pass proves name resolution, optional TCP reachability, and an MTU-sized ping probe from this host. It cannot prove remote UDP receipt. Production sign-off requires a peer packet capture and a physical NIC/interface record on PC and Orin ARM64/Ubuntu."
+}
