@@ -1,17 +1,28 @@
 # M6 performance and fault-injection review
 
-## Reproducibility
+## Reproducibility and fingerprint
 
-`scripts/m6_acceptance.py` was run on Windows x86-64 from `phase/m6-performance`, based on `origin/phase/m3-mapobj-adapter@d973046`. It runs formatting, clippy, the workspace tests, a release build, a WSL2 Rust probe, and the release `m6_benchmark` command. The benchmark fixes the frame counts, three routes, 60 Hz reference frequency, M2 16-byte payload, M3 49,164-byte payload, and 1,400-byte fragments. The benchmark JSON fingerprint is `8977c0a96efaad8845c91c63fcb387663f214d91e9815e82cdcc6defd821c5b7`.
+The acceptance run is on Windows x86-64 from `phase/m6-performance`, based on `origin/phase/m3-mapobj-adapter@d973046`. The benchmark source commit is `85544cff25050932ed778c245308d68661b31968`. The source fingerprint `ad9a382e08035b0ebaaeb3de97e6cd45ec246b512174e6ef0b275b6712443078` is generated from the actual SHA-256 values of `Cargo.lock`, `tools/Cargo.toml`, `tools/src/bin/m6_benchmark.rs`, and `scripts/m6_acceptance.py`. The same value is written into evidence, benchmark output, and the generated PR body. `scripts/m6_acceptance.py --verify-pr` asserts all three and the live PR body agree.
+
+The command list records fmt, Clippy, workspace tests, release build, WSL2 probe, and the release benchmark command. The existing Rust 1.96 Clippy `chunks-exact-to-as-chunks` warning in the inherited Engine source is explicitly allowed so M6 does not modify Engine semantics; all other warnings remain denied.
 
 ## Measurements
 
-The evidence records throughput, frame-operation p50/p99/max latency, process CPU time/utilization, and working-set start/end/delta for M2 generic mapping and the M3 decode/conversion/route-local helper/packetizer path. M2 measures one input frame across all three routes. M3 measures one input frame across all three routes and counts all generated fragments. CPU and working set come from Windows process APIs. The M2 run uses a longer fixed sample count so Windows process-time granularity is visible.
+The evidence records throughput, p50/p99/max latency, process CPU time/utilization, and working-set start/end/delta for M2 generic mapping and the M3 decode/conversion/route-local helper/packetizer path. It also records a real Tokio UDP loopback socket pair with fixed 16-byte datagrams, send/receive/drop/failure counts, and latency, plus a route-local Tokio Mutex<VecDeque> + Notify lock/wakeup probe. The queue probe is clearly labeled because production FrameQueue is private.
 
-## Fault injection
+## Regression thresholds
 
-The harness automatically checks a slow consumer with latest-only replacement, injected send failure, interruption at fragment six, duplicate listener-port rejection through existing validation, and exit/rebind after dropping a local listener. Each case is reported with its observed callback count, counter state, and pass flag. A nonzero benchmark or failed case makes the script write `passed: false` and return nonzero.
+- `m2_generic_routes`: PASS (min throughput 100000/s, max p99 50000 ns; observed 7964249.369496925/s, 400 ns)
+- `m3_mapobj_packetizer_helper`: PASS (min throughput 500/s, max p99 5000000 ns; observed 9326.021387157603/s, 484300 ns)
+- `socket_udp_loopback`: PASS (min throughput 1000/s, max p99 5000000 ns; observed 252645.76256912667/s, 21300 ns)
+- `tokio_queue_lock_wakeup`: PASS (min throughput 1000/s, max p99 5000000 ns; observed 5602240.896358543/s, 78000 ns)
+
+A threshold failure or any failed transport/fault case makes the script write `passed: false` and return nonzero. Thresholds are conservative regression guards for this Windows host, not capacity claims.
+
+## Bug-to-test evidence
+
+The harness maps latest-only replacement, send failure counter rollback, fragment interruption rollback, duplicate listener rejection, exit/rebind, UDP loss/failure, and queue lock/wakeup loss to named automated cases in `bug_to_test`.
 
 ## Interpretation and limits
 
-This is an isolated API benchmark. It does not claim end-to-end socket performance or 100x improvement. M2 timing excludes Tokio FrameQueue locking/wakeup and stdout flush. M3 timing excludes a real UDP socket but includes decode, conversion, route-local latest-only helper, packetization, and the send callback. The fastest improvement order is buffer reuse and reduced per-fragment allocation, then batching while retaining route-local ownership, then profiling queue lock/wakeup contention. `relay-send` flushes each chunk, while this harness prints one JSON line after the timed regions. External-site networking, MTU/loss/ACK/pacing, and any unavailable WSL2 Rust toolchain remain explicit gaps.
+This is an isolated benchmark and makes no 100x claim. The fastest improvement order is buffer reuse and reduced per-fragment allocation, then batching while retaining route-local ownership, then comparing production queue lock/wakeup behavior with the primitive probe. `relay-send` flushes each chunk, while this harness prints one JSON line after timing. External-site networking, MTU/loss/ACK/pacing, and unavailable WSL2 Rust remain explicit gaps.
