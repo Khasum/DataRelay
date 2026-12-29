@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "started": "2026-12-29T05:40:30.102484+00:00",
-  "finished": "2026-12-29T05:40:39.806069+00:00",
-  "commit": "18182bba23e28c997b744ec05c0e3552ecb776d2",
+  "started": "2026-12-29T06:14:43.897384+00:00",
+  "finished": "2026-12-29T06:14:54.521723+00:00",
+  "commit": "1e29b7b1214f8a039753e201dea5e712437c4137",
   "host": {
     "system": "Windows",
     "release": "11",
@@ -19,7 +19,7 @@
         "--check"
       ],
       "returncode": 0,
-      "duration_seconds": 0.376,
+      "duration_seconds": 0.258,
       "stdout_tail": "",
       "stderr_tail": ""
     },
@@ -35,9 +35,9 @@
         "warnings"
       ],
       "returncode": 0,
-      "duration_seconds": 1.411,
+      "duration_seconds": 1.157,
       "stdout_tail": "",
-      "stderr_tail": "    Checking datarelay-engine v0.1.0 (C:\\Users\\HK\\orca\\workspaces\\DataRelay\\arapaima\\engine)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.13s\n"
+      "stderr_tail": "    Checking datarelay-engine v0.1.0 (C:\\Users\\HK\\orca\\workspaces\\DataRelay\\arapaima\\engine)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.97s\n"
     },
     {
       "label": "cargo_test_workspace",
@@ -47,9 +47,9 @@
         "--workspace"
       ],
       "returncode": 0,
-      "duration_seconds": 3.013,
-      "stdout_tail": "s::mapobj_deployment_schema_validates_and_exposes_scopes ... ok\ntest tests::latest_only_replaces_at_max_bytes_boundary ... ok\ntest tests::latest_only_is_one_frame_with_variable_lengths_and_strict_bytes ... ok\ntest tests::localhost_scope_allows_wsl2_and_rejects_engine_host ... ok\ntest tests::mapobj_framing_must_be_header_derived_and_adapter_explicit ... ok\ntest tests::mapobj_route_rejects_fifo_queue ... ok\ntest tests::overflow_rejected ... ok\ntest tests::route_localhost_scopes_must_match ... ok\ntest tests::tcp_and_mapobj_same_bind_are_conflicting_endpoints ... ok\ntest tests::udp_fixed_bytes_respects_datagram_limit ... ok\ntest tests::udp_fragmentation_is_explicitly_rejected ... ok\ntest mapobj::tests::segmented_valid_bad_header_then_following_frame_reports_prior_events_and_closes ... ok\ntest mapobj::tests::failed_send_discards_unsent_counter_group ... ok\ntest mapobj::tests::rust_packetizer_matches_all_frozen_datagrams_byte_for_byte ... ok\ntest mapobj::tests::two_runtime_routes_keep_packet_counters_isolated ... ok\ntest mapobj::tests::latest_only_keeps_newest_unstarted_frame_after_send_failure ... ok\ntest mapobj::tests::packetizer_has_route_local_counters_and_golden_sizes ... ok\n\ntest result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n\nrunning 5 tests\ntest tests::parses_check_config_command ... ok\ntest tests::parses_m7_pause_status_and_bounded_run ... ok\ntest tests::parses_version_command ... ok\ntest tests::rejects_invalid_bounded_run_and_unknown_argument ... ok\ntest tests::requires_config_for_run ... ok\n\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
-      "stderr_tail": "   Compiling datarelay-engine v0.1.0 (C:\\Users\\HK\\orca\\workspaces\\DataRelay\\arapaima\\engine)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.15s\n     Running unittests src\\lib.rs (target\\debug\\build\\datarelay-engine/5c211309169d4d4e\\out\\datarelay_engine-5c211309169d4d4e.exe)\n     Running unittests src\\main.rs (target\\debug\\build\\datarelay-engine/d991158118e47645\\out\\datarelay_engine-d991158118e47645.exe)\n     Running unittests src\\bin\\relay-recv.rs (target\\debug\\build\\datarelay-tools/90290200bd7702e5\\out\\relay_recv-90290200bd7702e5.exe)\n     Running unittests src\\bin\\relay-send.rs (target\\debug\\build\\datarelay-tools/2ec4eb0196afbab1\\out\\relay_send-2ec4eb0196afbab1.exe)\n   Doc-tests datarelay_engine\n"
+      "duration_seconds": 3.623,
+      "stdout_tail": "apobj::tests::legacy_push_signature_returns_result_and_header_err ... ok\ntest tests::single_active_tcp_policy_is_valid_and_udp_rejects_it ... ok\ntest tests::overflow_rejected ... ok\ntest tests::mapobj_deployment_schema_validates_and_exposes_scopes ... ok\ntest tests::route_localhost_scopes_must_match ... ok\ntest tests::tcp_and_mapobj_same_bind_are_conflicting_endpoints ... ok\ntest mapobj::tests::segmented_valid_bad_header_then_following_frame_reports_prior_events_and_closes ... ok\ntest tests::mapobj_framing_must_be_header_derived_and_adapter_explicit ... ok\ntest tests::udp_fixed_bytes_respects_datagram_limit ... ok\ntest tests::udp_fragmentation_is_explicitly_rejected ... ok\ntest mapobj::tests::failed_send_discards_unsent_counter_group ... ok\ntest mapobj::tests::rust_packetizer_matches_all_frozen_datagrams_byte_for_byte ... ok\ntest mapobj::tests::latest_only_keeps_newest_unstarted_frame_after_send_failure ... ok\ntest mapobj::tests::two_runtime_routes_keep_packet_counters_isolated ... ok\ntest mapobj::tests::packetizer_has_route_local_counters_and_golden_sizes ... ok\n\ntest result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n\nrunning 5 tests\ntest tests::parses_check_config_command ... ok\ntest tests::parses_m7_pause_status_and_bounded_run ... ok\ntest tests::parses_version_command ... ok\ntest tests::rejects_invalid_bounded_run_and_unknown_argument ... ok\ntest tests::requires_config_for_run ... ok\n\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+      "stderr_tail": "   Compiling datarelay-engine v0.1.0 (C:\\Users\\HK\\orca\\workspaces\\DataRelay\\arapaima\\engine)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.82s\n     Running unittests src\\lib.rs (target\\debug\\build\\datarelay-engine/5c211309169d4d4e\\out\\datarelay_engine-5c211309169d4d4e.exe)\n     Running unittests src\\main.rs (target\\debug\\build\\datarelay-engine/d991158118e47645\\out\\datarelay_engine-d991158118e47645.exe)\n     Running unittests src\\bin\\m2-bench.rs (target\\debug\\build\\datarelay-engine/d04059f98bcd765c\\out\\m2_bench-d04059f98bcd765c.exe)\n     Running unittests src\\bin\\relay-recv.rs (target\\debug\\build\\datarelay-tools/90290200bd7702e5\\out\\relay_recv-90290200bd7702e5.exe)\n     Running unittests src\\bin\\relay-send.rs (target\\debug\\build\\datarelay-tools/2ec4eb0196afbab1\\out\\relay_send-2ec4eb0196afbab1.exe)\n   Doc-tests datarelay_engine\n"
     },
     {
       "label": "cargo_build_workspace",
@@ -59,7 +59,7 @@
         "--workspace"
       ],
       "returncode": 0,
-      "duration_seconds": 1.033,
+      "duration_seconds": 1.007,
       "stdout_tail": "",
       "stderr_tail": "   Compiling datarelay-engine v0.1.0 (C:\\Users\\HK\\orca\\workspaces\\DataRelay\\arapaima\\engine)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.93s\n"
     },
@@ -72,8 +72,8 @@
         "studio"
       ],
       "returncode": 0,
-      "duration_seconds": 1.511,
-      "stdout_tail": "\nadded 1 package, and audited 2 packages in 1s\n\nfound 0 vulnerabilities\n",
+      "duration_seconds": 2.517,
+      "stdout_tail": "\nadded 1 package, and audited 2 packages in 2s\n\nfound 0 vulnerabilities\n",
       "stderr_tail": ""
     },
     {
@@ -85,8 +85,8 @@
         "studio"
       ],
       "returncode": 0,
-      "duration_seconds": 0.505,
-      "stdout_tail": "\n> datarelay-studio@0.1.0 test\n> node --test test/*.test.mjs\n\n\u2714 releaseLabel formats a validated release identifier (0.629ms)\n\u2714 releaseLabel rejects invalid metadata (0.2762ms)\n\u2139 tests 2\n\u2139 suites 0\n\u2139 pass 2\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 95.6947\n",
+      "duration_seconds": 0.469,
+      "stdout_tail": "\n> datarelay-studio@0.1.0 test\n> node --test test/*.test.mjs\n\n\u2714 releaseLabel formats a validated release identifier (0.4356ms)\n\u2714 releaseLabel rejects invalid metadata (0.2494ms)\n\u2139 tests 2\n\u2139 suites 0\n\u2139 pass 2\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 82.428\n",
       "stderr_tail": ""
     },
     {
@@ -99,7 +99,7 @@
         "studio"
       ],
       "returncode": 0,
-      "duration_seconds": 0.806,
+      "duration_seconds": 0.683,
       "stdout_tail": "\n> datarelay-studio@0.1.0 typecheck\n> tsc --noEmit\n\n",
       "stderr_tail": ""
     },
@@ -113,7 +113,7 @@
         "studio"
       ],
       "returncode": 0,
-      "duration_seconds": 0.766,
+      "duration_seconds": 0.671,
       "stdout_tail": "\n> datarelay-studio@0.1.0 build\n> tsc\n\n",
       "stderr_tail": ""
     },
@@ -124,7 +124,7 @@
         "scripts/m7_validate.py"
       ],
       "returncode": 0,
-      "duration_seconds": 0.283,
+      "duration_seconds": 0.24,
       "stdout_tail": "M7_CONFIG_VALIDATED examples=2 schema_negative_cases=4 runtime_negative_cases=8 M7_ENVIRONMENT_VALIDATED native_frames=200 physical_frames=200 raw_artifacts=58 physical_engine=windows tauri=False\n",
       "stderr_tail": ""
     }
