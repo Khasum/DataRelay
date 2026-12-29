@@ -1,0 +1,14 @@
+{
+  "frames_sent": 200,
+  "frames_received": 200,
+  "matched": 200,
+  "loss_count": 0,
+  "crc_bad_count": 0,
+  "missing_sequences": [],
+  "p50_us": 662.528,
+  "p99_us": 1420.864,
+  "min_us": 138.944,
+  "max_us": 1496.0,
+  "direction": "Orin native Engine local 127.0.0.1 TCP->UDP",
+  "analysis_clock": "same Orin monotonic clock"
+}

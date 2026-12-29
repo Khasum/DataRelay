@@ -1,0 +1,1 @@
+{"direction": "windows_engine_to_orin", "elapsed_ms": 2218.769888, "end_mono_ns": 7387867252736, "expected": 200, "frames_received": 200, "local": "127.0.0.1:16001", "log": "/home/nvidia/native-loop-recv.jsonl", "peer": "127.0.0.1:52058", "rc": 0, "start_mono_ns": 7385648482848}

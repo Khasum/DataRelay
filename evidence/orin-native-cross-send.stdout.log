@@ -1,0 +1,1 @@
+{"direction": "orin_to_windows_engine", "elapsed_ms": 2083.7758, "end_mono_ns": 7036258122000, "fps": 95.979615465349, "frame_bytes": 3, "frames_sent": 200, "local": "192.168.16.33:62053", "log": "evidence\\orin-native-cross-send.jsonl", "peer": "192.168.16.32:15001", "rc": 0, "start_mono_ns": 7034174346200}

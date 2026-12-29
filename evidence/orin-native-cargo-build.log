@@ -1,0 +1,108 @@
+tar: .gitignore: time stamp 2026-12-29 03:00:44 is 119613744.838366592 s in the future
+tar: Cargo.lock: time stamp 2026-12-29 03:00:44 is 119613744.837972032 s in the future
+tar: Cargo.toml: time stamp 2026-12-29 03:00:44 is 119613744.837895936 s in the future
+tar: README.md: time stamp 2026-12-29 03:00:44 is 119613744.837760544 s in the future
+tar: config/thermal-demo.json: time stamp 2026-12-29 03:00:44 is 119613744.837571904 s in the future
+tar: config: time stamp 2026-12-29 03:00:44 is 119613744.83755056 s in the future
+tar: docs/environment-baseline.md: time stamp 2026-12-29 03:00:44 is 119613744.837449312 s in the future
+tar: docs/mapobj-link-inventory.md: time stamp 2026-12-29 03:00:44 is 119613744.837330688 s in the future
+tar: docs/mapobj-route-inventory.csv: time stamp 2026-12-29 03:00:44 is 119613744.837269888 s in the future
+tar: docs/mapobj-test-vectors.json: time stamp 2026-12-29 03:00:44 is 119613744.837150112 s in the future
+tar: docs/route-inventory.csv: time stamp 2026-12-29 03:00:44 is 119613744.837092928 s in the future
+tar: docs: time stamp 2026-12-29 03:00:44 is 119613744.837074272 s in the future
+tar: engine/Cargo.toml: time stamp 2026-12-29 03:00:44 is 119613744.83697392 s in the future
+tar: engine/src/lib.rs: time stamp 2026-12-29 03:00:44 is 119613744.836813888 s in the future
+tar: engine/src/main.rs: time stamp 2026-12-29 03:00:44 is 119613744.836751648 s in the future
+tar: engine/src: time stamp 2026-12-29 03:00:44 is 119613744.83673152 s in the future
+tar: engine: time stamp 2026-12-29 03:00:44 is 119613744.836722144 s in the future
+tar: evidence/analyze-orin-datrelay.py: time stamp 2026-12-29 03:00:44 is 119613744.83663168 s in the future
+tar: evidence/bad-reference.json: time stamp 2026-12-29 03:00:44 is 119613744.836562464 s in the future
+tar: evidence/duplicate-id.json: time stamp 2026-12-29 03:00:44 is 119613744.836502176 s in the future
+tar: evidence/environment-validation.json: time stamp 2026-12-29 03:00:44 is 119613744.836380544 s in the future
+tar: evidence/environment-validation.md: time stamp 2026-12-29 03:00:44 is 119613744.836292192 s in the future
+tar: evidence/field-overrun.json: time stamp 2026-12-29 03:00:44 is 119613744.836232992 s in the future
+tar: evidence/length-mismatch.json: time stamp 2026-12-29 03:00:44 is 119613744.836174752 s in the future
+tar: evidence/m1-test-results.md: time stamp 2026-12-29 03:00:44 is 119613744.836104384 s in the future
+tar: evidence/m1_acceptance.json: time stamp 2026-12-29 03:00:44 is 119613744.836031328 s in the future
+tar: evidence/orin-datarelay-receiver.py: time stamp 2026-12-29 03:00:44 is 119613744.83596288 s in the future
+tar: evidence/orin-datarelay-sender.py: time stamp 2026-12-29 03:00:44 is 119613744.835899328 s in the future
+tar: evidence/orin-engine.stderr.log: time stamp 2026-12-29 03:00:44 is 119613744.83585872 s in the future
+tar: evidence/orin-engine.stdout.log: time stamp 2026-12-29 03:00:44 is 119613744.835770656 s in the future
+tar: evidence/orin-physical-config.json: time stamp 2026-12-29 03:00:44 is 119613744.83563904 s in the future
+tar: evidence/orin-physical-datrelay-analysis.json: time stamp 2026-12-29 03:00:44 is 119613744.835473152 s in the future
+tar: evidence/orin-physical-validation-build.log: time stamp 2026-12-29 03:00:44 is 119613744.835268704 s in the future
+tar: evidence/orin-physical-validation-raw.log: time stamp 2026-12-29 03:00:44 is 119613744.835115296 s in the future
+tar: evidence/orin-physical-validation-remote.sh: time stamp 2026-12-29 03:00:44 is 119613744.835045248 s in the future
+tar: evidence/orin-physical-validation.json: time stamp 2026-12-29 03:00:44 is 119613744.834939648 s in the future
+tar: evidence/orin-physical-validation.md: time stamp 2026-12-29 03:00:44 is 119613744.83486448 s in the future
+tar: evidence/orin-receiver-initial-zero.log: time stamp 2026-12-29 03:00:44 is 119613744.834803904 s in the future
+tar: evidence/orin-receiver.jsonl: time stamp 2026-12-29 03:00:44 is 119613744.834696704 s in the future
+tar: evidence/orin-receiver.stderr.log: time stamp 2026-12-29 03:00:44 is 119613744.834653312 s in the future
+tar: evidence/orin-receiver.stdout.log: time stamp 2026-12-29 03:00:44 is 119613744.834604128 s in the future
+tar: evidence/orin-sender.jsonl: time stamp 2026-12-29 03:00:44 is 119613744.834470784 s in the future
+tar: evidence/orin-sender.stderr.log: time stamp 2026-12-29 03:00:44 is 119613744.834431296 s in the future
+tar: evidence/orin-sender.stdout.log: time stamp 2026-12-29 03:00:44 is 119613744.8343768 s in the future
+tar: evidence/port-zero.json: time stamp 2026-12-29 03:00:44 is 119613744.834326304 s in the future
+tar: evidence/studio-cargo-check-clean.log: time stamp 2026-12-29 03:00:44 is 119613744.834269248 s in the future
+tar: evidence/studio-cargo-check-full.log: time stamp 2026-12-29 03:00:44 is 119613744.834193088 s in the future
+tar: evidence/studio-cargo-check-rust101-summary.log: time stamp 2026-12-29 03:00:44 is 119613744.834137088 s in the future
+tar: evidence/tcp_recv.py: time stamp 2026-12-29 03:00:44 is 119613744.834049824 s in the future
+tar: evidence/tcp_send.py: time stamp 2026-12-29 03:00:44 is 119613744.833999072 s in the future
+tar: evidence/udp_recv.py: time stamp 2026-12-29 03:00:44 is 119613744.83394592 s in the future
+tar: evidence/udp_send.py: time stamp 2026-12-29 03:00:44 is 119613744.833891616 s in the future
+tar: evidence/windows-physical-mtu.log: time stamp 2026-12-29 03:00:44 is 119613744.8338288 s in the future
+tar: evidence/wsl-m7-validation.log: time stamp 2026-12-29 03:00:44 is 119613744.833772896 s in the future
+tar: evidence: time stamp 2026-12-29 03:00:44 is 119613744.83375664 s in the future
+tar: samples/thermal-input.hex: time stamp 2026-12-29 03:00:44 is 119613744.83366048 s in the future
+tar: samples: time stamp 2026-12-29 03:00:44 is 119613744.833640928 s in the future
+tar: scripts/m1_acceptance.py: time stamp 2026-12-29 03:00:44 is 119613744.8335112 s in the future
+tar: scripts: time stamp 2026-12-29 03:00:44 is 119613744.833489664 s in the future
+tar: tools/Cargo.toml: time stamp 2026-12-29 03:00:44 is 119613744.833330752 s in the future
+tar: tools/src/bin/relay-recv.rs: time stamp 2026-12-29 03:00:44 is 119613744.833191136 s in the future
+tar: tools/src/bin/relay-send.rs: time stamp 2026-12-29 03:00:44 is 119613744.833124128 s in the future
+tar: tools/src/bin: time stamp 2026-12-29 03:00:44 is 119613744.833048352 s in the future
+tar: tools/src: time stamp 2026-12-29 03:00:44 is 119613744.832993632 s in the future
+tar: tools: time stamp 2026-12-29 03:00:44 is 119613744.832985312 s in the future
+timestamp=2023-03-15T16:58:19+00:00
+rustc 1.101.0 (4fe83d837 2026-12-22)
+rustc_rc=0
+cargo 1.101.0 (6b5fa4792 2026-12-16)
+cargo_rc=0
+rustc 1.101.0 (4fe83d837 2026-12-22)
+binary: rustc
+commit-hash: 4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25
+commit-date: 2026-12-22
+host: aarch64-unknown-linux-gnu
+release: 1.101.0
+LLVM version: 23.1.8
+rustc_vv_rc=0
+    Updating crates.io index
+warning: spurious network error (3 tries remaining): [6] Could not resolve hostname (Could not resolve host: index.crates.io)
+warning: spurious network error (2 tries remaining): [6] Could not resolve hostname (Could not resolve host: index.crates.io)
+warning: spurious network error (1 try remaining): [6] Could not resolve hostname (Could not resolve host: index.crates.io)
+warning: spurious network error (3 tries remaining): [6] Could not resolve hostname (Could not resolve host: index.crates.io)
+warning: spurious network error (2 tries remaining): [6] Could not resolve hostname (Could not resolve host: index.crates.io)
+warning: spurious network error (1 try remaining): [6] Could not resolve hostname (Could not resolve host: index.crates.io)
+warning: spurious network error (3 tries remaining): [6] Could not resolve hostname (Could not resolve host: index.crates.io)
+warning: spurious network error (2 tries remaining): [6] Could not resolve hostname (Could not resolve host: index.crates.io)
+warning: spurious network error (1 try remaining): [6] Could not resolve hostname (Could not resolve host: index.crates.io)
+warning: spurious network error (3 tries remaining): [6] Could not resolve hostname (Could not resolve host: index.crates.io)
+warning: spurious network error (2 tries remaining): [6] Could not resolve hostname (Could not resolve host: index.crates.io)
+warning: spurious network error (1 try remaining): [6] Could not resolve hostname (Could not resolve host: index.crates.io)
+warning: spurious network error (3 tries remaining): [6] Could not resolve hostname (Could not resolve host: index.crates.io)
+warning: spurious network error (2 tries remaining): [6] Could not resolve hostname (Could not resolve host: index.crates.io)
+warning: spurious network error (1 try remaining): [6] Could not resolve hostname (Could not resolve host: index.crates.io)
+error: failed to get `bytes` as a dependency of package `datarelay-engine v0.1.0 (/home/nvidia/DataRelay-native/engine)`
+
+Caused by:
+  failed to load source for dependency `bytes`
+
+Caused by:
+  unable to update registry `crates-io`
+
+Caused by:
+  download of config.json failed
+
+Caused by:
+  [6] Could not resolve hostname (Could not resolve host: index.crates.io)
+cargo_build_rc=101
