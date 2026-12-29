@@ -1,0 +1,38 @@
+=== command ===
+Get-NetAdapter -Physical | Select-Object Name,InterfaceDescription,Status,LinkSpeed,MacAddress,ifIndex
+=== stdout ===
+Name                 : Ethernet 4
+InterfaceDescription : Realtek Gaming USB 2.5GbE Family Controller
+Status               : Up
+LinkSpeed            : 2.5 Gbps
+MacAddress           : 6C-1F-F7-08-98-78
+ifIndex              : 22
+
+Name                 : Ethernet 13
+InterfaceDescription : Marvell AQtion 10Gbit Network Adapter
+Status               : Disconnected
+LinkSpeed            : 0 bps
+MacAddress           : 8C-A6-82-71-3A-65
+ifIndex              : 17
+
+Name                 : Ethernet 3
+InterfaceDescription : Realtek Gaming 2.5GbE Family Controller
+Status               : Up
+LinkSpeed            : 1 Gbps
+MacAddress           : 08-BF-B8-03-F7-31
+ifIndex              : 11
+
+IPv4 address under test: 192.168.16.34 on Ethernet 4
+IPv4 default gateway: none
+=== command ===
+ping.exe -f -l 1472 -n 4 192.168.16.32
+=== stdout ===
+Reply from 192.168.16.32: bytes=1472 time=1ms TTL=64 (4 of 4)
+Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)
+ping_1472_rc=0
+=== command ===
+ping.exe -f -l 8972 -n 4 192.168.16.32
+=== stdout ===
+Packet needs to be fragmented but DF set. (4 of 4)
+Packets: Sent = 4, Received = 0, Lost = 4 (100% loss)
+ping_8972_rc=1

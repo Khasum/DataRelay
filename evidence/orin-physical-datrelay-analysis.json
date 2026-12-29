@@ -1,0 +1,1448 @@
+{
+  "direction": "Orin sender -> Windows Engine 192.168.16.34:15001 -> Orin receiver 192.168.16.32:16001",
+  "engine_commit": "48827a6",
+  "config": "evidence/orin-physical-config.json",
+  "frames_sent": 200,
+  "frames_received": 200,
+  "matched": 200,
+  "missing_sequences": [],
+  "unexpected_sequences": [],
+  "loss_count": 0,
+  "loss_pct": 0.0,
+  "crc_bad_count": 0,
+  "crc_bad": [],
+  "latency_us_p50": 1242.096,
+  "latency_us_p99": 1876.3318399999994,
+  "latency_us_min": 287.296,
+  "latency_us_max": 2104.96,
+  "rows": [
+    {
+      "seq": 0,
+      "send_mono_ns": 5265604402528,
+      "recv_mono_ns": 5265606080160,
+      "latency_us": 1677.632,
+      "crc_ok": true
+    },
+    {
+      "seq": 1,
+      "send_mono_ns": 5265614521024,
+      "recv_mono_ns": 5265615334720,
+      "latency_us": 813.696,
+      "crc_ok": true
+    },
+    {
+      "seq": 2,
+      "send_mono_ns": 5265624610912,
+      "recv_mono_ns": 5265624898208,
+      "latency_us": 287.296,
+      "crc_ok": true
+    },
+    {
+      "seq": 3,
+      "send_mono_ns": 5265634692384,
+      "recv_mono_ns": 5265635487488,
+      "latency_us": 795.104,
+      "crc_ok": true
+    },
+    {
+      "seq": 4,
+      "send_mono_ns": 5265644768896,
+      "recv_mono_ns": 5265645542560,
+      "latency_us": 773.664,
+      "crc_ok": true
+    },
+    {
+      "seq": 5,
+      "send_mono_ns": 5265654854720,
+      "recv_mono_ns": 5265655664064,
+      "latency_us": 809.344,
+      "crc_ok": true
+    },
+    {
+      "seq": 6,
+      "send_mono_ns": 5265664934176,
+      "recv_mono_ns": 5265665775296,
+      "latency_us": 841.12,
+      "crc_ok": true
+    },
+    {
+      "seq": 7,
+      "send_mono_ns": 5265675017664,
+      "recv_mono_ns": 5265675765536,
+      "latency_us": 747.872,
+      "crc_ok": true
+    },
+    {
+      "seq": 8,
+      "send_mono_ns": 5265685104096,
+      "recv_mono_ns": 5265685887360,
+      "latency_us": 783.264,
+      "crc_ok": true
+    },
+    {
+      "seq": 9,
+      "send_mono_ns": 5265695197984,
+      "recv_mono_ns": 5265696118752,
+      "latency_us": 920.768,
+      "crc_ok": true
+    },
+    {
+      "seq": 10,
+      "send_mono_ns": 5265705325248,
+      "recv_mono_ns": 5265706145088,
+      "latency_us": 819.84,
+      "crc_ok": true
+    },
+    {
+      "seq": 11,
+      "send_mono_ns": 5265715468672,
+      "recv_mono_ns": 5265716285152,
+      "latency_us": 816.48,
+      "crc_ok": true
+    },
+    {
+      "seq": 12,
+      "send_mono_ns": 5265725590336,
+      "recv_mono_ns": 5265726418592,
+      "latency_us": 828.256,
+      "crc_ok": true
+    },
+    {
+      "seq": 13,
+      "send_mono_ns": 5265735706912,
+      "recv_mono_ns": 5265736492960,
+      "latency_us": 786.048,
+      "crc_ok": true
+    },
+    {
+      "seq": 14,
+      "send_mono_ns": 5265745819168,
+      "recv_mono_ns": 5265746656544,
+      "latency_us": 837.376,
+      "crc_ok": true
+    },
+    {
+      "seq": 15,
+      "send_mono_ns": 5265755926624,
+      "recv_mono_ns": 5265757182432,
+      "latency_us": 1255.808,
+      "crc_ok": true
+    },
+    {
+      "seq": 16,
+      "send_mono_ns": 5265766057600,
+      "recv_mono_ns": 5265767251552,
+      "latency_us": 1193.952,
+      "crc_ok": true
+    },
+    {
+      "seq": 17,
+      "send_mono_ns": 5265776174688,
+      "recv_mono_ns": 5265777330016,
+      "latency_us": 1155.328,
+      "crc_ok": true
+    },
+    {
+      "seq": 18,
+      "send_mono_ns": 5265786288608,
+      "recv_mono_ns": 5265787430112,
+      "latency_us": 1141.504,
+      "crc_ok": true
+    },
+    {
+      "seq": 19,
+      "send_mono_ns": 5265796401408,
+      "recv_mono_ns": 5265797569536,
+      "latency_us": 1168.128,
+      "crc_ok": true
+    },
+    {
+      "seq": 20,
+      "send_mono_ns": 5265806518688,
+      "recv_mono_ns": 5265807704192,
+      "latency_us": 1185.504,
+      "crc_ok": true
+    },
+    {
+      "seq": 21,
+      "send_mono_ns": 5265816645344,
+      "recv_mono_ns": 5265817806976,
+      "latency_us": 1161.632,
+      "crc_ok": true
+    },
+    {
+      "seq": 22,
+      "send_mono_ns": 5265826777024,
+      "recv_mono_ns": 5265827944192,
+      "latency_us": 1167.168,
+      "crc_ok": true
+    },
+    {
+      "seq": 23,
+      "send_mono_ns": 5265836894784,
+      "recv_mono_ns": 5265838081920,
+      "latency_us": 1187.136,
+      "crc_ok": true
+    },
+    {
+      "seq": 24,
+      "send_mono_ns": 5265847004928,
+      "recv_mono_ns": 5265848209408,
+      "latency_us": 1204.48,
+      "crc_ok": true
+    },
+    {
+      "seq": 25,
+      "send_mono_ns": 5265857122752,
+      "recv_mono_ns": 5265858325312,
+      "latency_us": 1202.56,
+      "crc_ok": true
+    },
+    {
+      "seq": 26,
+      "send_mono_ns": 5265867237952,
+      "recv_mono_ns": 5265868896512,
+      "latency_us": 1658.56,
+      "crc_ok": true
+    },
+    {
+      "seq": 27,
+      "send_mono_ns": 5265877348352,
+      "recv_mono_ns": 5265878981216,
+      "latency_us": 1632.864,
+      "crc_ok": true
+    },
+    {
+      "seq": 28,
+      "send_mono_ns": 5265887460096,
+      "recv_mono_ns": 5265889160448,
+      "latency_us": 1700.352,
+      "crc_ok": true
+    },
+    {
+      "seq": 29,
+      "send_mono_ns": 5265897573344,
+      "recv_mono_ns": 5265899308096,
+      "latency_us": 1734.752,
+      "crc_ok": true
+    },
+    {
+      "seq": 30,
+      "send_mono_ns": 5265907691424,
+      "recv_mono_ns": 5265909413024,
+      "latency_us": 1721.6,
+      "crc_ok": true
+    },
+    {
+      "seq": 31,
+      "send_mono_ns": 5265917821216,
+      "recv_mono_ns": 5265919158496,
+      "latency_us": 1337.28,
+      "crc_ok": true
+    },
+    {
+      "seq": 32,
+      "send_mono_ns": 5265927935296,
+      "recv_mono_ns": 5265929208544,
+      "latency_us": 1273.248,
+      "crc_ok": true
+    },
+    {
+      "seq": 33,
+      "send_mono_ns": 5265938049184,
+      "recv_mono_ns": 5265939355840,
+      "latency_us": 1306.656,
+      "crc_ok": true
+    },
+    {
+      "seq": 34,
+      "send_mono_ns": 5265948167136,
+      "recv_mono_ns": 5265949432352,
+      "latency_us": 1265.216,
+      "crc_ok": true
+    },
+    {
+      "seq": 35,
+      "send_mono_ns": 5265958280416,
+      "recv_mono_ns": 5265959489632,
+      "latency_us": 1209.216,
+      "crc_ok": true
+    },
+    {
+      "seq": 36,
+      "send_mono_ns": 5265968401152,
+      "recv_mono_ns": 5265970072896,
+      "latency_us": 1671.744,
+      "crc_ok": true
+    },
+    {
+      "seq": 37,
+      "send_mono_ns": 5265978514016,
+      "recv_mono_ns": 5265980303872,
+      "latency_us": 1789.856,
+      "crc_ok": true
+    },
+    {
+      "seq": 38,
+      "send_mono_ns": 5265988625216,
+      "recv_mono_ns": 5265990314880,
+      "latency_us": 1689.664,
+      "crc_ok": true
+    },
+    {
+      "seq": 39,
+      "send_mono_ns": 5265998745216,
+      "recv_mono_ns": 5266000517024,
+      "latency_us": 1771.808,
+      "crc_ok": true
+    },
+    {
+      "seq": 40,
+      "send_mono_ns": 5266008867744,
+      "recv_mono_ns": 5266010229920,
+      "latency_us": 1362.176,
+      "crc_ok": true
+    },
+    {
+      "seq": 41,
+      "send_mono_ns": 5266019000000,
+      "recv_mono_ns": 5266020252320,
+      "latency_us": 1252.32,
+      "crc_ok": true
+    },
+    {
+      "seq": 42,
+      "send_mono_ns": 5266029118208,
+      "recv_mono_ns": 5266030365120,
+      "latency_us": 1246.912,
+      "crc_ok": true
+    },
+    {
+      "seq": 43,
+      "send_mono_ns": 5266039239808,
+      "recv_mono_ns": 5266040467904,
+      "latency_us": 1228.096,
+      "crc_ok": true
+    },
+    {
+      "seq": 44,
+      "send_mono_ns": 5266049348672,
+      "recv_mono_ns": 5266050600896,
+      "latency_us": 1252.224,
+      "crc_ok": true
+    },
+    {
+      "seq": 45,
+      "send_mono_ns": 5266059459296,
+      "recv_mono_ns": 5266060802720,
+      "latency_us": 1343.424,
+      "crc_ok": true
+    },
+    {
+      "seq": 46,
+      "send_mono_ns": 5266069564192,
+      "recv_mono_ns": 5266071233632,
+      "latency_us": 1669.44,
+      "crc_ok": true
+    },
+    {
+      "seq": 47,
+      "send_mono_ns": 5266079680096,
+      "recv_mono_ns": 5266081247040,
+      "latency_us": 1566.944,
+      "crc_ok": true
+    },
+    {
+      "seq": 48,
+      "send_mono_ns": 5266089791616,
+      "recv_mono_ns": 5266091508768,
+      "latency_us": 1717.152,
+      "crc_ok": true
+    },
+    {
+      "seq": 49,
+      "send_mono_ns": 5266099904032,
+      "recv_mono_ns": 5266102008992,
+      "latency_us": 2104.96,
+      "crc_ok": true
+    },
+    {
+      "seq": 50,
+      "send_mono_ns": 5266110031296,
+      "recv_mono_ns": 5266111533984,
+      "latency_us": 1502.688,
+      "crc_ok": true
+    },
+    {
+      "seq": 51,
+      "send_mono_ns": 5266120178560,
+      "recv_mono_ns": 5266121418912,
+      "latency_us": 1240.352,
+      "crc_ok": true
+    },
+    {
+      "seq": 52,
+      "send_mono_ns": 5266130298976,
+      "recv_mono_ns": 5266131598592,
+      "latency_us": 1299.616,
+      "crc_ok": true
+    },
+    {
+      "seq": 53,
+      "send_mono_ns": 5266140411008,
+      "recv_mono_ns": 5266141779488,
+      "latency_us": 1368.48,
+      "crc_ok": true
+    },
+    {
+      "seq": 54,
+      "send_mono_ns": 5266150521440,
+      "recv_mono_ns": 5266151781408,
+      "latency_us": 1259.968,
+      "crc_ok": true
+    },
+    {
+      "seq": 55,
+      "send_mono_ns": 5266160630592,
+      "recv_mono_ns": 5266161820960,
+      "latency_us": 1190.368,
+      "crc_ok": true
+    },
+    {
+      "seq": 56,
+      "send_mono_ns": 5266170737600,
+      "recv_mono_ns": 5266172056864,
+      "latency_us": 1319.264,
+      "crc_ok": true
+    },
+    {
+      "seq": 57,
+      "send_mono_ns": 5266180852384,
+      "recv_mono_ns": 5266182427360,
+      "latency_us": 1574.976,
+      "crc_ok": true
+    },
+    {
+      "seq": 58,
+      "send_mono_ns": 5266190963584,
+      "recv_mono_ns": 5266192654592,
+      "latency_us": 1691.008,
+      "crc_ok": true
+    },
+    {
+      "seq": 59,
+      "send_mono_ns": 5266201081440,
+      "recv_mono_ns": 5266202865216,
+      "latency_us": 1783.776,
+      "crc_ok": true
+    },
+    {
+      "seq": 60,
+      "send_mono_ns": 5266211210624,
+      "recv_mono_ns": 5266212958144,
+      "latency_us": 1747.52,
+      "crc_ok": true
+    },
+    {
+      "seq": 61,
+      "send_mono_ns": 5266221367104,
+      "recv_mono_ns": 5266222990912,
+      "latency_us": 1623.808,
+      "crc_ok": true
+    },
+    {
+      "seq": 62,
+      "send_mono_ns": 5266231506496,
+      "recv_mono_ns": 5266233141472,
+      "latency_us": 1634.976,
+      "crc_ok": true
+    },
+    {
+      "seq": 63,
+      "send_mono_ns": 5266241653952,
+      "recv_mono_ns": 5266242906976,
+      "latency_us": 1253.024,
+      "crc_ok": true
+    },
+    {
+      "seq": 64,
+      "send_mono_ns": 5266251891392,
+      "recv_mono_ns": 5266252768992,
+      "latency_us": 877.6,
+      "crc_ok": true
+    },
+    {
+      "seq": 65,
+      "send_mono_ns": 5266262134912,
+      "recv_mono_ns": 5266262941920,
+      "latency_us": 807.008,
+      "crc_ok": true
+    },
+    {
+      "seq": 66,
+      "send_mono_ns": 5266272281536,
+      "recv_mono_ns": 5266272812192,
+      "latency_us": 530.656,
+      "crc_ok": true
+    },
+    {
+      "seq": 67,
+      "send_mono_ns": 5266282400896,
+      "recv_mono_ns": 5266283170272,
+      "latency_us": 769.376,
+      "crc_ok": true
+    },
+    {
+      "seq": 68,
+      "send_mono_ns": 5266292512992,
+      "recv_mono_ns": 5266293634336,
+      "latency_us": 1121.344,
+      "crc_ok": true
+    },
+    {
+      "seq": 69,
+      "send_mono_ns": 5266302622656,
+      "recv_mono_ns": 5266303406816,
+      "latency_us": 784.16,
+      "crc_ok": true
+    },
+    {
+      "seq": 70,
+      "send_mono_ns": 5266312748288,
+      "recv_mono_ns": 5266313792384,
+      "latency_us": 1044.096,
+      "crc_ok": true
+    },
+    {
+      "seq": 71,
+      "send_mono_ns": 5266322894400,
+      "recv_mono_ns": 5266323697664,
+      "latency_us": 803.264,
+      "crc_ok": true
+    },
+    {
+      "seq": 72,
+      "send_mono_ns": 5266333014176,
+      "recv_mono_ns": 5266334264864,
+      "latency_us": 1250.688,
+      "crc_ok": true
+    },
+    {
+      "seq": 73,
+      "send_mono_ns": 5266343135776,
+      "recv_mono_ns": 5266344326624,
+      "latency_us": 1190.848,
+      "crc_ok": true
+    },
+    {
+      "seq": 74,
+      "send_mono_ns": 5266353247136,
+      "recv_mono_ns": 5266354445952,
+      "latency_us": 1198.816,
+      "crc_ok": true
+    },
+    {
+      "seq": 75,
+      "send_mono_ns": 5266363360480,
+      "recv_mono_ns": 5266365221216,
+      "latency_us": 1860.736,
+      "crc_ok": true
+    },
+    {
+      "seq": 76,
+      "send_mono_ns": 5266373471584,
+      "recv_mono_ns": 5266374799904,
+      "latency_us": 1328.32,
+      "crc_ok": true
+    },
+    {
+      "seq": 77,
+      "send_mono_ns": 5266383579008,
+      "recv_mono_ns": 5266384890240,
+      "latency_us": 1311.232,
+      "crc_ok": true
+    },
+    {
+      "seq": 78,
+      "send_mono_ns": 5266393688512,
+      "recv_mono_ns": 5266395067008,
+      "latency_us": 1378.496,
+      "crc_ok": true
+    },
+    {
+      "seq": 79,
+      "send_mono_ns": 5266403798080,
+      "recv_mono_ns": 5266405095840,
+      "latency_us": 1297.76,
+      "crc_ok": true
+    },
+    {
+      "seq": 80,
+      "send_mono_ns": 5266413926336,
+      "recv_mono_ns": 5266415190304,
+      "latency_us": 1263.968,
+      "crc_ok": true
+    },
+    {
+      "seq": 81,
+      "send_mono_ns": 5266424070528,
+      "recv_mono_ns": 5266425393632,
+      "latency_us": 1323.104,
+      "crc_ok": true
+    },
+    {
+      "seq": 82,
+      "send_mono_ns": 5266434192160,
+      "recv_mono_ns": 5266435456416,
+      "latency_us": 1264.256,
+      "crc_ok": true
+    },
+    {
+      "seq": 83,
+      "send_mono_ns": 5266444310720,
+      "recv_mono_ns": 5266445489056,
+      "latency_us": 1178.336,
+      "crc_ok": true
+    },
+    {
+      "seq": 84,
+      "send_mono_ns": 5266454421856,
+      "recv_mono_ns": 5266455693760,
+      "latency_us": 1271.904,
+      "crc_ok": true
+    },
+    {
+      "seq": 85,
+      "send_mono_ns": 5266464574720,
+      "recv_mono_ns": 5266466102976,
+      "latency_us": 1528.256,
+      "crc_ok": true
+    },
+    {
+      "seq": 86,
+      "send_mono_ns": 5266474687456,
+      "recv_mono_ns": 5266476402144,
+      "latency_us": 1714.688,
+      "crc_ok": true
+    },
+    {
+      "seq": 87,
+      "send_mono_ns": 5266484796000,
+      "recv_mono_ns": 5266486548288,
+      "latency_us": 1752.288,
+      "crc_ok": true
+    },
+    {
+      "seq": 88,
+      "send_mono_ns": 5266494907136,
+      "recv_mono_ns": 5266496606272,
+      "latency_us": 1699.136,
+      "crc_ok": true
+    },
+    {
+      "seq": 89,
+      "send_mono_ns": 5266505034528,
+      "recv_mono_ns": 5266506600480,
+      "latency_us": 1565.952,
+      "crc_ok": true
+    },
+    {
+      "seq": 90,
+      "send_mono_ns": 5266515169376,
+      "recv_mono_ns": 5266516032768,
+      "latency_us": 863.392,
+      "crc_ok": true
+    },
+    {
+      "seq": 91,
+      "send_mono_ns": 5266525307968,
+      "recv_mono_ns": 5266526425568,
+      "latency_us": 1117.6,
+      "crc_ok": true
+    },
+    {
+      "seq": 92,
+      "send_mono_ns": 5266535429280,
+      "recv_mono_ns": 5266536567808,
+      "latency_us": 1138.528,
+      "crc_ok": true
+    },
+    {
+      "seq": 93,
+      "send_mono_ns": 5266545542464,
+      "recv_mono_ns": 5266546297792,
+      "latency_us": 755.328,
+      "crc_ok": true
+    },
+    {
+      "seq": 94,
+      "send_mono_ns": 5266555648160,
+      "recv_mono_ns": 5266556454592,
+      "latency_us": 806.432,
+      "crc_ok": true
+    },
+    {
+      "seq": 95,
+      "send_mono_ns": 5266565759072,
+      "recv_mono_ns": 5266567041120,
+      "latency_us": 1282.048,
+      "crc_ok": true
+    },
+    {
+      "seq": 96,
+      "send_mono_ns": 5266575868736,
+      "recv_mono_ns": 5266577030816,
+      "latency_us": 1162.08,
+      "crc_ok": true
+    },
+    {
+      "seq": 97,
+      "send_mono_ns": 5266585978656,
+      "recv_mono_ns": 5266586813120,
+      "latency_us": 834.464,
+      "crc_ok": true
+    },
+    {
+      "seq": 98,
+      "send_mono_ns": 5266596099840,
+      "recv_mono_ns": 5266597245920,
+      "latency_us": 1146.08,
+      "crc_ok": true
+    },
+    {
+      "seq": 99,
+      "send_mono_ns": 5266606220768,
+      "recv_mono_ns": 5266607066912,
+      "latency_us": 846.144,
+      "crc_ok": true
+    },
+    {
+      "seq": 100,
+      "send_mono_ns": 5266616356256,
+      "recv_mono_ns": 5266617580000,
+      "latency_us": 1223.744,
+      "crc_ok": true
+    },
+    {
+      "seq": 101,
+      "send_mono_ns": 5266626480480,
+      "recv_mono_ns": 5266627459968,
+      "latency_us": 979.488,
+      "crc_ok": true
+    },
+    {
+      "seq": 102,
+      "send_mono_ns": 5266636591872,
+      "recv_mono_ns": 5266637446176,
+      "latency_us": 854.304,
+      "crc_ok": true
+    },
+    {
+      "seq": 103,
+      "send_mono_ns": 5266646703616,
+      "recv_mono_ns": 5266647957536,
+      "latency_us": 1253.92,
+      "crc_ok": true
+    },
+    {
+      "seq": 104,
+      "send_mono_ns": 5266656811168,
+      "recv_mono_ns": 5266657921088,
+      "latency_us": 1109.92,
+      "crc_ok": true
+    },
+    {
+      "seq": 105,
+      "send_mono_ns": 5266666927488,
+      "recv_mono_ns": 5266668099712,
+      "latency_us": 1172.224,
+      "crc_ok": true
+    },
+    {
+      "seq": 106,
+      "send_mono_ns": 5266677049088,
+      "recv_mono_ns": 5266677892224,
+      "latency_us": 843.136,
+      "crc_ok": true
+    },
+    {
+      "seq": 107,
+      "send_mono_ns": 5266687159904,
+      "recv_mono_ns": 5266687971456,
+      "latency_us": 811.552,
+      "crc_ok": true
+    },
+    {
+      "seq": 108,
+      "send_mono_ns": 5266697273408,
+      "recv_mono_ns": 5266698041536,
+      "latency_us": 768.128,
+      "crc_ok": true
+    },
+    {
+      "seq": 109,
+      "send_mono_ns": 5266707395840,
+      "recv_mono_ns": 5266708195616,
+      "latency_us": 799.776,
+      "crc_ok": true
+    },
+    {
+      "seq": 110,
+      "send_mono_ns": 5266717538432,
+      "recv_mono_ns": 5266718333152,
+      "latency_us": 794.72,
+      "crc_ok": true
+    },
+    {
+      "seq": 111,
+      "send_mono_ns": 5266727662848,
+      "recv_mono_ns": 5266728509440,
+      "latency_us": 846.592,
+      "crc_ok": true
+    },
+    {
+      "seq": 112,
+      "send_mono_ns": 5266737774880,
+      "recv_mono_ns": 5266738835360,
+      "latency_us": 1060.48,
+      "crc_ok": true
+    },
+    {
+      "seq": 113,
+      "send_mono_ns": 5266747885920,
+      "recv_mono_ns": 5266748918432,
+      "latency_us": 1032.512,
+      "crc_ok": true
+    },
+    {
+      "seq": 114,
+      "send_mono_ns": 5266757988960,
+      "recv_mono_ns": 5266758955008,
+      "latency_us": 966.048,
+      "crc_ok": true
+    },
+    {
+      "seq": 115,
+      "send_mono_ns": 5266768091168,
+      "recv_mono_ns": 5266769221568,
+      "latency_us": 1130.4,
+      "crc_ok": true
+    },
+    {
+      "seq": 116,
+      "send_mono_ns": 5266778195424,
+      "recv_mono_ns": 5266779317344,
+      "latency_us": 1121.92,
+      "crc_ok": true
+    },
+    {
+      "seq": 117,
+      "send_mono_ns": 5266788302816,
+      "recv_mono_ns": 5266789443680,
+      "latency_us": 1140.864,
+      "crc_ok": true
+    },
+    {
+      "seq": 118,
+      "send_mono_ns": 5266798411328,
+      "recv_mono_ns": 5266799636864,
+      "latency_us": 1225.536,
+      "crc_ok": true
+    },
+    {
+      "seq": 119,
+      "send_mono_ns": 5266808540160,
+      "recv_mono_ns": 5266809670080,
+      "latency_us": 1129.92,
+      "crc_ok": true
+    },
+    {
+      "seq": 120,
+      "send_mono_ns": 5266818682816,
+      "recv_mono_ns": 5266819436832,
+      "latency_us": 754.016,
+      "crc_ok": true
+    },
+    {
+      "seq": 121,
+      "send_mono_ns": 5266828801600,
+      "recv_mono_ns": 5266829944480,
+      "latency_us": 1142.88,
+      "crc_ok": true
+    },
+    {
+      "seq": 122,
+      "send_mono_ns": 5266838912800,
+      "recv_mono_ns": 5266840547040,
+      "latency_us": 1634.24,
+      "crc_ok": true
+    },
+    {
+      "seq": 123,
+      "send_mono_ns": 5266849029152,
+      "recv_mono_ns": 5266850266880,
+      "latency_us": 1237.728,
+      "crc_ok": true
+    },
+    {
+      "seq": 124,
+      "send_mono_ns": 5266859135712,
+      "recv_mono_ns": 5266860457184,
+      "latency_us": 1321.472,
+      "crc_ok": true
+    },
+    {
+      "seq": 125,
+      "send_mono_ns": 5266869245088,
+      "recv_mono_ns": 5266870453888,
+      "latency_us": 1208.8,
+      "crc_ok": true
+    },
+    {
+      "seq": 126,
+      "send_mono_ns": 5266879351808,
+      "recv_mono_ns": 5266881059680,
+      "latency_us": 1707.872,
+      "crc_ok": true
+    },
+    {
+      "seq": 127,
+      "send_mono_ns": 5266889474336,
+      "recv_mono_ns": 5266890696352,
+      "latency_us": 1222.016,
+      "crc_ok": true
+    },
+    {
+      "seq": 128,
+      "send_mono_ns": 5266899582688,
+      "recv_mono_ns": 5266901349728,
+      "latency_us": 1767.04,
+      "crc_ok": true
+    },
+    {
+      "seq": 129,
+      "send_mono_ns": 5266909730784,
+      "recv_mono_ns": 5266911128000,
+      "latency_us": 1397.216,
+      "crc_ok": true
+    },
+    {
+      "seq": 130,
+      "send_mono_ns": 5266919873728,
+      "recv_mono_ns": 5266920701984,
+      "latency_us": 828.256,
+      "crc_ok": true
+    },
+    {
+      "seq": 131,
+      "send_mono_ns": 5266930002816,
+      "recv_mono_ns": 5266931222688,
+      "latency_us": 1219.872,
+      "crc_ok": true
+    },
+    {
+      "seq": 132,
+      "send_mono_ns": 5266940112064,
+      "recv_mono_ns": 5266941425184,
+      "latency_us": 1313.12,
+      "crc_ok": true
+    },
+    {
+      "seq": 133,
+      "send_mono_ns": 5266950224256,
+      "recv_mono_ns": 5266951413056,
+      "latency_us": 1188.8,
+      "crc_ok": true
+    },
+    {
+      "seq": 134,
+      "send_mono_ns": 5266960331680,
+      "recv_mono_ns": 5266961504096,
+      "latency_us": 1172.416,
+      "crc_ok": true
+    },
+    {
+      "seq": 135,
+      "send_mono_ns": 5266970443104,
+      "recv_mono_ns": 5266971549632,
+      "latency_us": 1106.528,
+      "crc_ok": true
+    },
+    {
+      "seq": 136,
+      "send_mono_ns": 5266980549504,
+      "recv_mono_ns": 5266981392608,
+      "latency_us": 843.104,
+      "crc_ok": true
+    },
+    {
+      "seq": 137,
+      "send_mono_ns": 5266990658432,
+      "recv_mono_ns": 5266991418912,
+      "latency_us": 760.48,
+      "crc_ok": true
+    },
+    {
+      "seq": 138,
+      "send_mono_ns": 5267000767904,
+      "recv_mono_ns": 5267001543872,
+      "latency_us": 775.968,
+      "crc_ok": true
+    },
+    {
+      "seq": 139,
+      "send_mono_ns": 5267010893120,
+      "recv_mono_ns": 5267011708992,
+      "latency_us": 815.872,
+      "crc_ok": true
+    },
+    {
+      "seq": 140,
+      "send_mono_ns": 5267021035136,
+      "recv_mono_ns": 5267021835744,
+      "latency_us": 800.608,
+      "crc_ok": true
+    },
+    {
+      "seq": 141,
+      "send_mono_ns": 5267031156960,
+      "recv_mono_ns": 5267032437472,
+      "latency_us": 1280.512,
+      "crc_ok": true
+    },
+    {
+      "seq": 142,
+      "send_mono_ns": 5267041275488,
+      "recv_mono_ns": 5267042952032,
+      "latency_us": 1676.544,
+      "crc_ok": true
+    },
+    {
+      "seq": 143,
+      "send_mono_ns": 5267051387264,
+      "recv_mono_ns": 5267053262880,
+      "latency_us": 1875.616,
+      "crc_ok": true
+    },
+    {
+      "seq": 144,
+      "send_mono_ns": 5267061496128,
+      "recv_mono_ns": 5267063186272,
+      "latency_us": 1690.144,
+      "crc_ok": true
+    },
+    {
+      "seq": 145,
+      "send_mono_ns": 5267071608768,
+      "recv_mono_ns": 5267073371200,
+      "latency_us": 1762.432,
+      "crc_ok": true
+    },
+    {
+      "seq": 146,
+      "send_mono_ns": 5267081721216,
+      "recv_mono_ns": 5267083449408,
+      "latency_us": 1728.192,
+      "crc_ok": true
+    },
+    {
+      "seq": 147,
+      "send_mono_ns": 5267091831424,
+      "recv_mono_ns": 5267093375328,
+      "latency_us": 1543.904,
+      "crc_ok": true
+    },
+    {
+      "seq": 148,
+      "send_mono_ns": 5267101961600,
+      "recv_mono_ns": 5267103636672,
+      "latency_us": 1675.072,
+      "crc_ok": true
+    },
+    {
+      "seq": 149,
+      "send_mono_ns": 5267112096960,
+      "recv_mono_ns": 5267113656768,
+      "latency_us": 1559.808,
+      "crc_ok": true
+    },
+    {
+      "seq": 150,
+      "send_mono_ns": 5267122244320,
+      "recv_mono_ns": 5267123933888,
+      "latency_us": 1689.568,
+      "crc_ok": true
+    },
+    {
+      "seq": 151,
+      "send_mono_ns": 5267132372992,
+      "recv_mono_ns": 5267134136000,
+      "latency_us": 1763.008,
+      "crc_ok": true
+    },
+    {
+      "seq": 152,
+      "send_mono_ns": 5267142485760,
+      "recv_mono_ns": 5267144161376,
+      "latency_us": 1675.616,
+      "crc_ok": true
+    },
+    {
+      "seq": 153,
+      "send_mono_ns": 5267152600608,
+      "recv_mono_ns": 5267154320544,
+      "latency_us": 1719.936,
+      "crc_ok": true
+    },
+    {
+      "seq": 154,
+      "send_mono_ns": 5267162723104,
+      "recv_mono_ns": 5267163858720,
+      "latency_us": 1135.616,
+      "crc_ok": true
+    },
+    {
+      "seq": 155,
+      "send_mono_ns": 5267172834432,
+      "recv_mono_ns": 5267173923232,
+      "latency_us": 1088.8,
+      "crc_ok": true
+    },
+    {
+      "seq": 156,
+      "send_mono_ns": 5267182943264,
+      "recv_mono_ns": 5267184092608,
+      "latency_us": 1149.344,
+      "crc_ok": true
+    },
+    {
+      "seq": 157,
+      "send_mono_ns": 5267193055232,
+      "recv_mono_ns": 5267193864128,
+      "latency_us": 808.896,
+      "crc_ok": true
+    },
+    {
+      "seq": 158,
+      "send_mono_ns": 5267203159968,
+      "recv_mono_ns": 5267204309824,
+      "latency_us": 1149.856,
+      "crc_ok": true
+    },
+    {
+      "seq": 159,
+      "send_mono_ns": 5267213288224,
+      "recv_mono_ns": 5267214488928,
+      "latency_us": 1200.704,
+      "crc_ok": true
+    },
+    {
+      "seq": 160,
+      "send_mono_ns": 5267223428576,
+      "recv_mono_ns": 5267225107392,
+      "latency_us": 1678.816,
+      "crc_ok": true
+    },
+    {
+      "seq": 161,
+      "send_mono_ns": 5267233563136,
+      "recv_mono_ns": 5267235510336,
+      "latency_us": 1947.2,
+      "crc_ok": true
+    },
+    {
+      "seq": 162,
+      "send_mono_ns": 5267243692224,
+      "recv_mono_ns": 5267245362208,
+      "latency_us": 1669.984,
+      "crc_ok": true
+    },
+    {
+      "seq": 163,
+      "send_mono_ns": 5267253837408,
+      "recv_mono_ns": 5267255179072,
+      "latency_us": 1341.664,
+      "crc_ok": true
+    },
+    {
+      "seq": 164,
+      "send_mono_ns": 5267263957792,
+      "recv_mono_ns": 5267265641536,
+      "latency_us": 1683.744,
+      "crc_ok": true
+    },
+    {
+      "seq": 165,
+      "send_mono_ns": 5267274148224,
+      "recv_mono_ns": 5267275679360,
+      "latency_us": 1531.136,
+      "crc_ok": true
+    },
+    {
+      "seq": 166,
+      "send_mono_ns": 5267284264448,
+      "recv_mono_ns": 5267285966336,
+      "latency_us": 1701.888,
+      "crc_ok": true
+    },
+    {
+      "seq": 167,
+      "send_mono_ns": 5267294375424,
+      "recv_mono_ns": 5267295608288,
+      "latency_us": 1232.864,
+      "crc_ok": true
+    },
+    {
+      "seq": 168,
+      "send_mono_ns": 5267304489696,
+      "recv_mono_ns": 5267306217376,
+      "latency_us": 1727.68,
+      "crc_ok": true
+    },
+    {
+      "seq": 169,
+      "send_mono_ns": 5267314625792,
+      "recv_mono_ns": 5267316501056,
+      "latency_us": 1875.264,
+      "crc_ok": true
+    },
+    {
+      "seq": 170,
+      "send_mono_ns": 5267324771584,
+      "recv_mono_ns": 5267326015424,
+      "latency_us": 1243.84,
+      "crc_ok": true
+    },
+    {
+      "seq": 171,
+      "send_mono_ns": 5267334897632,
+      "recv_mono_ns": 5267336551040,
+      "latency_us": 1653.408,
+      "crc_ok": true
+    },
+    {
+      "seq": 172,
+      "send_mono_ns": 5267345006784,
+      "recv_mono_ns": 5267345799200,
+      "latency_us": 792.416,
+      "crc_ok": true
+    },
+    {
+      "seq": 173,
+      "send_mono_ns": 5267355121600,
+      "recv_mono_ns": 5267355916288,
+      "latency_us": 794.688,
+      "crc_ok": true
+    },
+    {
+      "seq": 174,
+      "send_mono_ns": 5267365243648,
+      "recv_mono_ns": 5267366020448,
+      "latency_us": 776.8,
+      "crc_ok": true
+    },
+    {
+      "seq": 175,
+      "send_mono_ns": 5267375354336,
+      "recv_mono_ns": 5267376142816,
+      "latency_us": 788.48,
+      "crc_ok": true
+    },
+    {
+      "seq": 176,
+      "send_mono_ns": 5267385458560,
+      "recv_mono_ns": 5267386572032,
+      "latency_us": 1113.472,
+      "crc_ok": true
+    },
+    {
+      "seq": 177,
+      "send_mono_ns": 5267395574720,
+      "recv_mono_ns": 5267397149280,
+      "latency_us": 1574.56,
+      "crc_ok": true
+    },
+    {
+      "seq": 178,
+      "send_mono_ns": 5267405692416,
+      "recv_mono_ns": 5267407355264,
+      "latency_us": 1662.848,
+      "crc_ok": true
+    },
+    {
+      "seq": 179,
+      "send_mono_ns": 5267415819616,
+      "recv_mono_ns": 5267417411200,
+      "latency_us": 1591.584,
+      "crc_ok": true
+    },
+    {
+      "seq": 180,
+      "send_mono_ns": 5267425957440,
+      "recv_mono_ns": 5267427202432,
+      "latency_us": 1244.992,
+      "crc_ok": true
+    },
+    {
+      "seq": 181,
+      "send_mono_ns": 5267436075360,
+      "recv_mono_ns": 5267437270496,
+      "latency_us": 1195.136,
+      "crc_ok": true
+    },
+    {
+      "seq": 182,
+      "send_mono_ns": 5267446183840,
+      "recv_mono_ns": 5267447639360,
+      "latency_us": 1455.52,
+      "crc_ok": true
+    },
+    {
+      "seq": 183,
+      "send_mono_ns": 5267456295008,
+      "recv_mono_ns": 5267457631872,
+      "latency_us": 1336.864,
+      "crc_ok": true
+    },
+    {
+      "seq": 184,
+      "send_mono_ns": 5267466400672,
+      "recv_mono_ns": 5267467660448,
+      "latency_us": 1259.776,
+      "crc_ok": true
+    },
+    {
+      "seq": 185,
+      "send_mono_ns": 5267476511776,
+      "recv_mono_ns": 5267477712704,
+      "latency_us": 1200.928,
+      "crc_ok": true
+    },
+    {
+      "seq": 186,
+      "send_mono_ns": 5267486622720,
+      "recv_mono_ns": 5267488323488,
+      "latency_us": 1700.768,
+      "crc_ok": true
+    },
+    {
+      "seq": 187,
+      "send_mono_ns": 5267496735552,
+      "recv_mono_ns": 5267498499328,
+      "latency_us": 1763.776,
+      "crc_ok": true
+    },
+    {
+      "seq": 188,
+      "send_mono_ns": 5267506844640,
+      "recv_mono_ns": 5267508552736,
+      "latency_us": 1708.096,
+      "crc_ok": true
+    },
+    {
+      "seq": 189,
+      "send_mono_ns": 5267516980192,
+      "recv_mono_ns": 5267518717664,
+      "latency_us": 1737.472,
+      "crc_ok": true
+    },
+    {
+      "seq": 190,
+      "send_mono_ns": 5267527135424,
+      "recv_mono_ns": 5267528879072,
+      "latency_us": 1743.648,
+      "crc_ok": true
+    },
+    {
+      "seq": 191,
+      "send_mono_ns": 5267537262144,
+      "recv_mono_ns": 5267539005920,
+      "latency_us": 1743.776,
+      "crc_ok": true
+    },
+    {
+      "seq": 192,
+      "send_mono_ns": 5267547372544,
+      "recv_mono_ns": 5267549059936,
+      "latency_us": 1687.392,
+      "crc_ok": true
+    },
+    {
+      "seq": 193,
+      "send_mono_ns": 5267557485856,
+      "recv_mono_ns": 5267559237760,
+      "latency_us": 1751.904,
+      "crc_ok": true
+    },
+    {
+      "seq": 194,
+      "send_mono_ns": 5267567594720,
+      "recv_mono_ns": 5267568904928,
+      "latency_us": 1310.208,
+      "crc_ok": true
+    },
+    {
+      "seq": 195,
+      "send_mono_ns": 5267577705120,
+      "recv_mono_ns": 5267579017504,
+      "latency_us": 1312.384,
+      "crc_ok": true
+    },
+    {
+      "seq": 196,
+      "send_mono_ns": 5267587810080,
+      "recv_mono_ns": 5267588952704,
+      "latency_us": 1142.624,
+      "crc_ok": true
+    },
+    {
+      "seq": 197,
+      "send_mono_ns": 5267597919488,
+      "recv_mono_ns": 5267599055136,
+      "latency_us": 1135.648,
+      "crc_ok": true
+    },
+    {
+      "seq": 198,
+      "send_mono_ns": 5267608041024,
+      "recv_mono_ns": 5267609160800,
+      "latency_us": 1119.776,
+      "crc_ok": true
+    },
+    {
+      "seq": 199,
+      "send_mono_ns": 5267618174592,
+      "recv_mono_ns": 5267619310656,
+      "latency_us": 1136.064,
+      "crc_ok": true
+    }
+  ],
+  "sender_summary": {
+    "direction": "orin_to_windows_engine",
+    "elapsed_ms": 2025.04336,
+    "end_mono_ns": 5267628508992,
+    "fps": 98.76331734447403,
+    "frame_bytes": 3,
+    "frames_sent": 200,
+    "local": "192.168.16.32:57116",
+    "log": "/home/nvidia/orin-drelay-send.jsonl",
+    "peer": "192.168.16.34:15001",
+    "rc": 0,
+    "start_mono_ns": 5265603465632
+  },
+  "receiver_summary": {
+    "direction": "windows_engine_to_orin",
+    "elapsed_ms": 3357.984128,
+    "end_mono_ns": 5267619371968,
+    "expected": 200,
+    "frames_received": 200,
+    "local": "192.168.16.32:16001",
+    "log": "/home/nvidia/orin-drelay-recv.jsonl",
+    "peer": "192.168.16.34:53190",
+    "rc": 0,
+    "start_mono_ns": 5264261387840
+  },
+  "engine_stdout": "evidence/orin-engine.stdout.log",
+  "engine_stderr": "evidence/orin-engine.stderr.log",
+  "engine_forced_termination": true
+}

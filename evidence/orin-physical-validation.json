@@ -1,0 +1,224 @@
+{
+    "schema":  "DataRelay Orin physical validation v1",
+    "recorded_date":  "2026-12-29",
+    "branch":  "phase/environment-validation",
+    "git_commit":  "48827a6",
+    "production_logic_modified":  false,
+    "timestamps":  {
+                       "orin_baseline_timestamp":  "2023-03-15T16:26:46+00:00",
+                       "windows_df_timestamp":  "2026-12-29 session clock",
+                       "note":  "Orin system clock is stale relative to the Windows host. DataRelay latency uses monotonic clocks from sender and receiver on the same Orin host."
+                   },
+    "device":  {
+                   "ssh_target":  "nvidia@192.168.16.32",
+                   "hostname":  "ubuntu",
+                   "user":  "nvidia",
+                   "model":  "Jetson AGX Orin Developer Kit",
+                   "os":  "Ubuntu 20.04.6 LTS",
+                   "kernel":  "5.10.120-tegra",
+                   "architecture":  "aarch64/arm64",
+                   "rustc_available":  false,
+                   "cargo_available":  false
+               },
+    "interfaces":  {
+                       "orin_eth0":  {
+                                         "name":  "eth0",
+                                         "address":  "192.168.16.32/24",
+                                         "ipv6":  [
+
+                                                  ],
+                                         "mtu":  8966,
+                                         "state":  "UP,LOWER_UP",
+                                         "ethtool_rc":  0,
+                                         "speed_mbps":  2500,
+                                         "duplex":  "Full",
+                                         "auto_negotiation":  "on",
+                                         "link_detected":  true,
+                                         "link_partner_advertised":  [
+                                                                         "10/100/1000/2500baseT"
+                                                                     ],
+                                         "link_partner_10g":  false,
+                                         "default_route":  false
+                                     },
+                       "windows_ethernet4":  {
+                                                 "name":  "Ethernet 4",
+                                                 "description":  "Realtek Gaming USB 2.5GbE Family Controller",
+                                                 "address":  "192.168.16.34",
+                                                 "link_speed":  "2.5 Gbps",
+                                                 "mtu":  1500,
+                                                 "state":  "Up",
+                                                 "default_gateway":  null
+                                             },
+                       "windows_ethernet3":  {
+                                                 "name":  "Ethernet 3",
+                                                 "description":  "Realtek Gaming 2.5GbE Family Controller",
+                                                 "link_speed":  "1 Gbps",
+                                                 "state":  "Up",
+                                                 "tested":  false,
+                                                 "reason":  "The 192.168.16.34 address is on Ethernet 4."
+                                             },
+                       "windows_ethernet13":  {
+                                                  "name":  "Ethernet 13",
+                                                  "description":  "Marvell AQtion 10Gbit Network Adapter",
+                                                  "link_speed":  "0 bps",
+                                                  "state":  "Disconnected",
+                                                  "tested":  false
+                                              }
+                   },
+    "routing_and_mtu":  {
+                            "orin_ipv4_routes":  [
+                                                     "169.254.0.0/16 dev eth0",
+                                                     "192.168.16.0/24 dev eth0 src 192.168.16.32",
+                                                     "172.17.0.0/16 dev docker0 linkdown"
+                                                 ],
+                            "orin_ipv6_routes":  [
+                                                     "::1 dev lo"
+                                                 ],
+                            "peer_discovered_from_ssh_client":  "192.168.16.34",
+                            "ping_100":  {
+                                             "command":  "ping -c 100 -W 1 192.168.16.34",
+                                             "direction":  "Orin eth0 to Windows Ethernet 4",
+                                             "rc":  0,
+                                             "sent":  100,
+                                             "received":  100,
+                                             "loss_pct":  0,
+                                             "rtt_min_ms":  0.384,
+                                             "rtt_avg_ms":  5.832,
+                                             "rtt_max_ms":  56.847
+                                         },
+                            "df_path_mtu":  {
+                                                "windows_command_1472":  "ping.exe -f -l 1472 -n 4 192.168.16.32",
+                                                "payload_1472_rc":  0,
+                                                "payload_1472_loss_pct":  0,
+                                                "windows_command_8972":  "ping.exe -f -l 8972 -n 4 192.168.16.32",
+                                                "payload_8972_rc":  1,
+                                                "payload_8972_loss_pct":  100,
+                                                "payload_8972_stderr":  "Packet needs to be fragmented but DF set.",
+                                                "effective_path_mtu":  1500,
+                                                "note":  "Orin eth0 is configured with MTU 8966, but the physical path to Windows Ethernet 4 is constrained to 1500."
+                                            }
+                        },
+    "iperf3":  {
+                   "orin_tool":  "iperf3 3.7",
+                   "direct_attempt":  {
+                                          "command":  "iperf3 -c 192.168.16.34 -p 5201 -t 5 -J",
+                                          "direction":  "Orin to Windows",
+                                          "rc":  1,
+                                          "stderr":  "error - unable to connect to server: Connection refused",
+                                          "interpretation":  "No iperf3 server was listening on Windows port 5201 during this direct attempt."
+                                      },
+                   "physical_measurement_provided_by_coordinator":  {
+                                                                        "tcp":  {
+                                                                                    "direction":  "Orin to Windows peer 192.168.16.34",
+                                                                                    "streams":  4,
+                                                                                    "duration_s":  10,
+                                                                                    "throughput_gbps_approx":  1.293,
+                                                                                    "raw_log_in_this_checkout":  false
+                                                                                },
+                                                                        "udp":  {
+                                                                                    "direction":  "Orin to Windows peer 192.168.16.34",
+                                                                                    "target_gbps":  1.0,
+                                                                                    "duration_s":  10,
+                                                                                    "datagrams":  20832,
+                                                                                    "lost_datagrams":  0,
+                                                                                    "received_mbps_approx":  995.6,
+                                                                                    "raw_log_in_this_checkout":  false
+                                                                                }
+                                                                    },
+                   "scope":  "The active negotiated link is 2.5Gbps. No 1Gbps or 10Gbps physical test was claimed because Ethernet 3 is not the tested address and Ethernet 13 is disconnected."
+               },
+    "datarelay_engine_test":  {
+                                  "engine_source_commit":  "48827a6",
+                                  "build_command":  "cargo +stable build --workspace --verbose",
+                                  "build_rc":  0,
+                                  "config_file":  "evidence/orin-physical-config.json",
+                                  "config":  {
+                                                 "tcp_input":  "192.168.16.34:15001",
+                                                 "udp_output":  "192.168.16.32:16001",
+                                                 "input_frame_bytes":  3,
+                                                 "output_frame_bytes":  4,
+                                                 "framing":  "fixed_bytes=3",
+                                                 "transform":  "id to u16le sensor, deci_c * 10 to i16le centi_c"
+                                             },
+                                  "direction":  "Orin Python sender over eth0 -\u003e Windows DataRelay Engine -\u003e Orin Python UDP receiver over eth0",
+                                  "orin_sender":  {
+                                                      "implementation":  "Python external sender, because Orin rustc/cargo are absent",
+                                                      "frames_sent":  200,
+                                                      "frame_rate_fps":  98.76331734447403,
+                                                      "rc":  0,
+                                                      "stdout_file":  "evidence/orin-sender.stdout.log",
+                                                      "raw_jsonl":  "evidence/orin-sender.jsonl"
+                                                  },
+                                  "windows_engine":  {
+                                                         "ready_stdout":  "LISTENING tcp=192.168.16.34:15001 udp_target=192.168.16.32:16001",
+                                                         "frames_accepted":  200,
+                                                         "stderr_file":  "evidence/orin-engine.stderr.log",
+                                                         "stdout_file":  "evidence/orin-engine.stdout.log",
+                                                         "natural_exit_rc":  null,
+                                                         "termination":  "forced Stop-Process after sender completed, because Engine is a long-running listener",
+                                                         "termination_command_rc":  0
+                                                     },
+                                  "orin_receiver":  {
+                                                        "implementation":  "Python external UDP receiver, because Orin rustc/cargo are absent",
+                                                        "bind":  "192.168.16.32:16001",
+                                                        "frames_received":  200,
+                                                        "expected":  200,
+                                                        "rc":  0,
+                                                        "stdout_file":  "evidence/orin-receiver.stdout.log",
+                                                        "stderr_file":  "evidence/orin-receiver.stderr.log",
+                                                        "raw_jsonl":  "evidence/orin-receiver.jsonl"
+                                                    },
+                                  "timing_analysis":  {
+                                                          "matched_frames":  200,
+                                                          "sequence_range":  "0..199 contiguous",
+                                                          "missing_sequences":  [
+
+                                                                                ],
+                                                          "loss_count":  0,
+                                                          "loss_pct":  0.0,
+                                                          "crc_algorithm":  "CRC32 calculated over transformed 4-byte UDP frame and compared with expected bytes",
+                                                          "crc_bad_count":  0,
+                                                          "p50_us":  1242.096,
+                                                          "p99_us":  1876.33184,
+                                                          "min_us":  287.296,
+                                                          "max_us":  2104.96,
+                                                          "analysis_file":  "evidence/orin-physical-datrelay-analysis.json",
+                                                          "clock_basis":  "send and receive monotonic timestamps were recorded on the same Orin host"
+                                                      },
+                                  "initial_zero_frame_probe":  {
+                                                                   "frames_received":  0,
+                                                                   "rc":  0,
+                                                                   "status":  "excluded",
+                                                                   "reason":  "Receiver timed out before Engine and sender started. It is not a passing DataRelay result.",
+                                                                   "raw_file":  "evidence/orin-receiver-initial-zero.log"
+                                                               }
+                              },
+    "raw_files":  [
+                      "evidence/orin-physical-validation-remote.sh",
+                      "evidence/orin-physical-validation-raw.log",
+                      "evidence/orin-physical-validation-build.log",
+                      "evidence/orin-physical-config.json",
+                      "evidence/orin-engine.stdout.log",
+                      "evidence/orin-engine.stderr.log",
+                      "evidence/orin-sender.stdout.log",
+                      "evidence/orin-sender.stderr.log",
+                      "evidence/orin-sender.jsonl",
+                      "evidence/orin-receiver.stdout.log",
+                      "evidence/orin-receiver.stderr.log",
+                      "evidence/orin-receiver.jsonl",
+                      "evidence/orin-physical-datrelay-analysis.json",
+                      "evidence/orin-receiver-initial-zero.log",
+                      "evidence/tcp_send.py",
+                      "evidence/tcp_recv.py",
+                      "evidence/udp_send.py",
+                      "evidence/udp_recv.py",
+                      "evidence/windows-physical-mtu.log"
+                  ],
+    "limitations":  [
+                        "Orin did not run a Rust Engine because rustc and cargo are unavailable there.",
+                        "iperf3 was installed on Orin but the direct Windows server attempt was refused. The reported 4-stream TCP and 1Gbps UDP figures are coordinator-provided measurements and their raw output is not in this checkout.",
+                        "The DataRelay timing path uses Python sender and receiver on Orin around a real Windows Engine. It is a physical-link Engine test, but it is not an Orin Engine test.",
+                        "No 1Gbps or disconnected 10Gbps interface throughput claim was made.",
+                        "The Engine is a long-running process and was forcibly stopped after 200 frames, so it has no natural process exit code in this run."
+                    ]
+}
