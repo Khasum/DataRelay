@@ -16,6 +16,7 @@
   "bundle": {
     "active": true,
     "targets": ["msi", "deb"],
+    "icon": ["icons/icon.ico"],
     "shortDescription": "DataRelay configuration Studio",
     "longDescription": "Edit and validate DataRelay schema v1 configurations",
     "category": "DeveloperTool"

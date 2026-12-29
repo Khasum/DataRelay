@@ -3,6 +3,8 @@
   "branch": "phase/m5-studio",
   "base": "phase/m3-mapobj-adapter",
   "baseline_commit": "d973046f6259547997f8b937f9c13920c653142b",
+  "previous_commit": "015c39dc28e47a5448d3ec0fae97b5fa29b6561c",
+  "icon_sha256": "24CEF8FB170885D501082C0917AED6344C63334C844ECABF76DB76087F013E1B",
   "status": "implementation recorded; PR remains OPEN and is not merged",
   "scope": {
     "desktop": "Tauri 2 + Vue 3 + TypeScript under studio/",
@@ -14,17 +16,25 @@
   "commands": [
     { "command": "git fetch origin phase/m3-mapobj-adapter", "result": "passed" },
     { "command": "git switch -C phase/m5-studio d973046", "result": "passed; HEAD d973046 before implementation" },
+    { "command": "python studio/scripts/generate_icon.py", "exit_code": 0, "result": "passed; deterministic 32x32 BGRA icon written" },
+    { "command": "python ICO header/size parser", "result": "passed; ICO 0/1/1, 32x32, 32-bit, 4286 bytes" },
     { "command": "npm install --ignore-scripts", "result": "passed; package-lock.json generated; npm audit reported 9 vulnerabilities (6 moderate, 3 critical)" },
-    { "command": "npm test", "result": "passed; 1 file, 4 tests" },
-    { "command": "npm run typecheck", "result": "passed" },
-    { "command": "npm run build", "result": "passed; Vite production bundle generated" },
-    { "command": "npm run lint", "result": "passed after ignoring dist, adding TypeScript/Vue parser and browser globals; formatting rules remain warnings disabled" },
-    { "command": "cargo test --workspace", "result": "passed; 28 engine tests passed" },
-    { "command": "cargo check --manifest-path studio/src-tauri/Cargo.toml", "result": "not completed; crates.io fetch failed for serde_core with network oneshot canceled" }
+    { "command": "npm test", "exit_code": 0, "result": "passed; 1 file, 4 tests" },
+    { "command": "npm run typecheck", "exit_code": 0, "result": "passed" },
+    { "command": "npm run build", "exit_code": 0, "result": "passed; Vite production bundle generated" },
+    { "command": "npm run lint", "exit_code": 0, "result": "passed after ignoring dist, adding TypeScript/Vue parser and browser globals" },
+    { "command": "rustup component add rustfmt clippy", "exit_code": 0, "result": "passed; installed missing Windows toolchain components" },
+    { "command": "cargo fmt --manifest-path studio/src-tauri/Cargo.toml -- --check", "exit_code": 1, "result": "initial run uncovered missing rustfmt component" },
+    { "command": "cargo fmt --manifest-path studio/src-tauri/Cargo.toml", "exit_code": 0, "result": "formatted studio backend" },
+    { "command": "cargo fmt --manifest-path studio/src-tauri/Cargo.toml -- --check", "exit_code": 0, "result": "passed" },
+    { "command": "cargo clippy --manifest-path studio/src-tauri/Cargo.toml --all-targets -- -D warnings", "exit_code": 1, "result": "initial run uncovered missing clippy component" },
+    { "command": "cargo clippy --manifest-path studio/src-tauri/Cargo.toml --all-targets -- -D warnings", "exit_code": 0, "result": "passed" },
+    { "command": "cargo check --manifest-path studio/src-tauri/Cargo.toml", "exit_code": 0, "result": "passed on Windows" },
+    { "command": "cargo test --workspace", "exit_code": 0, "result": "passed; 28 engine tests passed" }
   ],
   "platform_boundary": {
-    "tested": "Windows host frontend tests/typecheck/build/lint",
+    "tested": "Windows host Tauri cargo check, fmt, clippy, workspace tests, and frontend tests/typecheck/build/lint",
     "not_tested": ["Tauri desktop runtime", "Windows MSI bundle", "Linux x86-64 runtime/bundle", "Orin/ARM"],
-    "reason": "Tauri cargo dependency fetch failed before compilation; no platform result is inferred"
+    "reason": "cargo check validates compilation only; no runtime or packaging result is inferred for untested platforms"
   }
 }
