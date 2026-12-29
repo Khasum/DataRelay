@@ -2,6 +2,7 @@
 
 - Branch `phase/engine-cli-natural-exit`
 - Engine source commit `5ea88cb928475f24540a9d499f1744187038f9a4`
+- Evidence commit `b991b264253f1125dffe055cd41bc57a9d9aa2f0`
 - Target `nvidia@192.168.16.32`, Jetson AGX Orin Developer Kit, Ubuntu 20.04.6, `aarch64-unknown-linux-gnu`
 - Production Engine logic was intentionally changed for CLI compatibility and lifecycle shutdown. No Studio logic was changed.
 

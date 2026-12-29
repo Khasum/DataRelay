@@ -125,5 +125,6 @@
                                                  "no listener after each shutdown"
                                              ],
                               "raw":  "evidence/orin-native-cli-runtime-final.log"
-                          }
+                          },
+    "evidence_commit":  "b991b264253f1125dffe055cd41bc57a9d9aa2f0"
 }
