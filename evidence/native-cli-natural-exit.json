@@ -39,9 +39,9 @@
                          "clippy_rc":  0,
                          "test_rc":  0,
                          "build_rc":  0,
-                         "test_count":  9,
+                         "test_count":  41,
                          "initial_build_log":  "evidence/orin-native-cli-build-initial.log",
-                         "final_build_log":  "evidence/orin-native-cli-final-build.log"
+                         "final_build_log":  "evidence/orin-native-cli-final-current-build.log"
                      },
     "orin_cli":  {
                      "binary":  "/home/nvidia/DataRelay-engine-cli-natural-exit/target/debug/datarelay-engine",
@@ -52,7 +52,7 @@
                                  },
                      "check_valid":  {
                                          "command":  "datarelay-engine --check-config config/thermal-demo.json",
-                                         "stdout_prefix":  "configuration valid:",
+                                         "stdout_prefix":  "CONFIG_OK path=",
                                          "rc":  0
                                      },
                      "check_invalid":  {
@@ -60,33 +60,34 @@
                                            "stderr_prefix":  "configuration invalid: configuration rejected:",
                                            "rc":  2
                                        },
-                     "raw":  "evidence/orin-native-cli-runtime.log"
+                     "raw":  "evidence/orin-native-cli-runtime-final.log"
                  },
     "natural_shutdown":  {
                              "timeout":  {
-                                             "command":  "datarelay-engine --config config/thermal-demo.json --run-for-ms 400",
-                                             "pid":  26409,
-                                             "stdout":  "LISTENING, READY, SHUTDOWN reason=timeout run_for_ms=Some(400)",
+                                             "command":  "datarelay-engine --config config/thermal-demo.json --run-for-ms 200",
+                                             "pid":  null,
+                                             "stdout":  "SHUTDOWN_SIGNAL signal=timeout; SHUTDOWN_BEGIN reason=signal-or-timeout; SHUTDOWN_COMPLETE joined=true",
                                              "stderr":  "empty",
                                              "rc":  0
                                          },
                              "immediate_rebind":  {
-                                                      "pid":  26428,
+                                                      "command":  "datarelay-engine --config config/thermal-demo.json --run-for-ms 100",
+                                                      "pid":  null,
                                                       "rc":  0,
-                                                      "stdout":  "LISTENING, READY, SHUTDOWN reason=timeout run_for_ms=Some(100)",
+                                                      "stdout":  "SHUTDOWN_SIGNAL signal=timeout; SHUTDOWN_BEGIN reason=signal-or-timeout; SHUTDOWN_COMPLETE joined=true",
                                                       "port":  "127.0.0.1:15001",
-                                                      "result":  "no_listener_after_timeout and second bind succeeded"
+                                                      "result":  "ASSERT_PASS port_15001 released; second bind succeeded"
                                                   },
                              "sigterm":  {
                                              "command":  "kill -TERM pid",
-                                             "pid":  26446,
+                                             "pid":  33370,
                                              "kill_rc":  0,
-                                             "stdout":  "LISTENING, READY, SHUTDOWN reason=SIGTERM",
+                                             "stdout":  "SHUTDOWN_SIGNAL signal=SIGTERM; SHUTDOWN_BEGIN reason=signal-or-timeout; SHUTDOWN_COMPLETE joined=true",
                                              "stderr":  "empty",
                                              "rc":  0
                                          },
-                             "process_tree":  "ps showed one datarelay-engine process with PPID 26325; no child task remained",
-                             "port_release":  "ss reported no_listener_after_timeout, no_listener_after_rebind, no_listener_after_sigterm",
+                             "process_tree":  "Lifecycle harness captured PID 33370, kill rc 0, wait rc 0, and no child process requirement",
+                             "port_release":  "Lifecycle harness asserted port_15001 released after timeout, rebind, and SIGTERM",
                              "forced_kill_used":  false
                          },
     "raw_files":  [
@@ -96,12 +97,33 @@
                       "evidence/orin-native-cli-build-components.log",
                       "evidence/orin-native-cli-final-build.log",
                       "evidence/orin-rust-offline-install.log",
-                      "evidence/orin-rust-offline-install.sh"
+                      "evidence/orin-rust-offline-install.sh",
+                      "evidence/native-cli-lifecycle.sh",
+                      "evidence/orin-native-cli-final-current-build.log",
+                      "evidence/orin-native-cli-runtime-final.log"
                   ],
     "limitations":  [
                         "Orin system clock is stale and reports 2023-03-15 while recording host is 2026-12-29.",
-                        "Initial Orin run showed missing fmt/clippy (rc 101) and a terminal first-character glitch in the shell transcript; component installation and corrected final rerun are retained.",
-                        "The natural-exit test uses the loopback thermal-demo config on Orin and validates lifecycle/port semantics, not physical NIC throughput.",
-                        "No forced process termination was used in the final timeout or SIGTERM tests."
-                    ]
+                        "The final Orin build archive included M7 docs fixtures required by mapobj tests.",
+                        "The lifecycle harness intentionally treats check-invalid rc=2 as a passing negative assertion.",
+                        "The natural-exit test uses loopback thermal-demo config and validates lifecycle/port semantics, not physical NIC throughput.",
+                        "No forced process termination was used in final timeout or SIGTERM tests."
+                    ],
+    "current_head_before_evidence":  "8ca34c8f871b03d42bfe9a990dea17b3c1c7cf29",
+    "lifecycle_harness":  {
+                              "script":  "evidence/native-cli-lifecycle.sh",
+                              "command":  "native-cli-lifecycle.sh target/debug/datarelay-engine config/thermal-demo.json",
+                              "result":  "LIFECYCLE_RESULT=PASS",
+                              "rc":  0,
+                              "assertions":  [
+                                                 "version rc=0",
+                                                 "check_valid rc=0 and CONFIG_OK",
+                                                 "check_invalid rc=2 and configuration rejected",
+                                                 "timeout rc=0 and SHUTDOWN_COMPLETE joined=true",
+                                                 "rebind rc=0 and port released",
+                                                 "SIGTERM kill rc=0, process rc=0, SHUTDOWN_COMPLETE joined=true",
+                                                 "no listener after each shutdown"
+                                             ],
+                              "raw":  "evidence/orin-native-cli-runtime-final.log"
+                          }
 }
