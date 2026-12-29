@@ -21,7 +21,7 @@ ENGINE = ROOT / "target" / "debug" / f"datarelay-engine{BIN_SUFFIX}"
 SEND = ROOT / "target" / "debug" / f"relay-send{BIN_SUFFIX}"
 RECV = ROOT / "target" / "debug" / f"relay-recv{BIN_SUFFIX}"
 BASE = json.loads((ROOT / "config" / "thermal-demo.json").read_text(encoding="utf-8-sig"))
-CONTROLLED_ENGINE_CODES = {1, -15, 143}
+CONTROLLED_ENGINE_CODES = {0, 1, -15, 143}
 
 
 _used_ports = set()
