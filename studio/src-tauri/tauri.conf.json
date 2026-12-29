@@ -1,0 +1,24 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "DataRelay Studio",
+  "version": "0.1.0",
+  "identifier": "localhost.datarelay.studio",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [{ "title": "DataRelay Studio", "width": 1280, "height": 880, "minWidth": 960, "minHeight": 640 }],
+    "security": { "csp": null }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["msi", "deb"],
+    "icon": ["icons/icon.ico"],
+    "shortDescription": "DataRelay configuration Studio",
+    "longDescription": "Edit and validate DataRelay schema v1 configurations",
+    "category": "DeveloperTool"
+  }
+}

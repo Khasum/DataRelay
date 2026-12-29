@@ -1689,6 +1689,55 @@ async fn wait_for_shutdown_signal(stop_after_ms: Option<u64>) -> Result<(), Engi
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde::Deserialize;
+
+    #[derive(Debug, Deserialize)]
+    struct ParityFixture {
+        cases: Vec<ParityCase>,
+    }
+
+    #[derive(Debug, Deserialize)]
+    struct ParityCase {
+        name: String,
+        valid: bool,
+        config: serde_json::Value,
+    }
+
+    #[test]
+    fn shared_typescript_runtime_validation_fixtures_stay_in_parity() {
+        let fixtures: ParityFixture =
+            serde_json::from_str(include_str!("../../config/validation-parity.json"))
+                .expect("shared parity fixture must be valid JSON");
+        for fixture in fixtures.cases {
+            let accepted = match serde_json::from_value::<Config>(fixture.config) {
+                Ok(config) => validate_config(&config).is_ok(),
+                Err(_) => false,
+            };
+            assert_eq!(accepted, fixture.valid, "parity fixture {}", fixture.name);
+        }
+    }
+
+    #[test]
+    fn socket_address_constraints_reject_hostnames_and_invalid_ports() {
+        let mut c = config();
+        c.inputs[0].bind = "localhost:15001".into();
+        let error = validate_config(&c).unwrap_err().to_string();
+        assert!(error.contains("invalid socket address"), "{error}");
+
+        c.inputs[0].bind = "relay.example.com:15001".into();
+        let error = validate_config(&c).unwrap_err().to_string();
+        assert!(error.contains("invalid socket address"), "{error}");
+
+        c.inputs[0].bind = "127.0.0.1:0".into();
+        let error = validate_config(&c).unwrap_err().to_string();
+        assert!(error.contains("port 0 is not allowed"), "{error}");
+
+        c.inputs[0].bind = "127.0.0.1:15001".into();
+        c.outputs[0].target = "127.0.0.1:65536".into();
+        let error = validate_config(&c).unwrap_err().to_string();
+        assert!(error.contains("invalid socket address"), "{error}");
+    }
+
     fn config() -> Config {
         serde_json::from_str(include_str!("../../config/thermal-demo.json")).unwrap()
     }

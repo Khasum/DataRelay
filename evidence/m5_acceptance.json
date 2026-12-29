@@ -1,0 +1,103 @@
+{
+  "milestone": "M5 Studio",
+  "branch": "phase/m5-studio",
+  "started": "2026-12-29T06:05:16.466107+00:00",
+  "finished": "2026-12-29T06:05:58.263368+00:00",
+  "icon": {
+    "path": "studio\\src-tauri\\icons\\icon.ico",
+    "bytes": 4286,
+    "sha256": "24CEF8FB170885D501082C0917AED6344C63334C844ECABF76DB76087F013E1B",
+    "deterministic": true
+  },
+  "msi": {
+    "path": "studio\\src-tauri\\target\\release\\bundle\\msi\\DataRelay Studio_0.1.0_x64_en-US.msi",
+    "bytes": 2949120,
+    "sha256": "3F0D0A911CBAE343E779F116F7B1288A397ADAAC3D9CEEC6D0819F3EE2CEAC71"
+  },
+  "commands": [
+    {
+      "command": "C:\\Users\\HK\\miniconda3\\python.exe C:\\Users\\HK\\orca\\workspaces\\DataRelay\\trevally-pr5-fix\\studio\\scripts\\generate_icon.py",
+      "cwd": ".",
+      "exit_code": 0
+    },
+    {
+      "command": "C:\\Users\\HK\\miniconda3\\python.exe C:\\Users\\HK\\orca\\workspaces\\DataRelay\\trevally-pr5-fix\\studio\\scripts\\generate_icon.py",
+      "cwd": ".",
+      "exit_code": 0
+    },
+    {
+      "command": "npm test -- --run",
+      "cwd": "studio",
+      "exit_code": 0
+    },
+    {
+      "command": "npm run typecheck",
+      "cwd": "studio",
+      "exit_code": 0
+    },
+    {
+      "command": "npm run build",
+      "cwd": "studio",
+      "exit_code": 0
+    },
+    {
+      "command": "npm run lint",
+      "cwd": "studio",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo fmt --all -- --check",
+      "cwd": ".",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo fmt --manifest-path studio/src-tauri/Cargo.toml -- --check",
+      "cwd": ".",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo clippy --workspace --all-targets -- -D warnings",
+      "cwd": ".",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo clippy --manifest-path studio/src-tauri/Cargo.toml --all-targets -- -D warnings",
+      "cwd": ".",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo test --workspace",
+      "cwd": ".",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo test --manifest-path studio/src-tauri/Cargo.toml",
+      "cwd": ".",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo build --workspace",
+      "cwd": ".",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo build --manifest-path studio/src-tauri/Cargo.toml",
+      "cwd": ".",
+      "exit_code": 0
+    },
+    {
+      "command": "npm run tauri build -- --bundles msi",
+      "cwd": "studio",
+      "exit_code": 0
+    },
+    {
+      "command": "git diff --check",
+      "cwd": ".",
+      "exit_code": 0
+    }
+  ],
+  "limitations": [
+    "MSI acceptance verifies deterministic packaging and a non-empty artifact hash; installer execution and WebView2 launch remain outside this headless check.",
+    "Linux packaging and Orin/ARM runtime remain untested on this Windows job."
+  ]
+}
