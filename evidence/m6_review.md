@@ -2,7 +2,7 @@
 
 ## Reproducibility and fingerprint
 
-The acceptance run is on Windows x86-64 from `phase/m6-performance`, based on `origin/phase/m3-mapobj-adapter@d973046`. The benchmark source commit is `85544cff25050932ed778c245308d68661b31968`. The source fingerprint `ad9a382e08035b0ebaaeb3de97e6cd45ec246b512174e6ef0b275b6712443078` is generated from the actual SHA-256 values of `Cargo.lock`, `tools/Cargo.toml`, `tools/src/bin/m6_benchmark.rs`, and `scripts/m6_acceptance.py`. The same value is written into evidence, benchmark output, and the generated PR body. `scripts/m6_acceptance.py --verify-pr` asserts all three and the live PR body agree.
+The acceptance run is on Windows x86-64 from `phase/m6-performance`, based on `origin/phase/m3-mapobj-adapter@d973046`. The benchmark source commit is `85544cff25050932ed778c245308d68661b31968`. The source fingerprint `bd127d361ddfc7a456403074d4aacfb1824c9f5c9acf5ab1a18bf681555abd72` is generated from the actual SHA-256 values of `Cargo.lock`, `tools/Cargo.toml`, `tools/src/bin/m6_benchmark.rs`, and `scripts/m6_acceptance.py`. The same value is written into evidence, benchmark output, and the generated PR body. `scripts/m6_acceptance.py --verify-pr` asserts all three and the live PR body agree.
 
 The command list records fmt, Clippy, workspace tests, release build, WSL2 probe, and the release benchmark command. The existing Rust 1.96 Clippy `chunks-exact-to-as-chunks` warning in the inherited Engine source is explicitly allowed so M6 does not modify Engine semantics; all other warnings remain denied.
 
@@ -12,10 +12,10 @@ The evidence records throughput, p50/p99/max latency, process CPU time/utilizati
 
 ## Regression thresholds
 
-- `m2_generic_routes`: PASS (min throughput 100000/s, max p99 50000 ns; observed 7964249.369496925/s, 400 ns)
-- `m3_mapobj_packetizer_helper`: PASS (min throughput 500/s, max p99 5000000 ns; observed 9326.021387157603/s, 484300 ns)
-- `socket_udp_loopback`: PASS (min throughput 1000/s, max p99 5000000 ns; observed 252645.76256912667/s, 21300 ns)
-- `tokio_queue_lock_wakeup`: PASS (min throughput 1000/s, max p99 5000000 ns; observed 5602240.896358543/s, 78000 ns)
+- `m2_generic_routes`: PASS (min throughput 100000/s, max p99 50000 ns; observed 6708970.452575965/s, 800 ns)
+- `m3_mapobj_packetizer_helper`: PASS (min throughput 500/s, max p99 5000000 ns; observed 9156.421436505178/s, 462600 ns)
+- `socket_udp_loopback`: PASS (min throughput 1000/s, max p99 5000000 ns; observed 243724.10431391664/s, 23600 ns)
+- `tokio_queue_lock_wakeup`: PASS (min throughput 1000/s, max p99 5000000 ns; observed 5799903.334944418/s, 72400 ns)
 
 A threshold failure or any failed transport/fault case makes the script write `passed: false` and return nonzero. Thresholds are conservative regression guards for this Windows host, not capacity claims.
 
