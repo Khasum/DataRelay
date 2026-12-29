@@ -159,12 +159,15 @@ def main() -> int:
         },
         "automated_cases": [
             "legacy push Result signature and exhaustive two-variant public event matching",
+            "decode then convert uses one parse result",
             "segmented TCP reads",
             "bad header is connection-fatal",
             "semantic-invalid frame followed by valid frame",
             "target filtering, cm-to-mm conversion, fixed zero-fill, and 36-fragment golden bytes",
             "A/B/C latest-only replacement with first-fragment send failure and residual cleanup",
             "independent packet counters for two RuntimeRoute instances",
+            "real TCP/UDP localhost loopback with elapsed-time measurement",
+            "fragment payload boundary sizes around the 1,400-byte limit",
             "M2 bind failure followed by successful rebind",
         ],
         "uncovered": [
