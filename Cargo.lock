@@ -58,6 +58,8 @@ dependencies = [
 name = "datarelay-tools"
 version = "0.1.0"
 dependencies = [
+ "datarelay-engine",
+ "serde_json",
  "tokio",
 ]
 
