@@ -2,6 +2,7 @@
 
 import copy
 import json
+import math
 import os
 import platform
 import queue
@@ -361,6 +362,23 @@ def run_command_case(name, command):
     }
 
 
+def optional_cpu_metrics_are_valid(performance):
+    """Accept missing host CPU accounting while checking numeric samples."""
+    dispatch = (performance or {}).get("dispatch_socket", {})
+    cpu_seconds = dispatch.get("cpu_seconds")
+    cpu_percent = dispatch.get("cpu_percent_of_machine")
+    status = dispatch.get("cpu_sampling")
+    if cpu_seconds is None or cpu_percent is None:
+        return cpu_seconds is None and cpu_percent is None and status == "unavailable"
+    return (
+        status == "available"
+        and math.isfinite(cpu_seconds)
+        and math.isfinite(cpu_percent)
+        and cpu_seconds >= 0
+        and 0 <= cpu_percent <= 100
+    )
+
+
 def main():
     if not all(path.exists() for path in (ENGINE, SEND, RECV)):
         raise SystemExit("run cargo build --workspace first")
@@ -434,6 +452,9 @@ def main():
     performance_path = ROOT / "evidence" / "m2_performance.json"
     if performance_path.exists():
         performance_metrics = json.loads(performance_path.read_text(encoding="utf-8"))
+    performance_cpu_ok = optional_cpu_metrics_are_valid(performance_metrics)
+    performance_case["cpu_sampling_optional"] = performance_cpu_ok
+    performance_case["passed"] = performance_case["passed"] and performance_cpu_ok
     evidence = {
         "suite": "DataRelay M2 acceptance",
         "generated_at": datetime.now(timezone.utc).isoformat(),
